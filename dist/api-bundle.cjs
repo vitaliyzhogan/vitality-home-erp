@@ -38,7 +38,7 @@ module.exports = __toCommonJS(edge_entry_exports);
 // server/app.js
 var import_express = __toESM(require("express"), 1);
 var import_node_crypto2 = __toESM(require("node:crypto"), 1);
-var import_node_buffer = require("node:buffer");
+var import_node_buffer2 = require("node:buffer");
 
 // server/db.js
 var db_exports = {};
@@ -1662,6 +1662,7 @@ async function dashboard() {
 
 // server/auth.js
 var import_node_crypto = __toESM(require("node:crypto"), 1);
+var import_node_buffer = require("node:buffer");
 function hashPassword(pw) {
   const salt = import_node_crypto.default.randomBytes(16).toString("hex");
   const hash = import_node_crypto.default.scryptSync(String(pw), salt, 32).toString("hex");
@@ -1671,7 +1672,7 @@ function verifyPassword(pw, stored) {
   if (!stored) return false;
   const [salt, hash] = stored.split(":");
   const h = import_node_crypto.default.scryptSync(String(pw), salt, 32).toString("hex");
-  return import_node_crypto.default.timingSafeEqual(Buffer.from(h, "hex"), Buffer.from(hash, "hex"));
+  return import_node_crypto.default.timingSafeEqual(import_node_buffer.Buffer.from(h, "hex"), import_node_buffer.Buffer.from(hash, "hex"));
 }
 async function createSession(userId) {
   const token = import_node_crypto.default.randomBytes(24).toString("hex");
@@ -2141,14 +2142,14 @@ function createApp(opts = {}) {
     if (!src) return null;
     if (!opts.storeImage) return src;
     const m = /^data:image\/(png|jpe?g|webp|gif|avif|svg\+xml);base64,(.+)$/i.exec(src);
-    if (m) return await opts.storeImage(`${base}.${m[1].replace("jpeg", "jpg").replace("svg+xml", "svg")}`, import_node_buffer.Buffer.from(m[2], "base64"), `image/${m[1]}`);
+    if (m) return await opts.storeImage(`${base}.${m[1].replace("jpeg", "jpg").replace("svg+xml", "svg")}`, import_node_buffer2.Buffer.from(m[2], "base64"), `image/${m[1]}`);
     if (/^https?:\/\//i.test(src)) {
       try {
         const r = await fetch(src, { headers: { "User-Agent": "Mozilla/5.0 VitalityHomeClipper" }, signal: AbortSignal.timeout(8e3) });
         if (!r.ok) return src;
         const ct = (r.headers.get("content-type") || "image/jpeg").split(";")[0];
         const ext = ct.split("/")[1].replace("jpeg", "jpg").replace("svg+xml", "svg");
-        return await opts.storeImage(`${base}.${ext}`, import_node_buffer.Buffer.from(await r.arrayBuffer()), ct);
+        return await opts.storeImage(`${base}.${ext}`, import_node_buffer2.Buffer.from(await r.arrayBuffer()), ct);
       } catch (_) {
         return src;
       }

@@ -119,17 +119,20 @@ const CAPS = [
   ['Financial Reporting', '#/staff/finance', 'P&L, inventory valuation (weighted average), turnover / days on hand / GMROI — all live.', 'Accrual P&L, WAC, turnover'],
   ['Reporting', '#/staff/reports', 'Sales by day/week/month, top sellers, low stock with suggested quantities and order-by dates, inventory by location, supplier performance, returns by reason.', 'Management decision support'],
   ['Customer-Facing ERP', '#/', 'Customers sign in, see availability by location, place pickup orders, cancel, check status, and send inquiries.', 'Customer self-service on the same data'],
-  ['Multi-user logins', '#/login', 'Manager, associate and customer roles. Every change is pushed live (Server-Sent Events) to every signed-in screen.', 'Single source of truth'],
+  ['Multi-user logins', '#/login', 'Manager, associate and customer roles. Every change is pushed live to every signed-in screen.', 'Single source of truth'],
 ];
+const LIVE = !!(window.VH_CONFIG && window.VH_CONFIG.mode === 'cloud');
 const Guide = {
   title: 'System Guide',
   render() {
     return html`<div class="${isStaff() ? '' : 'section'}">${pageHead('Documentation', 'System Guide', 'How Vitality Home’s ERP is built, how the modules connect, and where each required capability lives.')}
       <div class="grid g2" style="margin-bottom:22px"><div class="card"><div class="caps">Built with</div><h3>AI tools, database & libraries</h3><table class="t compact"><tbody>
         <tr><td><b>AI coding tool</b></td><td>Claude Code (Anthropic, Claude Opus) — generated the application code and data simulation; the team reviewed and tested every module against the rubric.</td></tr>
-        <tr><td><b>Database</b></td><td>SQLite stored locally in <span class="mono">data/vitality.db</span> (via sql.js / WebAssembly — no install needed). Every number is computed from stored rows.</td></tr>
+        ${LIVE ? html`<tr><td><b>Database</b></td><td>Supabase Postgres (cloud, project <span class="mono">teopubaiprjikbwqpyus</span>, us-west-1) — 20+ relational tables (items, BOMs, inventory by location, an append-only inventory ledger, POs, sales orders, production orders, returns…). Row-level security is on and the public Data API is locked out; every read and write goes through the ERP API. Every number on screen is computed from stored rows.</td></tr>
+        <tr><td><b>Server / hosting</b></td><td>Supabase Edge Function (Deno) running the same Express REST API as the local build; the front end is hosted on GitHub Pages. Photo uploads go to Supabase Storage.</td></tr>
+        <tr><td><b>Live multi-user</b></td><td>Supabase Realtime broadcasts each change to every signed-in screen instantly.</td></tr>` : html`<tr><td><b>Database</b></td><td>SQLite stored locally in <span class="mono">data/vitality.db</span> (via sql.js / WebAssembly — no install needed). The same schema also runs on Supabase Postgres for the live site. Every number is computed from stored rows.</td></tr>
         <tr><td><b>Server</b></td><td>Node.js + Express REST API; HTTPS on :3443 so phone cameras can scan.</td></tr>
-        <tr><td><b>Live multi-user</b></td><td>Server-Sent Events push each change to all signed-in users instantly.</td></tr>
+        <tr><td><b>Live multi-user</b></td><td>Server-Sent Events push each change to all signed-in users instantly.</td></tr>`}
         <tr><td><b>Barcodes</b></td><td>html5-qrcode / ZXing + the browser BarcodeDetector for camera & image scans; keyboard-wedge capture for USB/Bluetooth scanners; JsBarcode renders UPC-A labels.</td></tr>
         <tr><td><b>Charts & type</b></td><td>Chart.js · Cormorant Garamond & Jost fonts (bundled for offline use).</td></tr>
         <tr><td><b>Web Clipper</b></td><td>Chrome extension (Manifest V3) + bookmarklet + in-app reader sharing one clipper script.</td></tr>

@@ -163,6 +163,7 @@ async function bomEditor(pid) {
   const rows = b.components.map(c => ({ component_id: c.component_id, qty_per: c.qty_per }));
   const m = modal({ title: `Bill of materials · ${b.name}`, size: 'wide', body: '', foot: html`<button class="btn ghost" data-close>Cancel</button><button class="btn" data-go>Save BOM</button>` });
   const draw = () => m.set(html`<table class="t"><thead><tr><th>Component</th><th class="num">Qty per parent</th><th></th></tr></thead><tbody>${rows.map((r, i) => html`<tr><td><select data-c="${i}">${items.filter(x => x.id !== pid).map(x => html`<option value="${x.id}" ${x.id === r.component_id ? 'selected' : ''}>${x.sku} · ${x.name}</option>`)}</select></td><td class="num"><input type="number" step="any" min="0" value="${r.qty_per}" data-q="${i}" style="width:90px"></td><td><button class="icon-btn" data-rm="${i}">${icon('x')}</button></td></tr>`)}</tbody></table><button class="btn ghost sm" data-add style="margin-top:10px">${icon('plus')} Add component</button>`);
+  m.el.addEventListener('click', e => { const a = e.target.closest('[data-maxq]'); if (!a) return; e.preventDefault(); w.qty_planned = Number(a.dataset.maxq); draw(); });
   m.el.addEventListener('change', e => { const t = e.target; if (t.dataset.c !== undefined) rows[t.dataset.c].component_id = Number(t.value); if (t.dataset.q !== undefined) rows[t.dataset.q].qty_per = Number(t.value); });
   m.el.addEventListener('click', e => { const t = e.target.closest('[data-rm],[data-add]'); if (!t) return; if (t.dataset.rm !== undefined) rows.splice(Number(t.dataset.rm), 1); else rows.push({ component_id: items[0].id, qty_per: 1 }); draw(); });
   draw();
@@ -318,15 +319,21 @@ async function newWO(itemId, q = 1) {
     const b = boms.find(x => x.id === w.item_id);
     if (!w.due_date) w.due_date = addDays(today(), b.lead_time_days);
     const inv = await Promise.all(b.components.map(c => GET(`/api/items/${c.component_id}`)));
+    const ohs = b.components.map((c, i) => (inv[i].inventory.find(r => r.location_id === w.location_id) || {}).qty || 0);
+    w._max = Math.min(...b.components.map((c, i) => Math.floor((ohs[i] + 1e-9) / c.qty_per)));
+    w._short = b.components.map((c, i) => ({ name: c.name, need: c.qty_per * w.qty_planned, oh: ohs[i] })).filter(x => x.oh + 1e-9 < x.need);
+    const go = m.el.querySelector('[data-go]'); if (go) { go.disabled = w._short.length > 0; go.title = w._short.length ? 'Not enough components at this location to start now' : ''; }
     m.set(html`<div class="form-grid"><label class="field"><span>Item to build</span><select data-k="item_id">${boms.map(x => html`<option value="${x.id}" ${x.id === w.item_id ? 'selected' : ''}>${x.name}</option>`)}</select></label><label class="field"><span>Quantity</span><input type="number" min="1" data-k="qty_planned" value="${w.qty_planned}"></label>
       <label class="field"><span>Workroom location</span><select data-k="location_id">${locOptions(w.location_id)}</select></label><label class="field"><span>Due date</span><input type="date" data-k="due_date" value="${w.due_date}"></label></div>
       <table class="t"><thead><tr><th>Component</th><th class="num">Per unit</th><th class="num">Required</th><th class="num">On hand here</th><th></th></tr></thead><tbody>${b.components.map((c, i) => { const oh = (inv[i].inventory.find(r => r.location_id === w.location_id) || {}).qty || 0; const need = c.qty_per * w.qty_planned; return html`<tr><td>${c.name}</td><td class="num">${qty(c.qty_per)} ${c.uom}</td><td class="num">${qty(need)}</td><td class="num">${qty(oh)}</td><td>${oh >= need ? badge('OK', 'b-green') : badge(`Short ${qty(need - oh)}`, 'b-red')}</td></tr>`; })}</tbody>
-      <tfoot><tr><td colspan="2">Rolled-up cost per unit</td><td colspan="3" class="num">${money(b.rolled_cost)} × ${w.qty_planned} = ${money(b.rolled_cost * w.qty_planned)}</td></tr></tfoot></table>`);
+      <tfoot><tr><td colspan="2">Rolled-up cost per unit</td><td colspan="3" class="num">${money(b.rolled_cost)} × ${w.qty_planned} = ${money(b.rolled_cost * w.qty_planned)}</td></tr></tfoot></table>
+      <p class="small ${w._short.length ? '' : 'muted'}" style="margin-top:10px">${w._short.length ? html`<b>Can’t start ${qty(w.qty_planned)} here.</b> Components on hand at this location cover <b>${qty(w._max)}</b> unit${w._max === 1 ? '' : 's'}. ${w._max > 0 ? html`<a href="#" data-maxq="${w._max}">Use ${qty(w._max)}</a> · ` : ''}Or create it as planned and let MRP / Purchasing cover the shortfall.` : html`Enough components on hand to start now (up to ${qty(w._max)} unit${w._max === 1 ? '' : 's'}).`}</p>`);
   };
   m.el.addEventListener('change', e => { const t = e.target; if (!t.dataset.k) return; w[t.dataset.k] = t.dataset.k === 'due_date' ? t.value : Number(t.value); if (t.dataset.k === 'item_id') w.due_date = ''; draw(); });
   draw();
   const submit = async start => {
-    try { const r = await POST('/api/production', w); if (start) await POST(`/api/production/${r.id}/start`, { qty_started: w.qty_planned }); m.close(); toast(`${r.number} ${start ? 'started — components issued' : 'planned'}`, 'ok'); open.wo(r.id); render(); } catch (e) { errToast(e); }
+    if (start && w._short && w._short.length) { errToast(new Error(`Not enough components to start ${w.qty_planned}: ` + w._short.map(x => `${x.name} (have ${qty(x.oh)}, need ${qty(x.need)})`).join('; '))); return; }
+    try { const r = await POST('/api/production', { item_id: w.item_id, qty_planned: w.qty_planned, location_id: w.location_id, due_date: w.due_date }); if (start) await POST(`/api/production/${r.id}/start`, { qty_started: w.qty_planned }); m.close(); toast(`${r.number} ${start ? 'started — components issued' : 'planned'}`, 'ok'); open.wo(r.id); render(); } catch (e) { errToast(e); }
   };
   m.el.querySelector('[data-go]').addEventListener('click', () => submit(true));
   m.el.querySelector('[data-plan]').addEventListener('click', () => submit(false));

@@ -7,7 +7,16 @@ This one system covers the customer storefront and the staff ERP: point of sale,
 ---
 
 ## Live version (Supabase + GitHub Pages)
-- **Website:** GitHub Pages serves the `docs/` folder (`https://<github-user>.github.io/vitality-home-erp/`). `docs/config.js` points it at Supabase.
+**Open it:** <https://vitaliyzhogan.github.io/vitality-home-erp/>. Demo logins are on the sign-in page.
+
+| Piece | What it does | What we used |
+|---|---|---|
+| Frontend | The pages you click on (storefront, POS, inventory, MRP, reports) | Plain HTML + JavaScript, written with Claude Code |
+| Database | Stores the shared data and logins, so every user sees the same thing | Supabase Postgres |
+| Hosting | Puts the frontend on the internet at a shareable link | GitHub Pages (this repo's `docs/` folder) |
+| Code writer | Writes the files above | Claude Code (Anthropic) |
+
+- **Website:** GitHub Pages serves the `docs/` folder (`https://vitaliyzhogan.github.io/vitality-home-erp/`). `docs/config.js` points it at Supabase.
 - **API:** Supabase Edge Function `api` (`supabase/functions/api/index.ts`). It loads `dist/api-bundle.cjs` (built from `server/` with esbuild) from a pinned commit of this repo.
 - **Database:** Supabase Postgres. `dist/sql/` holds the schema (with Row Level Security on every table) and the simulated history.
 - **Live updates:** Supabase Realtime (channel `vh-live`).
@@ -129,8 +138,8 @@ This starts a fresh copy of the system on a temporary database and runs **91 end
 
 ## 6 · How it's built (also documented in-app under *System Guide*)
 - **AI coding tool:** Claude Code (Anthropic). It generated the code and the data simulation. The team verified every module against the rubric (see `npm test`).
-- **Database:** SQLite in `data/vitality.db`, through sql.js (WebAssembly). It needs no install and works on Mac and Windows.
-- **Server:** Node.js and Express. It serves HTTP on port 3000 and HTTPS on port 3443 (for phone cameras). Live updates use Server-Sent Events.
+- **Database:** Supabase Postgres on the live site. The offline copy uses SQLite in `data/vitality.db` through sql.js (WebAssembly), with the same schema, so it needs no install.
+- **Server:** Node.js and Express. On the live site the same code runs as a Supabase Edge Function and live updates use Supabase Realtime. Run locally, it serves HTTP on port 3000 and HTTPS on port 3443 (for phone cameras), and live updates use Server-Sent Events.
 - **Front end:** a vanilla JavaScript single-page app with responsive layouts for desktop and phone.
   - Charts: Chart.js
   - Barcode scanning: html5-qrcode (ZXing) plus the browser BarcodeDetector
