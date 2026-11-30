@@ -1,0 +1,15 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+body{width:320px;margin:0;font:300 13px/1.5 'Avenir Next','Helvetica Neue',Arial,sans-serif;color:#241714;background:#fbf8f3}
+header{background:#2c1513;color:#f4eee5;padding:14px 16px;display:flex;gap:10px;align-items:center}
+header b{font:400 17px Georgia,serif;letter-spacing:.14em;text-transform:uppercase} header small{display:block;font-size:9px;letter-spacing:.3em;opacity:.7}
+main{padding:14px 16px} label{display:block;margin-bottom:10px} span{display:block;font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:#8a7a70;margin-bottom:4px}
+input{width:100%;box-sizing:border-box;border:1px solid #d3c4b0;padding:8px;font:inherit}
+button{width:100%;margin-top:6px;padding:10px;border:0;background:#2c1513;color:#f4eee5;letter-spacing:.18em;text-transform:uppercase;font-size:11px;cursor:pointer}
+button.ghost{background:#fff;color:#2c1513;border:1px solid #d3c4b0} .row{display:flex;gap:8px;align-items:center;margin:6px 0 12px} .row input{width:auto}
+#st{font-size:12px;margin-top:8px;min-height:18px}</style></head>
+<body><header><img src="icons/icon48.png" width="30"><div><b>Vitality Home</b><small>WEB CLIPPER</small></div></header>
+<main><label><span>Vitality Home address</span><input id="erp" placeholder="http://localhost:3000"></label>
+<label><span>Clipper key (Staff portal → Web Clipper)</span><input id="key" placeholder="vh_…"></label>
+<div class="row"><input type="checkbox" id="en"><label for="en" style="margin:0">Show clip button when hovering images</label></div>
+<button id="save">Save & test connection</button><button class="ghost" id="clip">Clip this page now</button><div id="st"></div></main>
+<script src="popup.js"></script></body></html>
