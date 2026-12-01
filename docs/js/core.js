@@ -1,10 +1,12 @@
 import { brandHTML, itemImage } from './art.js';
+import { bellHTML, openNotifications, refreshNotifications, scheduleNotifications } from './notify.js';
+import { langPickerHTML, wireLangPicker, localeTag, translateNow, t } from './i18n.js';
 
 // ---------- state ----------
 export const state = { user: null, meta: null, online: 0, cart: loadCart() };
 function loadCart() { try { return JSON.parse(localStorage.getItem('vh_cart') || '[]'); } catch (_) { return []; } }
 export function saveCart() { try { localStorage.setItem('vh_cart', JSON.stringify(state.cart)); } catch (_) {} updateCartCount(); }
-function updateCartCount() { const el = document.querySelector('[data-cart-count]'); if (el) { const n = state.cart.reduce((s, l) => s + l.qty, 0); el.textContent = n; el.classList.toggle('hidden', !n); } }
+function updateCartCount() { const n = state.cart.reduce((s, l) => s + l.qty, 0); document.querySelectorAll('[data-cart-count]').forEach(el => { el.textContent = n; el.classList.toggle('hidden', !n); }); }
 
 // ---------- API ----------
 export const CONFIG = window.VH_CONFIG || { apiBase: '', mode: 'local' };
@@ -42,10 +44,10 @@ export const num = (n, d = 0) => (n === null || n === undefined || isNaN(n) ? '�
 export const qty = n => (n === null || n === undefined ? '—' : Number.isInteger(Number(n)) ? Number(n).toLocaleString('en-US') : Number(n).toLocaleString('en-US', { maximumFractionDigits: 2 }));
 export const pct = (x, d = 1) => (x === null || x === undefined || isNaN(x) ? '—' : `${(x * 100).toFixed(d)}%`);
 function pd(s) { if (!s) return null; const [a, b] = String(s).replace('T', ' ').split(' '); const [y, m, d] = a.split('-').map(Number); const [hh = 0, mm = 0] = (b || '').split(':').map(Number); return new Date(y, m - 1, d, hh, mm); }
-export const date = s => { const d = pd(s); return d ? d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) : '—'; };
-export const dateShort = s => { const d = pd(s); return d ? d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) : '—'; };
-export const dt = s => { const d = pd(s); return d ? d.toLocaleString('en-US', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }) : '—'; };
-export const time = s => { const d = pd(s); return d ? d.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' }) : ''; };
+export const date = s => { const d = pd(s); return d ? d.toLocaleDateString(localeTag(), { month: 'short', day: 'numeric', year: 'numeric' }) : '—'; };
+export const dateShort = s => { const d = pd(s); return d ? d.toLocaleDateString(localeTag(), { month: 'short', day: 'numeric' }) : '—'; };
+export const dt = s => { const d = pd(s); return d ? d.toLocaleString(localeTag(), { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }) : '—'; };
+export const time = s => { const d = pd(s); return d ? d.toLocaleTimeString(localeTag(), { hour: 'numeric', minute: '2-digit' }) : ''; };
 export function ago(s) {
   const d = pd(s); if (!d) return ''; const m = Math.round((Date.now() - d) / 60000);
   if (m < 1) return 'just now'; if (m < 60) return `${m}m ago`; const h = Math.round(m / 60); if (h < 24) return `${h}h ago`; return dateShort(s);
@@ -55,7 +57,7 @@ export const addDays = (s, n) => { const d = pd(s); d.setDate(d.getDate() + n); 
 const STATUS = {
   'Order Placed': 'b-blue', Fulfilled: 'b-amber', Closed: 'b-green', Cancelled: 'b-red', Draft: '', 'Order Sent': 'b-blue', 'Partially Received': 'b-amber', Received: 'b-brass',
   Planned: 'b-blue', 'In Progress': 'b-amber', Completed: 'b-green', Open: 'b-wine', Answered: 'b-green', Keep: 'b-green', Watch: 'b-amber', Replace: 'b-red',
-  Return: 'b-wine', Exchange: 'b-brass', Restock: 'b-green', 'Quality Hold': 'b-red', POS: 'b-brass', 'Sales Order': 'b-blue', 'Online Pickup': 'b-wine',
+  Return: 'b-wine', Exchange: 'b-brass', Restock: 'b-green', 'Quality Hold': 'b-red', POS: 'b-brass', 'Sales Order': 'b-blue', 'Online Pickup': 'b-wine', 'Online Delivery': 'b-green',
 };
 export const badge = (s, cls) => html`<span class="badge ${cls || STATUS[s] || ''}">${s}</span>`;
 export const thumb = it => html`<span class="thumb">${raw(itemImage(it))}</span>`;
@@ -101,6 +103,10 @@ const ICONS = {
   plus: '<path d="M12 5v14M5 12h14"/>', x: '<path d="M18 6 6 18M6 6l12 12"/>', print: '<path d="M6 9V2h12v7M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/>',
   download: '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/>', menu: '<path d="M3 6h18M3 12h18M3 18h18"/>', search: '<circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/>',
   arrow: '<path d="M5 12h14M13 5l7 7-7 7"/>', check: '<path d="M20 6 9 17l-5-5"/>', layers: '<path d="m12 2 10 5-10 5L2 7z"/><path d="m2 17 10 5 10-5M2 12l10 5 10-5"/>', upload: '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12"/>',
+  bell: '<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/>',
+  globe: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/>',
+  logout: '<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/>',
+  ruler: '<path d="M3 17 17 3l4 4L7 21z"/><path d="m7 13 2 2M10 10l2 2M13 7l2 2"/>',
   keyboard: '<rect x="2" y="6" width="20" height="12" rx="1"/><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M7 14h10"/>', image: '<rect x="3" y="3" width="18" height="18" rx="1"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/>',
 };
 
@@ -178,6 +184,11 @@ const charts = new Set();
 export function chart(canvas, cfg) {
   if (!window.Chart || !canvas) return null;
   Chart.defaults.font.family = "'Jost', sans-serif"; Chart.defaults.color = '#8a7a70'; Chart.defaults.font.size = 11.5;
+  // chart text is drawn on a canvas, so translate dataset names and category labels here
+  if (cfg.data) {
+    (cfg.data.datasets || []).forEach(d => { if (typeof d.label === 'string') d.label = t(d.label); });
+    if (Array.isArray(cfg.data.labels)) cfg.data.labels = cfg.data.labels.map(l => (typeof l === 'string' ? t(l) : l));
+  }
   const c = new Chart(canvas, { ...cfg, options: { responsive: true, maintainAspectRatio: false, animation: { duration: 500 }, plugins: { legend: { labels: { boxWidth: 12, usePointStyle: true } }, tooltip: { backgroundColor: '#2c1513', titleFont: { family: 'Jost' }, padding: 10 } }, scales: cfg.type === 'doughnut' ? undefined : { x: { grid: { display: false } }, y: { grid: { color: '#ece3d6' }, border: { display: false } } }, ...(cfg.options || {}) } });
   charts.add(c); return c;
 }
@@ -212,6 +223,7 @@ function staffLayout(active) {
     <a class="brand" href="#/staff/${isManager() ? '' : 'pos'}">${raw(brandHTML('Enterprise Suite'))}</a>
     <form class="top-search" data-topsearch><input name="q" placeholder="Search or scan SKU / barcode…" autocomplete="off" data-scan-target><button type="button" class="scan-btn" title="Scan with camera, webcam or image" data-scan>${icon('scan')}</button></form>
     <div class="topnav"><span class="live-pill" title="Live: changes from any user appear instantly"><span class="live-dot" data-live></span><span class="txt"><span data-online>${state.online || 1}</span> online</span></span>
+      ${langPickerHTML()}${bellHTML()}
       <button class="user-chip" data-usermenu><span class="avatar">${(u.name || '?')[0]}</span><span class="who"><b>${u.name}</b><span>${u.role}</span></span></button></div></header>
   <div class="shell"><nav class="sidebar">${NAV.map(([g, items]) => html`<div class="grp">${g}</div>${items.filter(i => !i[3] || state.user.role === i[3]).map(([ic, label, href]) => html`<a href="${href}" class="${active === href ? 'active' : ''}">${icon(ic)}${label}</a>`)}`)}
     <div class="grp" style="margin-top:20px">Signed in</div><a href="#" data-logout>${icon('arrow')}Sign out</a></nav><div class="scrim" data-nav></div>
@@ -221,11 +233,12 @@ function storeLayout(active) {
   const u = state.user; const n = state.cart.reduce((s, l) => s + l.qty, 0);
   const a = h => (active === h ? 'active' : '');
   return html`<div class="store"><header class="topbar"><a class="brand" href="#/">${raw(brandHTML())}</a>
-    <button class="hamburger" style="margin-left:auto" data-nav>${icon('menu')}</button>
     <nav class="topnav"><a href="#/" class="${a('#/')}">Home</a><a href="#/shop" class="${a('#/shop')}">Shop</a><a href="#/showrooms" class="${a('#/showrooms')}">Showrooms</a>
-      ${u ? html`<a href="#/account" class="${a('#/account')}">${u.role === 'customer' ? 'My Orders' : 'Account'}</a>` : html`<a href="#/login" class="${a('#/login')}">Sign In</a>`}
+      ${u ? html`<a href="#/account" class="${a('#/account')}">${u.role === 'customer' ? 'My Account' : 'Account'}</a>` : html`<a href="#/login" class="${a('#/login')}">Sign In</a>`}
       ${isStaff() ? html`<a href="#/staff${isManager() ? '' : '/pos'}">Staff Portal</a>` : ''}
-      <a href="#/cart" class="${a('#/cart')}">Cart<span class="cart-count ${n ? '' : 'hidden'}" data-cart-count>${n}</span></a></nav></header>
+      <a href="#/cart" class="${a('#/cart')} nav-cart">Cart<span class="cart-count ${n ? '' : 'hidden'}" data-cart-count>${n}</span></a>
+      ${u ? html`<button class="linkish signout" data-logout title="Signed in as ${u.name}">${icon('logout')}<span>Sign out</span></button>` : ''}</nav>
+    <div class="top-tools">${langPickerHTML()}${u ? bellHTML() : ''}<a href="#/cart" class="tool-cart" aria-label="Cart">${icon('store')}<span class="cart-count ${n ? '' : 'hidden'}" data-cart-count>${n}</span></a><button class="hamburger" data-nav aria-label="Menu">${icon('menu')}</button></div></header>
     <main id="view"></main>
     <footer class="footer"><span class="fword">Vitality Home</span><nav><a href="#/">Home</a><a href="#/shop">Shop</a><a href="#/showrooms">Showrooms</a><a href="#/guide">System Guide</a>${isStaff() ? '' : html`<a href="#/login">Staff</a>`}</nav>
       <span class="copy">© ${new Date().getFullYear()} Vitality Home</span></footer></div>`;
@@ -263,6 +276,9 @@ export async function render() {
     if (current.path !== path) return;
     if (out !== undefined) view.innerHTML = String(out);
     match.view.after && match.view.after(view, ...args, params);
+    translateNow();
+    const dl = /^(\w+):(\d+)$/.exec(params.open || '');
+    if (dl && open[dl[1]]) setTimeout(() => open[dl[1]](Number(dl[2])), 30);
   } catch (e) {
     console.error(e);
     view.innerHTML = String(html`<div class="empty"><div class="serif">Something went wrong</div><p>${e.message}</p></div>`);
@@ -285,8 +301,10 @@ export async function refresh() {
 function wireLayout(app) {
   $$('[data-nav]', app).forEach(b => b.addEventListener('click', () => document.body.classList.toggle('nav-open')));
   $$('.topnav a', app).forEach(a => a.addEventListener('click', () => document.body.classList.remove('nav-open')));
-  const lo = $('[data-logout]', app);
-  if (lo) lo.addEventListener('click', async e => { e.preventDefault(); await logout(); });
+  $$('[data-logout]', app).forEach(lo => lo.addEventListener('click', async e => { e.preventDefault(); document.body.classList.remove('nav-open'); await logout(); }));
+  $$('[data-bell]', app).forEach(b => b.addEventListener('click', () => openNotifications()));
+  wireLangPicker(app);
+  refreshNotifications();
   const um = $('[data-usermenu]', app);
   if (um) um.addEventListener('click', () => {
     const m = modal({ title: state.user.name, eyebrow: state.user.role, body: html`<p class="muted">${state.user.email}</p><div class="inline"><a class="btn ghost" href="#/" data-close>View storefront</a><a class="btn ghost" href="#/guide" data-close>System guide</a><button class="btn" data-lo>Sign out</button></div>` });
@@ -315,6 +333,7 @@ function handleLive(m) {
     const mine = state.user && m.by && m.by.startsWith(state.user.name);
     if (!mine && isStaff()) toast(html`<span><b>${m.by}</b> updated ${m.topic}${m.summary ? html` · ${m.summary}` : ''}</span>`, 'live');
     scheduleRefresh();
+    scheduleNotifications();
   }
 }
 let rtChannel = null;

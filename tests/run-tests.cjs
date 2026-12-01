@@ -27,7 +27,7 @@ class Client {
     if (!r.ok) { const e = new Error((data && data.error) || r.status); e.status = r.status; throw e; }
     return data;
   }
-  get(p) { return this.req('GET', p); } post(p, b) { return this.req('POST', p, b || {}); } put(p, b) { return this.req('PUT', p, b); }
+  get(p) { return this.req('GET', p); } post(p, b) { return this.req('POST', p, b || {}); } put(p, b) { return this.req('PUT', p, b); } del(p) { return this.req('DELETE', p); }
   login(email, password) { return this.post('/api/auth/login', { email, password }); }
 }
 async function expectError(fn, name, re) {
@@ -36,7 +36,9 @@ async function expectError(fn, name, re) {
 function today() { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; }
 function addDays(s, n) { const [y, m, d] = s.split('-').map(Number); const x = new Date(y, m - 1, d + n); return `${x.getFullYear()}-${String(x.getMonth() + 1).padStart(2, '0')}-${String(x.getDate()).padStart(2, '0')}`; }
 
+let cal;
 async function main() {
+  cal = await import(require('url').pathToFileURL(path.join(__dirname, '..', 'public', 'js', 'calendar.js')).href);
   const pgUrl = process.env.VH_TEST_DATABASE_URL;
   if (pgUrl) { // test the Postgres (Supabase) code path on a freshly loaded database
     require('child_process').execFileSync(process.execPath, [path.join(__dirname, '..', 'scripts', 'load-pg.mjs'), pgUrl], { stdio: 'ignore' });
@@ -103,7 +105,7 @@ async function run() {
   ok((await A.get(`/api/items/lookup?code=0${lamp.barcode}`)).id === lamp.id, 'EAN-13 form of the UPC also scans');
 
   section('Sales orders');
-  const so = await A.post('/api/orders', { channel: 'Sales Order', customer_id: meta.customers.find(c => c.name === 'Jonah Castellano').id, location_id: STU, requested_date: addDays(today(), 5), lines: [{ item_id: bySku('VH-SEC-102').id, qty: 9 }] });
+  const so = await A.post('/api/orders', { channel: 'Sales Order', customer_id: meta.customers.find(c => c.name === 'Jonah Castellano').id, location_id: STU, requested_date: cal.nextBusinessDay(today(), 3), lines: [{ item_id: bySku('VH-SEC-102').id, qty: 9 }] });
   ok(so.status === 'Order Placed', 'order created as Order Placed');
   ok(so.lines[0].backorder_qty > 0 && so.lines[0].eta_date, 'shortfall is backordered with an estimated available date', so.lines[0]);
   await expectError(() => A.post(`/api/orders/${so.id}/fulfill`), 'cannot fulfill a backordered order without stock', /Cannot fulfill/);
@@ -120,10 +122,42 @@ async function run() {
   section('Customer storefront');
   const cat = await C.get('/api/catalog');
   ok(cat.every(i => i.availability.length === 3), 'catalog shows availability at each sellable location');
-  const pick = await C.post('/api/store/orders', { location_id: SHW, lines: [{ item_id: bySku('VH-TXT-907').id, qty: 1 }] });
-  ok(pick.channel === 'Online Pickup' && pick.customer_name === 'Emma Whitaker', 'customer places a pickup order');
+  const bd1 = cal.nextBusinessDay(today(), 1);
+  const pick = await C.post('/api/store/orders', { location_id: SHW, requested_date: bd1, lines: [{ item_id: bySku('VH-TXT-907').id, qty: 1 }] });
+  ok(pick.channel === 'Online Pickup' && pick.customer_name === 'Emma Whitaker' && pick.payment_status === 'Due at pickup', 'customer places a pickup order, pay at pickup');
   ok((await C.get('/api/store/orders')).some(o => o.id === pick.id), 'customer sees order status');
   ok((await C.post(`/api/store/orders/${pick.id}/cancel`)).status === 'Cancelled', 'customer cancels their own order');
+  let sat = today(); do { sat = cal.addDaysIso(sat, 1); } while (new Date(sat + 'T12:00:00Z').getUTCDay() !== 6);
+  await expectError(() => C.post('/api/store/orders', { location_id: SHW, requested_date: sat, lines: [{ item_id: bySku('VH-TXT-907').id, qty: 1 }] }), 'Saturday pickups are refused', /Saturday/);
+  let hol = today(); do { hol = cal.addDaysIso(hol, 1); } while (!cal.holidays(Number(hol.slice(0, 4)))[hol] || [0, 6].includes(new Date(hol + 'T12:00:00Z').getUTCDay()));
+  await expectError(() => C.post('/api/store/orders', { location_id: SHW, requested_date: hol, lines: [{ item_id: bySku('VH-TXT-907').id, qty: 1 }] }), `holiday pickups are refused (${cal.holidays(Number(hol.slice(0, 4)))[hol]})`, /closed/);
+  await expectError(() => C.post('/api/store/orders', { fulfillment: 'delivery', ship_address: '12 Canyon Rd, Provo UT', requested_date: bd1, lines: [{ item_id: bySku('VH-TXT-907').id, qty: 1 }] }), 'delivery requires paying by card', /card/);
+  await expectError(() => C.post('/api/store/orders', { location_id: SHW, requested_date: bd1, payment: { type: 'card', card: { brand: 'Visa', last4: '1111', exp_month: 1, exp_year: 2020, holder: 'Emma Whitaker' } }, lines: [{ item_id: bySku('VH-TXT-907').id, qty: 1 }] }), 'expired cards are refused', /expired/);
+  const cardsBefore = await C.get('/api/store/cards');
+  const dlv = await C.post('/api/store/orders', { fulfillment: 'delivery', ship_address: '12 Canyon Rd, Provo UT 84604', requested_date: cal.nextBusinessDay(today(), 2), payment: { type: 'card', save: true, card: { brand: 'Mastercard', last4: '4444', exp_month: 12, exp_year: Number(today().slice(0, 4)) + 2, holder: 'Emma Whitaker', token: 'tok_test' } }, lines: [{ item_id: bySku('VH-DEC-905').id, qty: 1 }] });
+  ok(dlv.channel === 'Online Delivery' && dlv.location_id === WHS && dlv.ship_address.includes('Canyon'), 'delivery orders ship from the Lindon distribution center');
+  ok(dlv.payment_status === 'Paid' && dlv.payment_method === 'Mastercard •••• 4444', 'card is charged at checkout (only brand + last 4 stored)');
+  const cardsAfter = await C.get('/api/store/cards');
+  ok(cardsAfter.length === cardsBefore.length + 1 && cardsAfter.every(c => !('token' in c) && String(c.last4).length === 4), 'card saved to the account (no full number, no token returned)');
+  const pick2 = await C.post('/api/store/orders', { location_id: SHW, requested_date: bd1, payment: { type: 'card', card_id: cardsAfter[0].id }, lines: [{ item_id: bySku('VH-TXT-907').id, qty: 1 }] });
+  ok(pick2.payment_status === 'Paid', 'pay with a saved card');
+  ok((await C.post(`/api/store/orders/${pick2.id}/cancel`)).payment_status === 'Refunded', 'cancelling a paid order refunds the card');
+  ok((await C.del(`/api/store/cards/${cardsAfter[0].id}`)).ok && (await C.get('/api/store/cards')).length === cardsBefore.length, 'customer removes a saved card');
+  ok(cat.some(i => i.best_rank === 1) && cat.filter(i => i.sold_90d > 0).length > 10, 'catalog ranks best sellers from the last 90 days of sales');
+
+  section('Notifications');
+  const nStaff = await A.get('/api/notifications');
+  ok(nStaff.items.some(n => n.title.includes(dlv.number) && !n.read), 'staff get an unread notification for a new online order');
+  const nCust = await C.get('/api/notifications');
+  ok(nCust.items.some(n => n.title.includes(dlv.number)) && nCust.items.every(n => n.audience === 'customer'), 'customer sees only their own notifications');
+  const u0 = nStaff.unread;
+  await A.post('/api/notifications/read', { ids: [nStaff.items.find(n => !n.read).id] });
+  ok((await A.get('/api/notifications')).unread === u0 - 1, 'marking one read lowers the unread count');
+  ok((await M.get('/api/notifications')).unread >= u0 - 1, 'read state is per user (the manager still has it unread)');
+  await A.post(`/api/orders/${dlv.id}/fulfill`);
+  ok((await C.get('/api/notifications')).items.some(n => n.title === `${dlv.number} is out for delivery` && !n.read), 'customer is notified when staff fulfill their order');
+  await C.post('/api/notifications/read', { all: true });
+  ok((await C.get('/api/notifications')).unread === 0, 'mark all read');
   await expectError(() => C.get('/api/dashboard'), 'customers cannot open the manager dashboard', /role/);
   await expectError(() => A.get('/api/finance/pnl'), 'associates cannot open finance', /role/);
   ok((await C.post('/api/inquiries', { message: 'Do you have this in green?', item_id: lamp.id })).ok, 'customer can send a product inquiry');

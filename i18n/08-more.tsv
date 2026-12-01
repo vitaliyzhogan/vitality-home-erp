@@ -1,0 +1,22 @@
+Act	操作	操作	작업	Acción	Действие	Aktion
+Loc	门店	拠点	지점	Ubic.	Лок.	Ort
+Pay	付款	支払い	결제	Pago	Оплата	Zahlung
+Qty	数量	数量	수량	Cant.	Кол-во	Menge
+Due	到期	期日	만기	Vence	Срок	Fällig
+Tax	税费	税	세금	Impuesto	Налог	Steuer
+Opex	运营费用	販管費	운영비	Gastos op.	Опер. расходы	Betriebskosten
+POs	采购订单	発注書	발주서	OC	Заказы	Bestellungen
+Filter…	筛选…	絞り込み…	필터…	Filtrar…	Фильтр…	Filtern…
+Search name, SKU, barcode, vendor…	搜索名称、SKU、条码、供应商…	名前・SKU・バーコード・仕入先で検索…	이름, SKU, 바코드, 공급업체 검색…	Buscar nombre, SKU, código, proveedor…	Поиск по названию, SKU, штрихкоду, поставщику…	Name, SKU, Barcode, Lieferant suchen…
+Scan barcode or search name / SKU…	扫描条码或搜索名称 / SKU…	バーコードをスキャン、または名前／SKUで検索…	바코드 스캔 또는 이름 / SKU 검색…	Escanea o busca nombre / SKU…	Сканируйте или ищите по названию / SKU…	Barcode scannen oder Name / SKU suchen…
+Scan (USB) or type barcode…	扫描（USB）或输入条码…	スキャン（USB）またはバーコードを入力…	스캔 (USB) 또는 바코드 입력…	Escanea (USB) o escribe el código…	Сканируйте (USB) или введите штрихкод…	Scannen (USB) oder Barcode eingeben…
+Type name, SKU or scan barcode…	输入名称、SKU 或扫描条码…	名前・SKUを入力、またはバーコードをスキャン…	이름, SKU 입력 또는 바코드 스캔…	Escribe nombre, SKU o escanea…	Введите название, SKU или сканируйте…	Name, SKU eingeben oder Barcode scannen…
+Complete sale	完成销售	会計を完了	판매 완료	Completar venta	Завершить продажу	Verkauf abschließen
+View sale	查看销售	会計を見る	판매 보기	Ver venta	Чек	Verkauf ansehen
+Product	商品	商品	제품	Producto	Товар	Produkt
+just now	刚刚	たった今	방금	ahora mismo	только что	gerade eben
+Weekly floor replenishment	每周卖场补货	週次の売場補充	주간 매장 보충	Reposición semanal de tienda	Еженедельное пополнение зала	Wöchentliche Flächenauffüllung
+Store replenishment pull	门店补货调拨	店舗補充の引き当て	매장 보충 이동	Reposición de tienda	Пополнение магазина	Filialnachschub
+Floor restock for barcode demo	为条码演示补充卖场库存	バーコードデモ用の売場補充	바코드 데모용 매장 보충	Reposición para la demo de códigos	Пополнение зала для демо штрихкодов	Auffüllung für Barcode-Demo
+Build custom upholstery and drapery in the Lindon workroom and assemble styling kits. Starting an order issues components per the BOM; completing it receives finished goods at rolled-up cost and records scrap and rework with reason codes.	在 Lindon 工坊制作定制软包和窗帘，并组装软装套装。开始订单时按 BOM 发料；完成时按汇总成本将成品入库，并以原因代码记录报废和返工。	Lindon の工房でオーダー家具・カーテンを製作し、スタイリングキットを組み立てます。開始すると BOM に沿って部品を払い出し、完了で完成品を積上げ原価で受け入れ、廃棄と手直しを理由コードで記録します。	Lindon 공방에서 맞춤 업홀스터리와 커튼을 제작하고 스타일링 키트를 조립합니다. 주문을 시작하면 BOM에 따라 부품이 출고되고, 완료하면 완제품이 집계 원가로 입고되며 폐기와 재작업이 사유 코드로 기록됩니다.	Fabrica tapicería y cortinas a medida en el taller de Lindon y monta kits de estilismo. Iniciar una orden consume componentes según el BOM; completarla ingresa el producto al costo acumulado y registra desperdicio y reproceso con códigos.	Изготавливайте мягкую мебель и шторы на заказ в мастерской в Линдоне и собирайте наборы декора. Запуск заказа списывает компоненты по спецификации; завершение приходует готовую продукцию по сводной себестоимости и фиксирует брак и переделки с кодами причин.	Polstermöbel und Vorhänge nach Maß in der Werkstatt Lindon fertigen und Styling-Sets montieren. Der Start entnimmt Komponenten laut Stückliste; der Abschluss lagert Fertigware zu aufgerollten Kosten ein und erfasst Ausschuss und Nacharbeit mit Grundcodes.
+Planned receipt = lot-size(net)   Planned release = receipt shifted back LT weeks	计划收货 = 批量（净需求）　计划下达 = 收货前移 LT 周	計画入荷 = ロットサイズ（正味）　計画発行 = 入荷を LT 週前倒し	계획 입고 = 로트 크기(순소요)　계획 발주 = 입고를 LT주 앞당김	Recepción planificada = lote(neto)   Liberación = recepción adelantada LT semanas	Плановое поступление = партия(нетто)   Плановый запуск = поступление минус LT недель	Geplanter Zugang = Losgröße(netto)   Geplante Freigabe = Zugang um LZ Wochen vorgezogen

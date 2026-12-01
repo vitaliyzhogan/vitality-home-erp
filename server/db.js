@@ -3,7 +3,7 @@
 let backend = null;
 export function setBackend(b) { backend = b; }
 export const kind = () => (backend ? backend.kind : null);
-const NO_ID = new Set(['sessions', 'settings', 'inventory']);
+const NO_ID = new Set(['sessions', 'settings', 'inventory', 'notification_reads']);
 
 function check(params) {
   if (!params) return;

@@ -5,14 +5,14 @@
 import { schemaPg, TABLES } from './schema.js';
 
 export const BUSINESS_TABLES = ['locations', 'suppliers', 'items', 'inventory', 'inv_txns', 'customers', 'sales_orders', 'so_lines', 'returns', 'return_lines',
-  'purchase_orders', 'po_lines', 'po_receipts', 'supplier_payments', 'boms', 'production_orders', 'expenses', 'inquiries', 'reviews', 'activity'];
+  'purchase_orders', 'po_lines', 'po_receipts', 'supplier_payments', 'boms', 'production_orders', 'expenses', 'inquiries', 'reviews', 'activity', 'payment_cards', 'notifications', 'notification_reads'];
 const DATE_COLS = {
   items: ['last_review_date', 'created_at'], inv_txns: ['ts'], customers: ['created_at'],
   sales_orders: ['order_date', 'requested_date', 'fulfilled_date', 'closed_date', 'cancelled_date'], so_lines: ['eta_date'], returns: ['date'],
   purchase_orders: ['order_date', 'expected_date', 'received_date', 'closed_date', 'due_date', 'paid_date'], po_receipts: ['date'], supplier_payments: ['date'],
-  production_orders: ['created_date', 'due_date', 'start_time', 'finish_time'], expenses: ['date'], inquiries: ['date', 'responded_at'], reviews: ['date', 'next_review'], activity: ['ts'],
+  production_orders: ['created_date', 'due_date', 'start_time', 'finish_time'], expenses: ['date'], inquiries: ['date', 'responded_at'], reviews: ['date', 'next_review'], activity: ['ts'], payment_cards: ['created_at'], notifications: ['ts'],
 };
-const ID_TABLES = TABLES.filter(t => !['settings', 'sessions', 'inventory'].includes(t));
+const ID_TABLES = TABLES.filter(t => !['settings', 'sessions', 'inventory', 'notification_reads'].includes(t));
 
 export function migrationSQL() {
   return `${schemaPg()}

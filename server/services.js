@@ -223,6 +223,8 @@ async function createSalesOrder(p, ctx) {
       channel, status: 'Order Placed', order_date: orderDate, requested_date: p.requested_date || U.dateOf(orderDate),
       subtotal, discount, tax, total: U.r2(subtotal - discount + tax), tax_rate: taxRate,
       payment_method: p.payment_method || null, created_by: uid(ctx), notes: p.notes || null,
+      fulfillment: p.fulfillment || null, ship_address: p.ship_address || null, payment_status: p.payment_status || null,
+      card_brand: p.card_brand || null, card_last4: p.card_last4 || null,
     });
     // reserve / backorder logic (per item, at the order's location)
     const need = {};
@@ -299,14 +301,14 @@ async function fulfillOrder(id, ctx) {
 async function closeOrder(id, ctx, silent) {
   const o = await getOrder(id);
   if (o.status !== 'Fulfilled') throw bad('Only fulfilled orders can be closed');
-  await db.update('sales_orders', id, { status: 'Closed', closed_date: ts(ctx), payment_method: o.payment_method || 'Card' });
+  await db.update('sales_orders', id, { status: 'Closed', closed_date: ts(ctx), payment_method: o.payment_method || 'Card', payment_status: o.payment_status ? 'Paid' : null });
   if (!silent) await log(ctx, 'Order closed', `${o.number} picked up & paid`);
   return await getOrder(id);
 }
 async function cancelOrder(id, reason, ctx) {
   const o = await getOrder(id);
   if (o.status !== 'Order Placed') throw bad(`${o.number} is ${o.status}. Fulfilled orders are reversed with a return instead.`);
-  await db.update('sales_orders', id, { status: 'Cancelled', cancelled_date: ts(ctx), cancel_reason: reason || 'Cancelled' });
+  await db.update('sales_orders', id, { status: 'Cancelled', cancelled_date: ts(ctx), cancel_reason: reason || 'Cancelled', payment_status: o.payment_status === 'Paid' ? 'Refunded' : o.payment_status ? 'Not charged' : null });
   await log(ctx, 'Order cancelled', `${o.number} · ${reason || ''}`);
   return await getOrder(id);
 }
@@ -621,7 +623,66 @@ async function saveCustomer(p, ctx) {
   return await db.get('SELECT * FROM customers WHERE id=?', [id]);
 }
 
+
+// ---------- notifications ----------
+// audience 'staff' = every manager and associate; 'customer' = one customer's account. Read state is per user.
+async function notify(n) {
+  return await db.insert('notifications', { ts: U.nowTs(), audience: n.audience, customer_id: n.customer_id || null, kind: n.kind || 'info', title: n.title, body: n.body || null, link: n.link || null });
+}
+function notifScope(user) {
+  return ['manager', 'associate'].includes(user.role) ? { sql: "n.audience='staff'", params: [] } : { sql: "n.audience='customer' AND n.customer_id=?", params: [user.customer_id || -1] };
+}
+async function listNotifications(user, limit = 60) {
+  const sc = notifScope(user);
+  const rows = await db.all(`SELECT n.*, CASE WHEN r.user_id IS NULL THEN 0 ELSE 1 END AS is_read FROM notifications n
+    LEFT JOIN notification_reads r ON r.notification_id=n.id AND r.user_id=? WHERE ${sc.sql} ORDER BY n.ts DESC, n.id DESC LIMIT ${Number(limit) || 60}`, [user.id, ...sc.params]);
+  const unread = await db.val(`SELECT COUNT(*) FROM notifications n WHERE ${sc.sql} AND NOT EXISTS (SELECT 1 FROM notification_reads r WHERE r.notification_id=n.id AND r.user_id=?)`, [...sc.params, user.id]);
+  return { items: rows.map(({ is_read, ...r }) => ({ ...r, read: !!Number(is_read) })), unread: Number(unread) || 0 };
+}
+async function markNotificationsRead(user, ids) {
+  const sc = notifScope(user);
+  const rows = ids === 'all'
+    ? await db.all(`SELECT n.id FROM notifications n WHERE ${sc.sql} AND NOT EXISTS (SELECT 1 FROM notification_reads r WHERE r.notification_id=n.id AND r.user_id=?)`, [...sc.params, user.id])
+    : await db.all(`SELECT n.id FROM notifications n WHERE ${sc.sql} AND n.id IN (${(ids || []).map(Number).filter(Boolean).join(',') || '0'})`, sc.params);
+  for (const r of rows) {
+    if (!await db.val('SELECT 1 FROM notification_reads WHERE notification_id=? AND user_id=?', [r.id, user.id])) await db.insert('notification_reads', { notification_id: r.id, user_id: user.id });
+  }
+  return { ok: true, marked: rows.length };
+}
+// After stock leaves, flag items that have dropped to or below their reorder point (once per item per week)
+async function checkLowStock(itemIds) {
+  for (const id of [...new Set(itemIds.map(Number))]) {
+    const it = await db.get('SELECT id, sku, name, reorder_point FROM items WHERE id=?', [id]);
+    if (!it || !it.reorder_point) continue;
+    const oh = await sellableOnHand(id);
+    if (oh > it.reorder_point) continue;
+    const recent = await db.val("SELECT id FROM notifications WHERE kind='low_stock' AND link=? AND ts>=?", [`#/staff/items?q=${it.sku}`, U.addDays(U.today(), -7)]);
+    if (recent) continue;
+    await notify({ audience: 'staff', kind: 'low_stock', title: `${it.name} is at its reorder point`, body: `${oh} on hand across sellable locations · reorder point ${it.reorder_point}`, link: `#/staff/items?q=${it.sku}` });
+  }
+}
+
+// ---------- saved payment cards (tokenized: only brand, last 4 and expiry are ever stored) ----------
+const CARD_BRANDS = ['Visa', 'Mastercard', 'American Express', 'Discover'];
+function checkCard(c) {
+  if (!c || !CARD_BRANDS.includes(c.brand)) throw bad('Card type not accepted');
+  if (!/^\d{4}$/.test(String(c.last4 || ''))) throw bad('Card details are incomplete');
+  const m = Number(c.exp_month), y = Number(c.exp_year);
+  if (!(m >= 1 && m <= 12) || !(y >= 2000 && y <= 2100)) throw bad('Card expiry is invalid');
+  const [ty, tm] = U.today().split('-').map(Number);
+  if (y < ty || (y === ty && m < tm)) throw bad('This card has expired');
+  if (!String(c.holder || '').trim()) throw bad('Name on card is required');
+  return { brand: c.brand, last4: String(c.last4), exp_month: m, exp_year: y, holder: String(c.holder).trim().slice(0, 80), token: String(c.token || '').slice(0, 64) || 'tok_' + Math.random().toString(36).slice(2, 14) };
+}
+async function saveCard(customerId, c) {
+  const card = checkCard(c);
+  const id = await db.insert('payment_cards', { customer_id: customerId, ...card, created_at: U.nowTs() });
+  return await db.get('SELECT id, brand, last4, exp_month, exp_year, holder FROM payment_cards WHERE id=?', [id]);
+}
+async function listCards(customerId) { return await db.all('SELECT id, brand, last4, exp_month, exp_year, holder FROM payment_cards WHERE customer_id=? ORDER BY id DESC', [customerId]); }
+
 export {
+  notify, listNotifications, markNotificationsRead, checkLowStock, checkCard, saveCard, listCards, CARD_BRANDS,
   REASONS, reasonLabel, isQualityReason, setting, settingNum, log, getItem, getLoc, qcLocationId, warehouseId,
   onHand, totalOnHand, sellableOnHand, committed, bomOf, onOrder, inProduction, buildableAt, etaFor,
   setQty, postTxn, issueStock, receiveStock, transfer, adjust,

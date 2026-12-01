@@ -26,6 +26,26 @@ This one system covers the customer storefront and the staff ERP: point of sale,
   - `node scripts/build-site.mjs <supabase-url> <publishable-key>` (writes `site/`; copy it to `docs/`)
 - **Test the Postgres path locally:** `VH_TEST_DATABASE_URL=postgresql://… npm test`
 
+## Customer experience features
+- **Pickup or delivery:** pick up at any showroom, or get free delivery along the Wasatch Front from the Lindon distribution center.
+- **Card payments:** pay by card at checkout, or pay at pickup. Customers can save cards under *My Account → Payment methods*.
+  - The full card number and security code are validated in the browser and never sent to the server. Only the card type, last 4 digits, expiry and a token are stored.
+  - Cancelling a paid order refunds the card. This is a demo; no real charge is made.
+- **Closed days are blocked:** Saturdays, Sundays and company holidays are greyed out in every pickup and delivery calendar.
+  - Holidays: US federal holidays plus Utah's Pioneer Day, the day after Thanksgiving, Christmas Eve and New Year's Eve.
+  - The server rejects closed days too (`public/js/calendar.js` is shared by both).
+- **Shop filters:** sort by best sellers (from 90 days of sales), price (low→high or high→low), or name A–Z / Z–A, and filter by location.
+- **See it in your room:** on product pages, enter a room type and size to get a to-scale floor plan.
+  - The piece is placed automatically and checked against design clearances: walkways, bed sides, dining-chair pull-out, door swing, rug borders.
+  - You can drag or rotate it, and the fit check updates.
+- **Notifications:** a bell with an unread count opens a side panel.
+  - Staff see new online orders, cancellations, inquiries and low stock.
+  - Customers see order confirmations, ready-for-pickup / out-for-delivery updates and designer replies. Read state is per user.
+- **Seven languages:** English, Mandarin Chinese, Japanese, Korean, Spanish, Russian and German, chosen with the globe icon.
+  - Translations live in `i18n/*.tsv`, one row per phrase. Run `node scripts/build-i18n.mjs` after editing them.
+  - Product names, SKUs and people's names stay as they are.
+- **Phone-friendly:** every storefront and ERP screen works at phone width. Wide tables scroll inside their own box.
+
 ## 1 · Start it locally (about 2 minutes)
 
 1. Install **Node.js 18 or newer** (LTS) from <https://nodejs.org>. You only need to do this once.
@@ -92,7 +112,7 @@ Item barcodes stay the same after a reset, so labels you've already printed keep
 ```
 npm test
 ```
-This starts a fresh copy of the system on a temporary database and runs **91 end-to-end checks** through the real API. It covers every required capability, including the math:
+This starts a fresh copy of the system on a temporary database and runs **108 end-to-end checks** through the real API. It covers every required capability, including the math:
 - WAC
 - ROP = d·L + z·σ·√L
 - EOQ = √(2DS/H)
@@ -157,5 +177,5 @@ This starts a fresh copy of the system on a temporary database and runs **91 end
 server/      db.js (schema) · services.js (transactions) · analytics.js (policy, MRP, finance, scorecards) · seed.js (simulation) · server.js (API)
 public/      index.html · css/app.css · js/ (core, store, staff/*) · clipper/clipper.js · vendor/ · fonts/
 clipper-extension/   Chrome MV3 extension (shares clipper.js)
-tests/run-tests.js   91 end-to-end checks
+tests/run-tests.js   108 end-to-end checks
 ```

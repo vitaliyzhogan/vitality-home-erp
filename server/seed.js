@@ -8,6 +8,7 @@ import * as S from './services.js';
 import * as A from './analytics.js';
 import { hashPassword } from './auth.js';
 import { openSqlite } from './db-sqlite.js';
+import { onOrAfterBusinessDay } from '../public/js/calendar.js';
 
 // ---------- deterministic randomness ----------
 let seedState = 20260527;
@@ -424,8 +425,18 @@ async function seed(opts = {}) {
           if (cust === custIds[0]) continue; // walk-in leaves without ordering
         }
         const lead = channel === 'Online Pickup' ? rint(1, 3) : rint(3, 14);
-        const so = await S.createSalesOrder({ customer_id: cust, location_id: loc, channel, lines: ls, requested_date: U.addDays(date, lead), payment_method: 'Card on file' }, ctx);
-        pendingSO.push({ id: so.id, on: U.addDays(date, lead) });
+        let on = U.addDays(date, lead), extra = { payment_method: 'Card on file' }, oloc = loc;
+        if (channel === 'Online Pickup') {
+          // online orders: pickup or delivery on a working day, most paid by card at checkout
+          on = onOrAfterBusinessDay(on);
+          const [brand, last4] = pick([['Visa', '4242'], ['Visa', '1881'], ['Mastercard', '4444'], ['American Express', '0005'], ['Discover', '1117']]);
+          const delivery = rnd() < 0.35, paid = delivery || rnd() < 0.7;
+          if (delivery) { channel = 'Online Delivery'; oloc = WHS; }
+          extra = { fulfillment: delivery ? 'delivery' : 'pickup', ship_address: delivery ? await db.val('SELECT address FROM customers WHERE id=?', [cust]) : null,
+            payment_method: paid ? `${brand} •••• ${last4}` : 'Pay at pickup', payment_status: paid ? 'Paid' : 'Due at pickup', card_brand: paid ? brand : null, card_last4: paid ? last4 : null };
+        }
+        const so = await S.createSalesOrder({ customer_id: cust, location_id: oloc, channel, lines: ls, requested_date: on, ...extra }, ctx);
+        pendingSO.push({ id: so.id, on });
       }
 
       if (isToday) break;
@@ -509,7 +520,7 @@ async function seed(opts = {}) {
     ];
     for (const [cust, loc, ls, days, who] of futureOrders) {
       const t = tsAt(U.addDays(TODAY, -rint(0, 2)), 11);
-      await S.createSalesOrder({ customer_id: await cid(cust), location_id: loc, channel: 'Sales Order', requested_date: U.addDays(TODAY, days), lines: ls.map(([s, q]) => ({ item_id: mid(s), qty: q })), payment_method: 'Deposit on file', notes: cust.includes('Hollis') ? 'Deer Valley lodge project — guest-room benches' : cust.includes('Alder') ? 'Heber Valley residence — full-home drapery' : 'Design-project order' }, staffCtx(t < NOW ? t : NOW, who));
+      await S.createSalesOrder({ customer_id: await cid(cust), location_id: loc, channel: 'Sales Order', requested_date: onOrAfterBusinessDay(U.addDays(TODAY, days)), lines: ls.map(([s, q]) => ({ item_id: mid(s), qty: q })), payment_method: 'Deposit on file', notes: cust.includes('Hollis') ? 'Deer Valley lodge project — guest-room benches' : cust.includes('Alder') ? 'Heber Valley residence — full-home drapery' : 'Design-project order' }, staffCtx(t < NOW ? t : NOW, who));
     }
 
     // calibrate stored reorder points from the generated history (a few left stale on purpose for the demo)
@@ -527,11 +538,40 @@ async function seed(opts = {}) {
     await db.insert('inquiries', { date: tsAt(U.addDays(TODAY, -2), 14), item_id: mid('VH-CAB-501'), customer_id: null, name: 'Grace Holloway', email: 'grace.h@example.com', message: 'Does the Beaumont cabinet come with interior lighting installed? We would like two for a dining room.', status: 'Open' });
     await db.insert('inquiries', { date: tsAt(U.addDays(TODAY, -4), 10), item_id: mid('VH-RUG-701'), customer_id: await cid('Camille Beaumont'), name: 'Camille Beaumont', email: 'camille.b@example.com', message: 'Can the Anatolia rug be ordered in 9×12?', status: 'Answered', response: 'Yes — 9×12 is available by special order with a 6-week lead time. We have sent pricing to your email.', responded_by: staffIds[2], responded_at: tsAt(U.addDays(TODAY, -3), 9) });
 
+    // a saved card for the demo customer, and the notification feed for the last few days
+    const emma = await cid('Emma Whitaker');
+    await db.insert('payment_cards', { customer_id: emma, brand: 'Visa', last4: '4242', exp_month: 8, exp_year: Number(TODAY.slice(0, 4)) + 3, holder: 'Emma Whitaker', token: 'tok_demo_emma_visa', created_at: tsAt(U.addDays(TODAY, -40), 12) });
+    await backfillNotifications(TODAY);
+
     await db.run('DELETE FROM activity WHERE ts < ?', [U.addDays(TODAY, -5)]);
     await S.log({ ts: U.nowTs(), user: { id: null, name: 'System' } }, 'System initialized', `Generated ${dayIdx} days of history from ${START}`);
   });
   db.saveNow();
   return await summary();
+}
+
+// Builds the notification feed from what happened in the last few days (so the side panel isn't empty on day one)
+async function backfillNotifications(TODAY) {
+  const since = U.addDays(TODAY, -3);
+  const add = async (ts, n) => db.insert('notifications', { ts, audience: n.audience, customer_id: n.customer_id || null, kind: n.kind, title: n.title, body: n.body || null, link: n.link || null });
+  const day = d => new Date(d + 'T12:00:00Z').toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', timeZone: 'UTC' });
+  const orders = await db.all(`SELECT o.*, c.name AS customer_name, l.name AS location_name FROM sales_orders o JOIN customers c ON c.id=o.customer_id JOIN locations l ON l.id=o.location_id
+    WHERE o.channel IN ('Online Pickup','Online Delivery') AND o.order_date >= ? ORDER BY o.order_date`, [since]);
+  for (const o of orders) {
+    const how = o.fulfillment === 'delivery' ? `Delivery ${day(o.requested_date)}` : `Pickup at ${o.location_name} ${day(o.requested_date)}`;
+    await add(o.order_date, { audience: 'staff', kind: 'order', title: `New online order ${o.number}`, body: `${o.customer_name} · $${o.total.toFixed(2)} · ${how}`, link: `#/staff/orders?open=order:${o.id}` });
+    await add(o.order_date, { audience: 'customer', customer_id: o.customer_id, kind: 'order', title: `Order ${o.number} confirmed`, body: `${how}.`, link: '#/account' });
+    if (o.fulfilled_date) await add(o.fulfilled_date, { audience: 'customer', customer_id: o.customer_id, kind: 'order', title: o.fulfillment === 'delivery' ? `${o.number} is out for delivery` : `${o.number} is ready for pickup`, body: o.fulfillment === 'delivery' ? `Arriving ${day(o.requested_date)}.` : `Waiting for you at ${o.location_name}.`, link: '#/account' });
+  }
+  const placed = await db.all(`SELECT o.*, l.name AS location_name FROM sales_orders o JOIN customers c ON c.id=o.customer_id JOIN locations l ON l.id=o.location_id
+    WHERE o.channel='Sales Order' AND c.kind<>'Walk-in' AND o.order_date >= ? ORDER BY o.order_date`, [since]);
+  for (const o of placed) await add(o.order_date, { audience: 'customer', customer_id: o.customer_id, kind: 'order', title: `Order ${o.number} confirmed`, body: `Ready for pickup at ${o.location_name} ${day(o.requested_date)} · $${o.total.toFixed(2)}.`, link: '#/account' });
+  for (const q of await db.all("SELECT q.*, i.name AS item_name FROM inquiries q LEFT JOIN items i ON i.id=q.item_id WHERE q.date >= ? ORDER BY q.date", [U.addDays(TODAY, -5)])) {
+    await add(q.date, { audience: 'staff', kind: 'inquiry', title: `New inquiry from ${q.name}`, body: `${q.item_name ? q.item_name + ' · ' : ''}${q.message.slice(0, 120)}`, link: '#/staff/inquiries' });
+    if (q.response && q.customer_id) await add(q.responded_at, { audience: 'customer', customer_id: q.customer_id, kind: 'inquiry', title: 'A designer answered your question', body: q.response.slice(0, 140), link: '#/account' });
+  }
+  const low = (await A.policy()).filter(p => p.reorder_now && p.kind !== 'component').slice(0, 3);
+  for (const p of low) await add(U.nowTs(), { audience: 'staff', kind: 'low_stock', title: `${p.name} is at its reorder point`, body: `Inventory position ${p.inventory_position} · reorder point ${p.reorder_point}`, link: `#/staff/items?q=${p.sku}` });
 }
 
 async function summary() {

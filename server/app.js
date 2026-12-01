@@ -7,6 +7,7 @@ import * as U from './util.js';
 import * as S from './services.js';
 import * as A from './analytics.js';
 import * as auth from './auth.js';
+import { closedReason } from '../public/js/calendar.js';
 
 export function createApp(opts = {}) {
 const broadcast = opts.broadcast || (async () => {});
@@ -124,10 +125,17 @@ async function availabilityMap(itemIds) {
   return out;
 }
 async function availability(itemId) { return (await availabilityMap([itemId]))[itemId]; }
+// units sold in the last 90 days (fulfilled + closed orders): drives "Best sellers" sorting and badges
+async function soldMap() {
+  const rows = await db.all(`SELECT l.item_id AS k, SUM(l.qty - COALESCE(l.returned_qty,0)) AS v FROM so_lines l JOIN sales_orders o ON o.id=l.order_id
+    WHERE o.status IN ('Fulfilled','Closed') AND substr(o.order_date,1,10) >= ? GROUP BY l.item_id`, [U.addDays(U.today(), -90)]);
+  const m = {}; for (const r of rows) m[r.k] = Number(r.v) || 0; return m;
+}
 app.get('/api/catalog', h(async () => {
   const items = await db.all(`SELECT id, sku, barcode, name, category, kind, price, description, dimensions, finish, fabric, art, image, lead_time_days, uom FROM items WHERE active=1 AND sellable=1 ORDER BY category, name`);
-  const av = await availabilityMap(items.map(i => i.id));
-  return items.map(i => ({ ...i, availability: av[i.id], available: av[i.id].reduce((s, a) => s + a.available, 0) }));
+  const [av, sold] = await Promise.all([availabilityMap(items.map(i => i.id)), soldMap()]);
+  const ranked = items.map(i => i.id).sort((a, b) => (sold[b] || 0) - (sold[a] || 0));
+  return items.map(i => ({ ...i, availability: av[i.id], available: av[i.id].reduce((s, a) => s + a.available, 0), sold_90d: sold[i.id] || 0, best_rank: (sold[i.id] || 0) > 0 ? ranked.indexOf(i.id) + 1 : null }));
 }));
 app.get('/api/catalog/:id', h(async req => {
   const i = await db.get(`SELECT id, sku, barcode, name, category, kind, price, description, dimensions, finish, fabric, art, image, lead_time_days, uom FROM items WHERE id=? AND active=1`, [req.params.id]);
@@ -139,11 +147,45 @@ app.get('/api/catalog/:id', h(async req => {
   i.related = await db.all('SELECT id, name, price, art, image, category FROM items WHERE category=? AND id<>? AND active=1 AND sellable=1 LIMIT 4', [i.category, i.id]);
   return i;
 }));
+// Online checkout: pickup at a location, or delivery from the Lindon distribution center. Pay by card now, or at pickup.
+const fmtDay = d => new Date(d + 'T12:00:00Z').toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', timeZone: 'UTC' });
 app.post('/api/store/orders', need(['customer', 'manager', 'associate']), mut('orders', async req => {
   const b = req.body || {};
   const customerId = req.user.role === 'customer' ? req.user.customer_id : b.customer_id;
-  if (!b.location_id) throw U.bad('Choose a pickup location');
-  return await S.createSalesOrder({ customer_id: customerId, location_id: b.location_id, channel: 'Online Pickup', lines: b.lines, requested_date: b.requested_date, notes: b.notes, payment_method: 'Pay at pickup' }, ctx(req));
+  if (!customerId) throw U.bad('Choose a customer');
+  const fulfillment = b.fulfillment === 'delivery' ? 'delivery' : 'pickup';
+  let locationId = Number(b.location_id);
+  if (fulfillment === 'delivery') locationId = await db.val("SELECT id FROM locations WHERE kind='Warehouse' AND sellable=1 ORDER BY id LIMIT 1") || locationId;
+  if (!locationId) throw U.bad('Choose a pickup location');
+  const day = String(b.requested_date || '');
+  const why = closedReason(day);
+  if (why) throw U.bad(`${fulfillment === 'delivery' ? 'Deliveries' : 'Pickups'} can't be scheduled on ${day ? fmtDay(day) : 'that date'}: ${why}. Choose a weekday that isn't a holiday.`);
+  if (day <= U.today()) throw U.bad('Choose a date after today');
+  const address = String(b.ship_address || '').trim();
+  if (fulfillment === 'delivery' && address.length < 8) throw U.bad('Enter the delivery address');
+  // payment
+  const pay = b.payment || {};
+  let card = null;
+  if (pay.type === 'card') {
+    if (pay.card_id) {
+      card = await db.get('SELECT * FROM payment_cards WHERE id=? AND customer_id=?', [pay.card_id, customerId]);
+      if (!card) throw U.bad('That saved card was not found');
+      S.checkCard(card);
+    } else {
+      card = S.checkCard(pay.card);
+      if (pay.save) card = await S.saveCard(customerId, pay.card);
+    }
+  } else if (fulfillment === 'delivery') throw U.bad('Delivery orders are paid by card at checkout');
+  const o = await S.createSalesOrder({
+    customer_id: customerId, location_id: locationId, channel: fulfillment === 'delivery' ? 'Online Delivery' : 'Online Pickup', lines: b.lines,
+    requested_date: day, notes: b.notes, fulfillment, ship_address: fulfillment === 'delivery' ? address : null,
+    payment_method: card ? `${card.brand} •••• ${card.last4}` : 'Pay at pickup', payment_status: card ? 'Paid' : 'Due at pickup',
+    card_brand: card ? card.brand : null, card_last4: card ? card.last4 : null,
+  }, ctx(req));
+  const how = fulfillment === 'delivery' ? `Delivery ${fmtDay(day)}` : `Pickup at ${o.location_name} ${fmtDay(day)}`;
+  await S.notify({ audience: 'staff', kind: 'order', title: `New online order ${o.number}`, body: `${o.customer_name} · $${o.total.toFixed(2)} · ${how}${card ? ' · paid by card' : ''}`, link: `#/staff/orders?open=order:${o.id}` });
+  await S.notify({ audience: 'customer', customer_id: customerId, kind: 'order', title: `Order ${o.number} confirmed`, body: `${how}. ${card ? `Charged $${o.total.toFixed(2)} to ${card.brand} •••• ${card.last4}.` : 'Pay when you pick it up.'}`, link: '#/account' });
+  return o;
 }));
 app.get('/api/store/orders', anyUser, h(async req => {
   const cid = req.user.role === 'customer' ? req.user.customer_id : Number(req.query.customer_id || 0);
@@ -154,14 +196,30 @@ app.get('/api/store/orders', anyUser, h(async req => {
 app.post('/api/store/orders/:id/cancel', anyUser, mut('orders', async req => {
   const o = await S.getOrder(req.params.id);
   if (req.user.role === 'customer' && o.customer_id !== req.user.customer_id) throw new U.HttpError(403, 'Not your order');
-  return await S.cancelOrder(o.id, req.body.reason || 'Cancelled by customer online', ctx(req));
+  const r = await S.cancelOrder(o.id, req.body.reason || 'Cancelled by customer online', ctx(req));
+  await S.notify({ audience: 'staff', kind: 'cancel', title: `${r.customer_name} cancelled ${r.number}`, body: `Cancelled online · $${r.total.toFixed(2)}${r.payment_status === 'Refunded' ? ' · card refunded' : ''}`, link: `#/staff/orders?open=order:${r.id}` });
+  await S.notify({ audience: 'customer', customer_id: r.customer_id, kind: 'cancel', title: `Order ${r.number} cancelled`, body: r.payment_status === 'Refunded' ? `$${r.total.toFixed(2)} refunded to ${r.card_brand} •••• ${r.card_last4}.` : 'Nothing was charged.', link: '#/account' });
+  return r;
 }));
+// saved cards
+app.get('/api/store/cards', need(['customer']), h(async req => await S.listCards(req.user.customer_id)));
+app.post('/api/store/cards', need(['customer']), mut('customers', async req => await S.saveCard(req.user.customer_id, req.body || {})));
+app.delete('/api/store/cards/:id', need(['customer']), mut('customers', async req => {
+  const n = (await db.run('DELETE FROM payment_cards WHERE id=? AND customer_id=?', [Number(req.params.id), req.user.customer_id])).changes;
+  if (!n) throw U.bad('Card not found');
+  return { ok: true };
+}));
+// notifications (side panel): staff see the store-wide feed, customers see their own
+app.get('/api/notifications', anyUser, h(async req => await S.listNotifications(req.user)));
+app.post('/api/notifications/read', anyUser, h(async req => await S.markNotificationsRead(req.user, (req.body || {}).all ? 'all' : (req.body || {}).ids)));
 app.post('/api/inquiries', mut('inquiries', async req => {
   const b = req.body || {};
   if (!b.message || !(b.email || req.user)) throw U.bad('Please include your email and a message');
   const cust = req.user && req.user.customer_id ? await db.get('SELECT * FROM customers WHERE id=?', [req.user.customer_id]) : null;
   const id = await db.insert('inquiries', { date: U.nowTs(), item_id: b.item_id || null, customer_id: cust ? cust.id : null, name: b.name || (cust && cust.name) || 'Guest', email: b.email || (cust && cust.email), message: b.message, status: 'Open' });
   await S.log({ user: req.user || { name: b.name || 'Guest' } }, 'Inquiry received', b.message.slice(0, 80));
+  const itemName = b.item_id ? await db.val('SELECT name FROM items WHERE id=?', [b.item_id]) : null;
+  await S.notify({ audience: 'staff', kind: 'inquiry', title: `New inquiry from ${b.name || (cust && cust.name) || 'a guest'}`, body: `${itemName ? itemName + ' · ' : ''}${b.message.slice(0, 120)}`, link: '#/staff/inquiries' });
   return { ok: true, id, message: 'Inquiry received' };
 }));
 app.get('/api/store/inquiries', anyUser, h(async req => await db.all('SELECT q.*, i.name AS item_name FROM inquiries q LEFT JOIN items i ON i.id=q.item_id WHERE q.customer_id=? ORDER BY q.id DESC', [req.user.customer_id || -1])));
@@ -230,10 +288,31 @@ app.get('/api/orders/:id', anyUser, h(async req => {
   if (req.user.role === 'customer' && o.customer_id !== req.user.customer_id) throw new U.HttpError(403, 'Not your order');
   return o;
 }));
-app.post('/api/orders', staff, mut('orders', async req => await S.createSalesOrder(req.body || {}, ctx(req))));
-app.post('/api/orders/:id/fulfill', staff, mut('orders', async req => await S.fulfillOrder(Number(req.params.id), ctx(req))));
-app.post('/api/orders/:id/close', staff, mut('orders', async req => await S.closeOrder(Number(req.params.id), ctx(req))));
-app.post('/api/orders/:id/cancel', staff, mut('orders', async req => await S.cancelOrder(Number(req.params.id), (req.body || {}).reason, ctx(req))));
+// tell the customer (their notification panel) when staff move an online order along
+async function tellCustomer(o, title, body) { if (o.customer_id && o.customer_kind !== 'Walk-in' && o.channel !== 'POS') await S.notify({ audience: 'customer', customer_id: o.customer_id, kind: 'order', title, body, link: '#/account' }); }
+app.post('/api/orders', staff, mut('orders', async req => {
+  const b = req.body || {};
+  if (!b.fulfill && b.channel !== 'POS' && b.requested_date) { const why = closedReason(b.requested_date); if (why) throw U.bad(`${b.requested_date} is not a working day (${why}). Pick a weekday that isn't a holiday.`); }
+  const o = await S.createSalesOrder(b, ctx(req));
+  if (o.status === 'Closed') await S.checkLowStock(o.lines.map(l => l.item_id));
+  return o;
+}));
+app.post('/api/orders/:id/fulfill', staff, mut('orders', async req => {
+  const o = await S.fulfillOrder(Number(req.params.id), ctx(req));
+  await S.checkLowStock(o.lines.map(l => l.item_id));
+  await tellCustomer(o, o.fulfillment === 'delivery' ? `${o.number} is out for delivery` : `${o.number} is ready for pickup`, o.fulfillment === 'delivery' ? `Arriving ${fmtDay(o.requested_date)} at ${o.ship_address}.` : `Waiting for you at ${o.location_name}.${o.payment_status === 'Due at pickup' ? ` Balance due at pickup: $${o.total.toFixed(2)}.` : ''}`);
+  return o;
+}));
+app.post('/api/orders/:id/close', staff, mut('orders', async req => {
+  const o = await S.closeOrder(Number(req.params.id), ctx(req));
+  await tellCustomer(o, o.fulfillment === 'delivery' ? `${o.number} was delivered` : `${o.number} was picked up`, 'Thank you for shopping with Vitality Home.');
+  return o;
+}));
+app.post('/api/orders/:id/cancel', staff, mut('orders', async req => {
+  const o = await S.cancelOrder(Number(req.params.id), (req.body || {}).reason, ctx(req));
+  await tellCustomer(o, `Order ${o.number} was cancelled`, `${o.cancel_reason || 'Cancelled by Vitality Home'}.${o.payment_status === 'Refunded' ? ` $${o.total.toFixed(2)} refunded to ${o.card_brand} •••• ${o.card_last4}.` : ''}`);
+  return o;
+}));
 
 // ---------- returns & exchanges ----------
 app.get('/api/returns', staff, h(async () => await db.all(`SELECT r.*, c.name AS customer_name, o.number AS order_number, x.number AS exchange_number,
@@ -349,6 +428,8 @@ app.get('/api/inquiries', staff, h(async () => await db.all(`SELECT q.*, i.name 
 app.post('/api/inquiries/:id/respond', staff, mut('inquiries', async req => {
   if (!req.body.response) throw U.bad('Write a response first');
   await db.update('inquiries', Number(req.params.id), { status: 'Answered', response: req.body.response, responded_by: req.user.id, responded_at: U.nowTs() });
+  const q = await db.get('SELECT customer_id FROM inquiries WHERE id=?', [Number(req.params.id)]);
+  if (q && q.customer_id) await S.notify({ audience: 'customer', customer_id: q.customer_id, kind: 'inquiry', title: 'A designer answered your question', body: String(req.body.response).slice(0, 140), link: '#/account' });
   await S.log(ctx(req), 'Inquiry answered', `#${req.params.id}`);
   return { ok: true };
 }));

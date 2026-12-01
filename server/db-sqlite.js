@@ -4,7 +4,7 @@ import path from 'node:path';
 import { AsyncLocalStorage } from 'node:async_hooks';
 import { fileURLToPath } from 'node:url';
 import initSqlJs from 'sql.js';
-import { SCHEMA_SQLITE } from './schema.js';
+import { SCHEMA_SQLITE, ADDED_COLUMNS } from './schema.js';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 export const DATA_DIR = process.env.VH_DATA_DIR || path.join(here, '..', 'data');
@@ -16,6 +16,10 @@ export async function openSqlite({ fresh = false } = {}) {
   if (!SQL) SQL = await initSqlJs();
   if (!fs.existsSync(DATA_DIR)) fs.mkdirSync(DATA_DIR, { recursive: true });
   const db = (!fresh && fs.existsSync(DB_FILE)) ? new SQL.Database(fs.readFileSync(DB_FILE)) : new SQL.Database();
+  for (const [t, c, type] of ADDED_COLUMNS) {
+    const has = db.exec(`PRAGMA table_info(${t})`);
+    if (has.length && !has[0].values.some(r => r[1] === c)) db.run(`ALTER TABLE ${t} ADD COLUMN ${c} ${type}`);
+  }
   db.run(SCHEMA_SQLITE);
   const als = new AsyncLocalStorage();
   let chain = Promise.resolve(), saveTimer = null;

@@ -1,6 +1,8 @@
 import { state, GET, POST, PUT, html, raw, money, money0, qty, pct, date, dt, dateShort, ago, time, badge, toast, errToast, modal, drawer, open, link, icon, $, $$, on, formData, itemCell, thumb, route, go, render, chart, PALETTE, setScanHandler, openScanner, isManager, printModal, today, addDays } from '../core.js';
 import { itemImage } from '../art.js';
 import { pageHead, locOptions, reasonOptions, pickItem, receiptHTML, allItems, locName } from './common.js';
+import { dayPicker } from '../datepick.js';
+import { nextBusinessDay, onOrAfterBusinessDay } from '../calendar.js';
 
 const STAFF = ['manager', 'associate'];
 
@@ -127,7 +129,7 @@ function drawCart(view) {
   c.querySelector('[data-clear]').addEventListener('click', () => { pos.lines = []; drawCart(view); });
   const submit = async asOrder => {
     try {
-      const body = { customer_id: pos.customer_id, location_id: pos.location_id, channel: asOrder ? 'Sales Order' : 'POS', fulfill: !asOrder, payment_method: asOrder ? 'Deposit' : pos.pay, lines: pos.lines.map(l => ({ item_id: l.item_id, qty: l.qty, discount_pct: l.discount_pct })), requested_date: asOrder ? addDays(today(), 3) : undefined };
+      const body = { customer_id: pos.customer_id, location_id: pos.location_id, channel: asOrder ? 'Sales Order' : 'POS', fulfill: !asOrder, payment_method: asOrder ? 'Deposit' : pos.pay, lines: pos.lines.map(l => ({ item_id: l.item_id, qty: l.qty, discount_pct: l.discount_pct })), requested_date: asOrder ? nextBusinessDay(today(), 3) : undefined };
       const o = await POST('/api/orders', body);
       pos.lines = []; pos.discount = 0;
       posItems = await GET('/api/catalog'); drawGrid(view); drawCart(view);
@@ -153,7 +155,7 @@ const Orders = {
         ${bo.map(b => html`<tr><td>${link('order', b.id, b.number)}</td><td>${b.customer}</td><td>${link('item', b.item_id, b.name)}</td><td class="num">${qty(b.qty)}</td><td class="num strong">${qty(b.backorder_qty)}</td><td>${b.loc}</td><td>${date(b.requested_date)}</td><td>${date(b.eta_date)}</td></tr>`)}</tbody></table></div>
         <p class="muted small" style="margin-top:12px">ETA = earliest open PO arrival covering the shortfall, a transfer from another location, or today + supplier lead time. Kits add the workroom build time.</p></div>` : html`
       <div class="inline" style="margin-bottom:18px"><div class="chips">${['', 'Order Placed', 'Fulfilled', 'Closed', 'Cancelled'].map(s => html`<a class="chip ${status === s ? 'active' : ''}" href="#/staff/orders?status=${encodeURIComponent(s)}&channel=${encodeURIComponent(channel)}">${s || 'All'}</a>`)}</div>
-        <select data-ch style="width:auto;margin-left:auto"><option value="">All channels</option>${['POS', 'Sales Order', 'Online Pickup', 'Exchange'].map(c => html`<option ${c === channel ? 'selected' : ''}>${c}</option>`)}</select>
+        <select data-ch style="width:auto;margin-left:auto"><option value="">All channels</option>${['POS', 'Sales Order', 'Online Pickup', 'Online Delivery', 'Exchange'].map(c => html`<option ${c === channel ? 'selected' : ''}>${c}</option>`)}</select>
         <form data-s class="inline"><input name="q" placeholder="Order # or customer" value="${params.q || ''}" style="width:220px" data-scan-target></form></div>
       <div class="card flat"><div class="table-wrap"><table class="t"><thead><tr><th>Order</th><th>Date</th><th>Customer</th><th>Channel</th><th>Loc</th><th>Status</th><th class="num">Lines</th><th class="num">Total</th><th>Pickup / requested</th></tr></thead><tbody>
         ${rows.map(o => html`<tr class="click" data-open="order:${o.id}"><td class="strong">${o.number}</td><td class="nowrap">${dt(o.order_date)}</td><td>${o.customer_name}</td><td>${badge(o.channel)}</td><td>${o.location_code}</td><td>${badge(o.status)} ${o.backordered > 0 && o.status === 'Order Placed' ? badge('Backorder', 'b-amber') : ''}</td><td class="num">${o.line_count}</td><td class="num">${money(o.total)}</td><td>${date(o.requested_date)}</td></tr>`)}</tbody></table></div></div>`}`;
@@ -166,18 +168,22 @@ const Orders = {
 };
 async function newOrder() {
   const catalog = await GET('/api/catalog');
-  const o = { customer_id: state.meta.customers.find(c => c.kind !== 'Walk-in').id, location_id: 1, requested_date: addDays(today(), 7), lines: [], notes: '' };
+  const o = { customer_id: state.meta.customers.find(c => c.kind !== 'Walk-in').id, location_id: 1, requested_date: onOrAfterBusinessDay(addDays(today(), 7)), lines: [], notes: '' };
+  let showCal = false;
   const m = modal({ title: 'New sales order', eyebrow: 'Create order', size: 'wide', body: '', foot: html`<button class="btn ghost" data-close>Cancel</button><button class="btn" data-go>Place order</button>` });
   const draw = () => {
     const cust = state.meta.customers.find(c => c.id === o.customer_id);
     m.set(html`<div class="form-grid"><label class="field"><span>Customer</span><select data-k="customer_id">${state.meta.customers.map(c => html`<option value="${c.id}" ${c.id === o.customer_id ? 'selected' : ''}>${c.name}${c.kind === 'Trade' ? ' · Trade' : ''}</option>`)}</select></label>
-      <label class="field"><span>Fulfilling location</span><select data-k="location_id">${locOptions(o.location_id)}</select></label><label class="field"><span>Requested date</span><input type="date" data-k="requested_date" value="${o.requested_date}"></label></div>
+      <label class="field"><span>Fulfilling location</span><select data-k="location_id">${locOptions(o.location_id)}</select></label><label class="field"><span>Requested date</span><button type="button" class="dp-btn" data-dpbtn>${date(o.requested_date)} <span class="muted">▾</span></button></label></div>
+      <div data-dpwrap class="${showCal ? '' : 'hidden'}" style="max-width:360px;margin-bottom:14px"></div>
       ${cust.kind === 'Trade' ? html`<p class="note">Trade account: ${state.meta.trade_discount_pct}% discount applied automatically.</p>` : ''}
       <table class="t"><thead><tr><th>Item</th><th class="num">Qty</th><th class="num">Available here</th><th class="num">Price</th><th>Result</th><th></th></tr></thead><tbody>
       ${o.lines.map((l, i) => { const it = catalog.find(c => c.id === l.item_id); const a = (it.availability.find(x => x.location_id === o.location_id) || {}).available || 0; return html`<tr><td>${itemCell(it)}</td><td class="num"><input type="number" min="1" value="${l.qty}" data-lq="${i}" style="width:70px" class="input-sm"></td><td class="num">${a}</td><td class="num">${money(it.price)}</td><td>${a >= l.qty ? badge('Reserve', 'b-green') : badge(`Backorder ${l.qty - Math.max(0, a)}`, 'b-amber')}</td><td><button class="icon-btn" data-rm="${i}">${icon('x')}</button></td></tr>`; })}</tbody></table>
       <button class="btn ghost sm" style="margin-top:12px" data-add>${icon('plus')} Add item (search or scan)</button>
       <label class="field" style="margin-top:14px"><span>Notes</span><input data-k="notes" value="${o.notes}"></label>`);
     on(m.el, '[data-k]', 'change', (e, t) => { o[t.dataset.k] = ['customer_id', 'location_id'].includes(t.dataset.k) ? Number(t.value) : t.value; draw(); });
+    dayPicker(m.el.querySelector('[data-dpwrap]'), { value: o.requested_date, min: nextBusinessDay(today(), 1), onChange: d => { o.requested_date = d; showCal = false; draw(); } });
+    m.el.querySelector('[data-dpbtn]').addEventListener('click', () => { showCal = !showCal; m.el.querySelector('[data-dpwrap]').classList.toggle('hidden', !showCal); });
   };
   m.el.addEventListener('change', e => { const t = e.target; if (t.dataset.lq !== undefined) { o.lines[t.dataset.lq].qty = Math.max(1, Number(t.value)); draw(); } });
   m.el.addEventListener('click', e => {

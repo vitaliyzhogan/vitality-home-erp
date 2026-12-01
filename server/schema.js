@@ -29,7 +29,8 @@ CREATE TABLE IF NOT EXISTS sales_orders (
   id INTEGER PRIMARY KEY, number TEXT UNIQUE, customer_id INTEGER, location_id INTEGER, channel TEXT,
   status TEXT, order_date TEXT, requested_date TEXT, fulfilled_date TEXT, closed_date TEXT, cancelled_date TEXT,
   subtotal REAL, discount REAL, tax REAL, total REAL, cogs REAL DEFAULT 0, tax_rate REAL,
-  payment_method TEXT, created_by INTEGER, notes TEXT, cancel_reason TEXT);
+  payment_method TEXT, created_by INTEGER, notes TEXT, cancel_reason TEXT,
+  fulfillment TEXT, ship_address TEXT, payment_status TEXT, card_brand TEXT, card_last4 TEXT);
 CREATE TABLE IF NOT EXISTS so_lines (
   id INTEGER PRIMARY KEY, order_id INTEGER, item_id INTEGER, qty REAL, unit_price REAL, discount_pct REAL DEFAULT 0,
   unit_cost REAL DEFAULT 0, backorder_qty REAL DEFAULT 0, eta_date TEXT, returned_qty REAL DEFAULT 0);
@@ -69,11 +70,19 @@ CREATE TABLE IF NOT EXISTS reviews (
   id INTEGER PRIMARY KEY, date TEXT, user_id INTEGER, notes TEXT, items_reviewed INTEGER, pos_created INTEGER, next_review TEXT);
 CREATE TABLE IF NOT EXISTS activity (
   id INTEGER PRIMARY KEY, ts TEXT, user_id INTEGER, user_name TEXT, action TEXT, detail TEXT);
+CREATE TABLE IF NOT EXISTS payment_cards (
+  id INTEGER PRIMARY KEY, customer_id INTEGER, brand TEXT, last4 TEXT, exp_month INTEGER, exp_year INTEGER,
+  holder TEXT, token TEXT, created_at TEXT);
+CREATE TABLE IF NOT EXISTS notifications (
+  id INTEGER PRIMARY KEY, ts TEXT, audience TEXT, customer_id INTEGER, kind TEXT, title TEXT, body TEXT, link TEXT);
+CREATE TABLE IF NOT EXISTS notification_reads (
+  notification_id INTEGER, user_id INTEGER, PRIMARY KEY (notification_id, user_id));
 CREATE INDEX IF NOT EXISTS ix_txn_item ON inv_txns(item_id, ts);
 CREATE INDEX IF NOT EXISTS ix_txn_ts ON inv_txns(ts);
 CREATE INDEX IF NOT EXISTS ix_so_date ON sales_orders(order_date);
 CREATE INDEX IF NOT EXISTS ix_sol_order ON so_lines(order_id);
 CREATE INDEX IF NOT EXISTS ix_pol_po ON po_lines(po_id);
+CREATE INDEX IF NOT EXISTS ix_notif_aud ON notifications(audience, customer_id, id);
 `;
 
 export function schemaPg() {
@@ -81,4 +90,9 @@ export function schemaPg() {
     .replace(/id INTEGER PRIMARY KEY/g, 'id SERIAL PRIMARY KEY')
     .replace(/ REAL/g, ' DOUBLE PRECISION');
 }
-export const TABLES = ['settings', 'users', 'sessions', 'locations', 'suppliers', 'items', 'inventory', 'inv_txns', 'customers', 'sales_orders', 'so_lines', 'returns', 'return_lines', 'purchase_orders', 'po_lines', 'po_receipts', 'supplier_payments', 'boms', 'production_orders', 'expenses', 'inquiries', 'reviews', 'activity'];
+export const TABLES = ['settings', 'users', 'sessions', 'locations', 'suppliers', 'items', 'inventory', 'inv_txns', 'customers', 'sales_orders', 'so_lines', 'returns', 'return_lines', 'purchase_orders', 'po_lines', 'po_receipts', 'supplier_payments', 'boms', 'production_orders', 'expenses', 'inquiries', 'reviews', 'activity', 'payment_cards', 'notifications', 'notification_reads'];
+// Columns added after the first release: older databases get them with ALTER TABLE on open.
+export const ADDED_COLUMNS = [
+  ['sales_orders', 'fulfillment', 'TEXT'], ['sales_orders', 'ship_address', 'TEXT'], ['sales_orders', 'payment_status', 'TEXT'],
+  ['sales_orders', 'card_brand', 'TEXT'], ['sales_orders', 'card_last4', 'TEXT'],
+];

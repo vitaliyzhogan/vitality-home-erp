@@ -1,0 +1,334 @@
+Income statement	损益表	損益計算書	손익계산서	Estado de resultados	Отчёт о прибылях и убытках	Gewinn- und Verlustrechnung
+Inside the ERP	ERP 内部	ERPの内部	ERP 내부	Dentro del ERP	Внутри ERP	Im ERP
+Inventory Management	库存管理	在庫管理	재고 관리	Gestión de inventario	Управление запасами	Bestandsverwaltung
+Inventory at cost	按成本计的库存	原価ベースの在庫	원가 기준 재고	Inventario al costo	Запасы по себестоимости	Bestand zu Kosten
+Inventory by location	各门店库存	拠点別在庫	지점별 재고	Inventario por ubicación	Запасы по локациям	Bestand nach Standort
+Inventory ledger	库存台账	在庫台帳	재고 원장	Libro de inventario	Журнал запасов	Lagerbuch
+Inventory movements	库存变动	在庫移動	재고 이동	Movimientos de inventario	Движение запасов	Lagerbewegungen
+Inventory position ≤ reorder point, or on hand ≤ ROP	库存头寸 ≤ 再订货点，或现有库存 ≤ 再订货点	在庫ポジション ≤ 発注点、または手持在庫 ≤ 発注点	재고 포지션 ≤ 재주문점 또는 보유 재고 ≤ 재주문점	Posición de inventario ≤ punto de pedido, o existencias ≤ PP	Позиция запаса ≤ точки заказа или остаток ≤ точки заказа	Bestandsposition ≤ Meldebestand oder Lagerbestand ≤ Meldebestand
+Inventory shrink, damage & write-offs	库存损耗、损坏与报废	在庫ロス・破損・評価損	재고 손실, 파손 및 폐기	Mermas, daños y bajas de inventario	Недостачи, повреждения и списания	Schwund, Schäden & Abschreibungen
+Inventory turnover	库存周转率	在庫回転率	재고 회전율	Rotación de inventario	Оборачиваемость запасов	Lagerumschlag
+Inventory valuation	库存估值	在庫評価	재고 평가	Valoración de inventario	Оценка запасов	Bestandsbewertung
+Inventory value snapshots (from ledger)	库存价值快照（来自台账）	在庫金額スナップショット（台帳より）	재고 가치 스냅샷 (원장 기준)	Instantáneas del valor de inventario (del libro)	Снимки стоимости запасов (из журнала)	Bestandswert-Momentaufnahmen (aus dem Lagerbuch)
+Item master	商品主数据	品目マスター	품목 마스터	Maestro de artículos	Справочник товаров	Artikelstamm
+Item to build	要生产的商品	製造する品目	제작할 품목	Artículo a fabricar	Что изготовить	Zu fertigender Artikel
+Items returned for quality failures are held here (not sellable). Inspect, then repair & return to stock (transfer) or write off with a reason code.	因质量问题退回的商品存放在此（不可销售）。检查后修复并退回库存（调拨），或按原因代码报废。	品質不良で返品された品目はここで保留されます（販売不可）。検品後、修理して在庫へ戻す（移動）か、理由コードを付けて廃棄します。	품질 불량으로 반품된 품목은 여기에 보류됩니다(판매 불가). 검사 후 수리해 재고로 되돌리거나(이동) 사유 코드와 함께 폐기하세요.	Los artículos devueltos por fallos de calidad quedan aquí (no vendibles). Inspecciona y luego repara y devuelve al stock (traslado) o da de baja con un código de motivo.	Товары, возвращённые из-за брака, хранятся здесь (не для продажи). Проверьте, затем отремонтируйте и верните на склад (перемещение) или спишите с кодом причины.	Wegen Qualitätsmängeln retournierte Artikel liegen hier (nicht verkäuflich). Prüfen, dann reparieren und zurück ins Lager (Umlagerung) oder mit Grundcode abschreiben.
+Items reviewed	已审核商品	確認した品目	검토한 품목	Artículos revisados	Проверено товаров	Geprüfte Artikel
+Items to order this review	本次审核需订购的商品	今回の点検で発注する品目	이번 검토에서 주문할 품목	Artículos a pedir en esta revisión	Что заказать в этот раз	In dieser Prüfung zu bestellen
+Items to reorder	需补货商品	再発注する品目	재주문할 품목	Artículos para reponer	Товары к дозаказу	Nachzubestellende Artikel
+LT =	交货期 =	LT ＝	LT =	Plazo =	Срок =	LZ =
+LT demand	交货期需求	LT中の需要	리드타임 수요	Demanda en plazo	Спрос за срок поставки	Bedarf in der Lieferzeit
+Last review	上次审核	前回点検	마지막 검토	Última revisión	Последняя проверка	Letzte Prüfung
+Late purchase orders	逾期采购订单	遅延している発注	지연된 발주	Órdenes de compra atrasadas	Просроченные заказы поставщикам	Verspätete Bestellungen
+Lead time	交货期	リードタイム	리드타임	Plazo de entrega	Срок поставки	Lieferzeit
+Ledger	台账	台帳	원장	Libro	Журнал	Lagerbuch
+Ledger check	台账核对	台帳チェック	원장 확인	Comprobación del libro	Сверка с журналом	Lagerbuch-Abgleich
+Less: discounts	减：折扣	控除：割引	차감: 할인	Menos: descuentos	Минус: скидки	Abzüglich: Rabatte
+Less: sales returns & allowances	减：销售退回与折让	控除：売上返品・値引	차감: 매출 반품 및 에누리	Menos: devoluciones y bonificaciones	Минус: возвраты и уценки	Abzüglich: Retouren & Nachlässe
+Lifetime sales	累计销售	累計売上	누적 매출	Ventas históricas	Продажи за всё время	Gesamtumsatz
+Live multi-user	实时多用户	リアルタイム複数ユーザー	실시간 다중 사용자	Multiusuario en vivo	Многопользовательский режим в реальном времени	Live-Mehrbenutzerbetrieb
+Load unpacked	加载已解压的扩展程序	パッケージ化されていない拡張機能を読み込む	압축해제된 확장 프로그램 로드	Cargar descomprimida	Загрузить распакованное	Entpackte Erweiterung laden
+Low stock & reorder	低库存与补货	在庫僅少・再発注	재고 부족 및 재주문	Stock bajo y reposición	Мало на складе и дозаказ	Niedriger Bestand & Nachbestellung
+Low stock with suggested order quantities	低库存及建议订购数量	在庫僅少と推奨発注数	재고 부족 및 권장 주문 수량	Stock bajo con cantidades sugeridas	Мало на складе с рекомендуемым количеством	Niedriger Bestand mit Bestellvorschlag
+Low-stock report	低库存报表	在庫僅少レポート	재고 부족 보고서	Informe de stock bajo	Отчёт о низких остатках	Bericht niedriger Bestand
+MRP (dependent demand)	MRP（相关需求）	MRP（従属需要）	MRP (종속 수요)	MRP (demanda dependiente)	MRP (зависимый спрос)	MRP (abhängiger Bedarf)
+MRP planning horizon (weeks)	MRP 计划期（周）	MRP計画期間（週）	MRP 계획 기간 (주)	Horizonte de planificación MRP (semanas)	Горизонт планирования MRP (недель)	MRP-Planungshorizont (Wochen)
+Management decision support	管理决策支持	経営の意思決定支援	경영 의사결정 지원	Apoyo a la toma de decisiones	Поддержка управленческих решений	Entscheidungsunterstützung
+Management reporting	管理报表	管理レポート	경영 보고	Informes de gestión	Управленческая отчётность	Management-Reporting
+Manager dashboard	经理仪表板	マネージャーダッシュボード	관리자 대시보드	Panel del gerente	Панель менеджера	Manager-Dashboard
+Manager, associate and customer roles. Every change is pushed live to every signed-in screen.	经理、店员和客户三种角色。每次更改都会实时推送到所有已登录的屏幕。	マネージャー・スタッフ・顧客の3つの役割。すべての変更はログイン中のすべての画面にリアルタイムで反映されます。	관리자, 직원, 고객 역할. 모든 변경 사항은 로그인한 모든 화면에 실시간으로 반영됩니다.	Roles de gerente, asociado y cliente. Cada cambio se envía en vivo a todas las pantallas con sesión iniciada.	Роли менеджера, сотрудника и клиента. Каждое изменение мгновенно появляется на всех экранах.	Rollen Manager, Mitarbeiter und Kunde. Jede Änderung erscheint live auf allen angemeldeten Bildschirmen.
+Managers: everything incl. dashboard, finance, payments, settings. Associates: selling, inventory, purchasing, production, planning. Customers: storefront, own orders.	经理：全部功能，包括仪表板、财务、付款、设置。店员：销售、库存、采购、生产、计划。客户：店面及自己的订单。	マネージャー：ダッシュボード・財務・支払い・設定を含むすべて。スタッフ：販売・在庫・購買・生産・計画。顧客：ストアと自分の注文。	관리자: 대시보드, 재무, 결제, 설정 포함 전체. 직원: 판매, 재고, 구매, 생산, 계획. 고객: 스토어, 본인 주문.	Gerentes: todo, incluido panel, finanzas, pagos y ajustes. Asociados: ventas, inventario, compras, producción y planificación. Clientes: tienda y sus pedidos.	Менеджеры: всё, включая панель, финансы, платежи и настройки. Сотрудники: продажи, запасы, закупки, производство, планирование. Клиенты: витрина и свои заказы.	Manager: alles inkl. Dashboard, Finanzen, Zahlungen, Einstellungen. Mitarbeiter: Verkauf, Bestand, Einkauf, Produktion, Planung. Kunden: Shop und eigene Bestellungen.
+Marketing	市场营销	マーケティング	마케팅	Marketing	Маркетинг	Marketing
+Material requirements planning	物料需求计划	資材所要量計画	자재소요계획	Planificación de requerimientos de materiales	Планирование потребности в материалах	Materialbedarfsplanung
+Month to date	本月至今	月初来	당월 누계	Mes en curso	С начала месяца	Monat bis heute
+Monthly performance	月度业绩	月次実績	월간 실적	Rendimiento mensual	Помесячные результаты	Monatsergebnis
+Move	调拨	移動	이동	Mover	Переместить	Umlagern
+Multi-user logins	多用户登录	複数ユーザーのログイン	다중 사용자 로그인	Inicios de sesión multiusuario	Многопользовательский вход	Mehrbenutzer-Anmeldung
+Needed	需要	必要数	필요	Necesario	Нужно	Benötigt
+Net due	应付净额	差引請求額	순 지급액	Neto a pagar	К оплате	Netto fällig
+Net parent on-hand & scheduled work orders	父项净现存与已排工单	親品目の手持在庫と予定製造指図を差し引く	상위 품목 보유 재고 및 예정 작업지시 차감	Neto del padre: existencias y OT programadas	Вычесть остаток родителя и запланированные заказы-наряды	Eltern netto: Bestand & geplante Fertigungsaufträge
+Net requirements	净需求	正味所要量	순소요량	Requerimientos netos	Чистая потребность	Nettobedarf
+Net sales	销售净额	純売上	순매출	Ventas netas	Чистые продажи	Nettoumsatz
+New PO	新建采购订单	新規発注	새 발주서	Nueva OC	Новый заказ поставщику	Neue Bestellung
+New customer	新建客户	新規顧客	새 고객	Nuevo cliente	Новый клиент	Neuer Kunde
+New item	新建商品	新規品目	새 품목	Nuevo artículo	Новый товар	Neuer Artikel
+New purchase order	新建采购订单	新規発注書	새 발주서	Nueva orden de compra	Новый заказ поставщику	Neue Bestellung
+New return / exchange	新建退货 / 换货	新規返品・交換	새 반품 / 교환	Nueva devolución / cambio	Новый возврат / обмен	Neue Retoure / Umtausch
+New sales order	新建销售订单	新規受注	새 판매 주문	Nuevo pedido de venta	Новый заказ клиента	Neuer Kundenauftrag
+New work order	新建工单	新規製造指図	새 작업지시	Nueva orden de trabajo	Новый заказ-наряд	Neuer Fertigungsauftrag
+Next review	下次审核	次回点検	다음 검토	Próxima revisión	Следующая проверка	Nächste Prüfung
+Next review due	下次审核到期	次回点検予定	다음 검토 예정	Próxima revisión prevista	Срок следующей проверки	Nächste Prüfung fällig
+No install	免安装	インストール不要	설치 불필요	Sin instalación	Без установки	Ohne Installation
+Nothing clipped yet — hover an image above and click	尚未剪藏任何内容——将鼠标悬停在上方图片并点击	まだクリップはありません。上の画像にカーソルを合わせてクリックしてください	아직 클립한 항목이 없습니다. 위 이미지에 마우스를 올리고 클릭하세요	Aún no hay recortes: pasa el cursor por una imagen y pulsa	Пока ничего нет — наведите курсор на фото выше и нажмите	Noch nichts geclippt – Bild oben überfahren und klicken
+Occupancy	房租	賃料	임차료	Alquiler	Аренда	Miete
+On hand	现有库存	手持在庫	보유 재고	Existencias	Остаток	Bestand
+On hand =	现有库存 =	手持在庫 ＝	보유 재고 =	Existencias =	Остаток =	Bestand =
+On hand by location	各门店现有库存	拠点別の手持在庫	지점별 보유 재고	Existencias por ubicación	Остатки по локациям	Bestand nach Standort
+On hand here	本门店现有	この拠点の在庫	이 지점 보유	Existencias aquí	Остаток здесь	Bestand hier
+On order	在途	発注残	발주 중	En pedido	В заказе	Bestellt
+On order (value)	在途（金额）	発注残（金額）	발주 중 (금액)	En pedido (valor)	В заказе (сумма)	Bestellt (Wert)
+On-hand quantity by item and location, transfers, cycle counts and adjustments with reason codes, quality hold and the full inventory ledger.	按商品和门店的现有数量、调拨、循环盘点与带原因代码的调整、质量隔离以及完整库存台账。	品目・拠点別の手持数量、移動、循環棚卸、理由コード付きの調整、品質保留、在庫台帳の全履歴。	품목·지점별 보유 수량, 이동, 순환 실사, 사유 코드가 있는 조정, 품질 보류, 전체 재고 원장.	Existencias por artículo y ubicación, traslados, conteos cíclicos y ajustes con código de motivo, retención de calidad y libro de inventario completo.	Остатки по товарам и локациям, перемещения, инвентаризации и корректировки с кодами причин, карантин качества и полный журнал запасов.	Bestand nach Artikel und Standort, Umlagerungen, Inventurzählungen und Korrekturen mit Grundcode, Qualitätssperre und vollständiges Lagerbuch.
+On-time	准时	期限内	정시	A tiempo	Вовремя	Pünktlich
+On-time completion	按时完工率	納期内完了率	정시 완료율	Finalización a tiempo	Завершено вовремя	Termintreue
+On-time delivery	准时交货率	納期遵守率	정시 납품률	Entrega a tiempo	Своевременная поставка	Liefertreue
+One ledger, many views	一本台账，多种视图	ひとつの台帳、多様なビュー	하나의 원장, 다양한 보기	Un solo libro, muchas vistas	Один журнал — много представлений	Ein Lagerbuch, viele Ansichten
+Open PO (scheduled receipt)	未结采购订单（计划收货）	未入荷の発注（予定入荷）	미입고 발주 (예정 입고)	OC abierta (recepción programada)	Открытый заказ (ожидаемое поступление)	Offene Bestellung (geplanter Eingang)
+Open POs	未结采购订单	未完了の発注	미결 발주	OC abiertas	Открытые заказы поставщикам	Offene Bestellungen
+Open orders	未结订单	未完了の注文	미결 주문	Pedidos abiertos	Открытые заказы	Offene Aufträge
+Open purchase orders	未结采购订单	未完了の発注書	미결 발주서	Órdenes de compra abiertas	Открытые заказы поставщикам	Offene Bestellungen
+Open sales orders	未结销售订单	未完了の受注	미결 판매 주문	Pedidos de venta abiertos	Открытые заказы клиентов	Offene Kundenaufträge
+Opening balance	期初余额	期首残高	기초 잔액	Saldo inicial	Начальный остаток	Anfangsbestand
+opening	期初	期首	기초	apertura	начало	Anfang
+Operating expenses	营业费用	販売管理費	영업비용	Gastos operativos	Операционные расходы	Betriebsausgaben
+Operating income	营业利润	営業利益	영업이익	Resultado operativo	Операционная прибыль	Betriebsergebnis
+Operational reports for managers. All are computed from stored transactions and export to CSV.	面向经理的运营报表。全部根据已存储的交易计算，并可导出为 CSV。	マネージャー向けの業務レポート。すべて保存された取引から計算し、CSVに出力できます。	관리자용 운영 보고서. 모두 저장된 거래에서 계산되며 CSV로 내보낼 수 있습니다.	Informes operativos para gerentes. Todos se calculan con las transacciones guardadas y se exportan a CSV.	Операционные отчёты для менеджеров. Всё считается по сохранённым операциям и выгружается в CSV.	Betriebsberichte für Manager – alle aus gespeicherten Buchungen berechnet und als CSV exportierbar.
+Order # or customer	订单号或客户	注文番号または顧客	주문 번호 또는 고객	N.º de pedido o cliente	№ заказа или клиент	Auftragsnr. oder Kunde
+Order by	下单截止	発注期限	주문 기한	Pedir antes del	Заказать до	Bestellen bis
+Order qty	订购数量	発注数	주문 수량	Cantidad a pedir	Количество заказа	Bestellmenge
+Order-by date = requirement date − lead time. If that date has passed the order is	下单截止日期 = 需求日期 − 交货期。如果该日期已过，则该订单	発注期限 = 所要日 − リードタイム。その日を過ぎている場合、その発注は	주문 기한 = 소요일 − 리드타임. 그 날짜가 지났다면 해당 주문은	Fecha límite = fecha de necesidad − plazo. Si ya pasó, el pedido está	Дата заказа = дата потребности − срок поставки. Если дата прошла, заказ	Bestelltermin = Bedarfstermin − Lieferzeit. Ist dieser Termin vorbei, ist die Bestellung
+Order-by date = today if position ≤ ROP, otherwise today + (position − ROP) ÷ daily usage. Stock-out = today + on hand ÷ daily usage.	若头寸 ≤ 再订货点，下单日期 = 今天；否则 = 今天 + (头寸 − 再订货点) ÷ 日用量。缺货日期 = 今天 + 现有库存 ÷ 日用量。	ポジション ≤ 発注点なら発注期限 = 今日、そうでなければ今日 + (ポジション − 発注点) ÷ 日次使用量。欠品日 = 今日 + 手持在庫 ÷ 日次使用量。	포지션 ≤ 재주문점이면 주문 기한 = 오늘, 아니면 오늘 + (포지션 − 재주문점) ÷ 일일 사용량. 품절일 = 오늘 + 보유 재고 ÷ 일일 사용량.	Fecha límite = hoy si posición ≤ PP; si no, hoy + (posición − PP) ÷ uso diario. Rotura = hoy + existencias ÷ uso diario.	Дата заказа = сегодня, если позиция ≤ точки заказа; иначе сегодня + (позиция − точка заказа) ÷ дневной расход. Дефицит = сегодня + остаток ÷ дневной расход.	Bestelltermin = heute, wenn Position ≤ Meldebestand, sonst heute + (Position − Meldebestand) ÷ Tagesverbrauch. Fehlbestand = heute + Bestand ÷ Tagesverbrauch.
+Order-to-cash, available-to-promise	订单到收款、可承诺量	受注〜入金、納期回答可能量	주문-수금, 약속 가능 재고	Del pedido al cobro, disponible para prometer	От заказа до оплаты, доступно к обещанию	Order-to-Cash, Available-to-Promise
+Order-up-to S	补货目标 S	目標在庫 S	목표 재고 S	Nivel objetivo S	Целевой уровень S	Bestellniveau S
+Order-up-to level S = d·(R+L) + z·σ	补货目标水平 S = d·(R+L) + z·σ	目標在庫水準 S = d·(R+L) + z·σ	목표 재고 수준 S = d·(R+L) + z·σ	Nivel objetivo S = d·(R+L) + z·σ	Целевой уровень S = d·(R+L) + z·σ	Bestellniveau S = d·(R+L) + z·σ
+Order-up-to policy · T = R + L	补货至目标策略 · T = R + L	目標在庫方式 · T = R + L	목표 재고 정책 · T = R + L	Política de nivel objetivo · T = R + L	Политика до целевого уровня · T = R + L	Bestellniveau-Politik · T = R + L
+Ordered	已订购	発注数	발주 수량	Pedido	Заказано	Bestellt
+Ordered wrong item	订错商品	注文間違い	잘못 주문함	Pidió el artículo equivocado	Заказан не тот товар	Falscher Artikel bestellt
+Ordering cost S ($/PO)	订货成本 S（美元/采购单）	発注コスト S（$/発注）	주문 비용 S ($/발주)	Costo de pedido S ($/OC)	Затраты на заказ S ($/заказ)	Bestellkosten S ($/Bestellung)
+Ordering cost per purchase order ($) — S in EOQ	每张采购订单的订货成本（美元）— EOQ 中的 S	発注1件あたりのコスト（$）— EOQ の S	발주 1건당 주문 비용 ($) — EOQ의 S	Costo por orden de compra ($) — S en EOQ	Затраты на один заказ ($) — S в EOQ	Bestellkosten je Bestellung ($) – S in der EOQ
+Orders created	已创建订单	作成した注文	생성된 주문	Pedidos creados	Создано заказов	Angelegte Aufträge
+Owed	应付	未払	미지급	Adeudado	Долг	Offen
+Owed to suppliers	应付供应商	仕入先への未払金	공급업체 미지급금	Adeudado a proveedores	Долг поставщикам	Verbindlichkeiten bei Lieferanten
+P&L, inventory valuation (weighted average), turnover / days on hand / GMROI — all live.	损益表、库存估值（加权平均）、周转率 / 库存天数 / GMROI——全部实时。	損益計算書、在庫評価（加重平均）、回転率／在庫日数／GMROI — すべてリアルタイム。	손익계산서, 재고 평가(가중평균), 회전율 / 재고 일수 / GMROI — 모두 실시간.	PyG, valoración de inventario (promedio ponderado), rotación / días de inventario / GMROI: todo en vivo.	Прибыли и убытки, оценка запасов (средневзвешенная), оборачиваемость / дни запаса / GMROI — всё в реальном времени.	GuV, Bestandsbewertung (gewichteter Durchschnitt), Umschlag / Reichweite / GMROI – alles live.
+PO history	采购订单历史	発注履歴	발주 이력	Historial de OC	История заказов поставщикам	Bestellhistorie
+PO total	采购订单合计	発注合計	발주 합계	Total de la OC	Сумма заказа	Bestellsumme
+POs with expected date = order date + quoted lead time; receive (scan) into a location; Order Sent → Received → Closed; payables by terms. ROP with lead-time demand, periodic review, EOQ with editable costs. Scorecards from PO history.	采购订单预计日期 = 下单日期 + 报价交货期；按门店收货（扫描）；已发送 → 已收货 → 已关闭；按付款条件管理应付账款。含交货期需求的再订货点、定期审核、可编辑成本的 EOQ。根据采购历史生成评分卡。	発注書の予定日 = 発注日 + 見積リードタイム。拠点へ入荷（スキャン）、発注済み → 入荷済み → 完了、支払条件に沿った買掛金管理。LT需要を含む発注点、定期点検、コスト編集可能な EOQ。発注履歴からスコアカード。	발주서 예정일 = 주문일 + 견적 리드타임; 지점으로 입고(스캔); 발주 → 입고 → 종료; 조건별 매입채무. 리드타임 수요를 반영한 재주문점, 정기 검토, 비용 편집 가능한 EOQ. 발주 이력 기반 평가표.	OC con fecha prevista = fecha de pedido + plazo cotizado; recepción (escaneo) en una ubicación; Enviado → Recibido → Cerrado; cuentas por pagar según condiciones. PP con demanda en plazo, revisión periódica, EOQ con costos editables. Evaluaciones a partir del historial de OC.	Заказы поставщикам с ожидаемой датой = дата заказа + заявленный срок; приёмка (скан) в локацию; Отправлен → Получен → Закрыт; кредиторка по условиям. Точка заказа со спросом за срок, периодическая проверка, EOQ с изменяемыми затратами. Оценки по истории заказов.	Bestellungen mit Termin = Bestelldatum + zugesagte Lieferzeit; Eingang (Scan) an einem Standort; Bestellt → Erhalten → Abgeschlossen; Verbindlichkeiten nach Zahlungsziel. Meldebestand mit Lieferzeitbedarf, periodische Prüfung, EOQ mit editierbaren Kosten. Scorecards aus der Bestellhistorie.
+Paid on time (our payments)	按时付款（我方付款）	期限内支払（当社の支払）	정시 지급 (당사 지급)	Pagado a tiempo (nuestros pagos)	Оплачено вовремя (наши платежи)	Pünktlich bezahlt (unsere Zahlungen)
+Parent net requirement = gross − on hand − scheduled work orders. Planned releases × BOM qty-per = component gross requirements.	父项净需求 = 毛需求 − 现有库存 − 已排工单。计划下达 × BOM 单位用量 = 部件毛需求。	親品目の正味所要量 = 総所要量 − 手持在庫 − 予定製造指図。計画発行 × BOM 員数 = 部品の総所要量。	상위 순소요량 = 총소요량 − 보유 재고 − 예정 작업지시. 계획 발주 × BOM 단위 소요량 = 부품 총소요량.	Req. neto del padre = bruto − existencias − OT programadas. Liberaciones planificadas × cantidad por BOM = req. brutos de componentes.	Чистая потребность родителя = валовая − остаток − запланированные заказы-наряды. Плановые запуски × норма BOM = валовая потребность компонентов.	Nettobedarf Eltern = Brutto − Bestand − geplante Aufträge. Geplante Freigaben × Stücklistenmenge = Bruttobedarf der Komponenten.
+Past due	已逾期	期限超過	기한 경과	Vencido	Просрочено	Überfällig
+Past expected date	超过预计日期	予定日超過	예정일 경과	Pasada la fecha prevista	Ожидаемая дата прошла	Termin überschritten
+Paste a product URL — the server reads its title, images, price and dimensions — or upload a photo from an invoice.	粘贴商品链接——服务器会读取标题、图片、价格和尺寸——或上传发票上的照片。	商品URLを貼り付けると、サーバーがタイトル・画像・価格・サイズを読み取ります。請求書の写真をアップロードすることもできます。	제품 URL을 붙여 넣으면 서버가 제목, 이미지, 가격, 치수를 읽어 옵니다. 송장 사진을 업로드할 수도 있습니다.	Pega la URL de un producto (el servidor lee título, imágenes, precio y medidas) o sube una foto de una factura.	Вставьте ссылку на товар — сервер прочитает название, фото, цену и размеры — или загрузите фото из счёта.	Produkt-URL einfügen – der Server liest Titel, Bilder, Preis und Maße – oder ein Foto einer Rechnung hochladen.
+Payables	应付账款	買掛金	매입채무	Cuentas por pagar	Кредиторская задолженность	Verbindlichkeiten
+payables	应付账款	買掛金	매입채무	cuentas por pagar	кредиторка	Verbindlichkeiten
+Payment terms (days)	付款期限（天）	支払条件（日）	지급 조건 (일)	Condiciones de pago (días)	Условия оплаты (дней)	Zahlungsziel (Tage)
+Payroll	工资	人件費	급여	Nómina	Зарплата	Personalkosten
+Pegging	需求追溯	ペギング	페깅	Trazabilidad de demanda	Привязка спроса	Bedarfsverfolgung
+Per unit	单位	単位あたり	단위당	Por unidad	За единицу	Pro Stück
+Periodic review	定期审核	定期点検	정기 검토	Revisión periódica	Периодическая проверка	Periodische Prüfung
+Periodic review (R, S)	定期审核 (R, S)	定期点検方式 (R, S)	정기 검토 (R, S)	Revisión periódica (R, S)	Периодическая проверка (R, S)	Periodische Prüfung (R, S)
+Periodic review interval (days) — R	定期审核间隔（天）— R	定期点検の間隔（日）— R	정기 검토 주기 (일) — R	Intervalo de revisión periódica (días) — R	Интервал проверки (дней) — R	Prüfintervall (Tage) – R
+Periodic review worksheet	定期审核工作表	定期点検ワークシート	정기 검토 워크시트	Hoja de revisión periódica	Лист периодической проверки	Arbeitsblatt periodische Prüfung
+Perpetual inventory, cycle counting, inventory position	永续盘存、循环盘点、库存头寸	継続記録法・循環棚卸・在庫ポジション	계속기록법, 순환 실사, 재고 포지션	Inventario perpetuo, conteo cíclico, posición de inventario	Непрерывный учёт, циклическая инвентаризация, позиция запаса	Fortlaufende Inventur, Zählungen, Bestandsposition
+Pickup / requested	取货 / 要求日期	受け取り／希望日	픽업 / 요청일	Recogida / solicitada	Выдача / запрошено	Abholung / Wunschtermin
+Place order	下单	注文する	주문하기	Realizar pedido	Оформить заказ	Bestellen
+Planned order (receipt / release)	计划订单（收货 / 下达）	計画オーダー（入荷／発行）	계획 주문 (입고 / 발주)	Orden planificada (recepción / liberación)	Плановый заказ (поступление / запуск)	Geplanter Auftrag (Eingang / Freigabe)
+Planned order receipts	计划订单收货	計画入荷	계획 주문 입고	Recepciones de órdenes planificadas	Плановые поступления	Geplante Zugänge
+Planned order releases	计划订单下达	計画発行	계획 주문 발주	Liberaciones de órdenes planificadas	Плановые запуски	Geplante Freigaben
+Planned receipt = lot-size(net)   Planned release = receipt shifted back LT weeks	计划收货 = 批量(净需求)   计划下达 = 收货前移 LT 周	計画入荷 = ロットサイズ(正味)   計画発行 = 入荷を LT 週前にずらしたもの	계획 입고 = 로트 크기(순소요)   계획 발주 = 입고를 LT 주만큼 앞당김	Recepción planificada = lote(neto)   Liberación = recepción adelantada LT semanas	Плановое поступление = партия(нетто)   Плановый запуск = поступление минус LT недель	Geplanter Zugang = Losgröße(netto)   Geplante Freigabe = Zugang um LZ Wochen vorgezogen
+Plug in a USB scanner and scan, or use the camera button.	插入 USB 扫描器后扫描，或使用摄像头按钮。	USBスキャナーを接続してスキャンするか、カメラボタンを使ってください。	USB 스캐너를 연결해 스캔하거나 카메라 버튼을 사용하세요.	Conecta un escáner USB y escanea, o usa el botón de cámara.	Подключите USB-сканер и сканируйте или нажмите кнопку камеры.	USB-Scanner anschließen und scannen oder die Kamerataste nutzen.
+Position	头寸	ポジション	포지션	Posición	Позиция	Position
+Practice here — hover an image	在这里练习——悬停在图片上	ここで練習 — 画像にカーソルを合わせる	여기에서 연습하기 — 이미지에 마우스 올리기	Practica aquí: pasa el cursor por una imagen	Попробуйте здесь — наведите на фото	Hier üben – Bild überfahren
+Print labels (all)	打印标签（全部）	ラベルを印刷（すべて）	라벨 인쇄 (전체)	Imprimir etiquetas (todas)	Печать этикеток (все)	Etiketten drucken (alle)
+Print on plain paper or adhesive sheets, cut and attach to pieces. Scan them with a USB scanner, phone or webcam.	打印在普通纸或不干胶纸上，剪下后贴在商品上。用 USB 扫描器、手机或网络摄像头扫描。	普通紙またはシール用紙に印刷し、切り取って商品に貼ります。USBスキャナー・スマホ・Webカメラで読み取れます。	일반 용지나 라벨지에 인쇄해 잘라서 제품에 붙이세요. USB 스캐너, 휴대폰 또는 웹캠으로 스캔할 수 있습니다.	Imprime en papel normal o adhesivo, recorta y pega en las piezas. Escanéalas con un escáner USB, un móvil o una webcam.	Печатайте на обычной или самоклеящейся бумаге, вырезайте и клейте на товары. Сканируйте USB-сканером, телефоном или веб-камерой.	Auf Normal- oder Etikettenpapier drucken, ausschneiden und anbringen. Mit USB-Scanner, Handy oder Webcam scannen.
+Procure-to-pay, (s,Q) & (R,S) policies, supplier management	采购到付款、(s,Q) 与 (R,S) 策略、供应商管理	購買〜支払、(s,Q)・(R,S)方式、仕入先管理	구매-지급, (s,Q) 및 (R,S) 정책, 공급업체 관리	De compra a pago, políticas (s,Q) y (R,S), gestión de proveedores	Цикл «закупка — оплата», политики (s,Q) и (R,S), управление поставщиками	Procure-to-Pay, (s,Q)- & (R,S)-Politik, Lieferantenmanagement
+Product Inquiries	商品咨询	商品のお問い合わせ	제품 문의	Consultas de productos	Вопросы о товарах	Produktanfragen
+Production & quality report	生产与质量报表	生産・品質レポート	생산 및 품질 보고서	Informe de producción y calidad	Отчёт о производстве и качестве	Produktions- & Qualitätsbericht
+Production Orders	生产订单	製造指図	생산 주문	Órdenes de producción	Производственные заказы	Fertigungsaufträge
+Production scrap	生产报废	生産くず	생산 폐기	Desperdicio de producción	Производственный брак	Produktionsausschuss
+Profit & Loss	损益	損益	손익	Pérdidas y ganancias	Прибыли и убытки	Gewinn & Verlust
+Project team	项目团队	プロジェクトチーム	프로젝트 팀	Equipo del proyecto	Команда проекта	Projektteam
+Projected on hand	预计现有库存	予定在庫	예상 보유 재고	Existencias proyectadas	Прогнозный остаток	Projizierter Bestand
+Purchase Orders	采购订单	発注書	발주서	Órdenes de compra	Заказы поставщикам	Bestellungen
+Purchase Orders & Suppliers	采购订单与供应商	発注書と仕入先	발주서 및 공급업체	Órdenes de compra y proveedores	Заказы поставщикам и поставщики	Bestellungen & Lieferanten
+Purchase order	采购订单	発注書	발주서	Orden de compra	Заказ поставщику	Bestellung
+Qty per	单位用量	員数	단위 소요량	Cantidad por unidad	Норма	Menge je
+Quality	质量	品質	품질	Calidad	Качество	Qualität
+Quality failure rate	质量问题率	品質不良率	품질 불량률	Tasa de fallos de calidad	Доля брака	Qualitätsfehlerquote
+Quality failure — arrived damaged	质量问题——到货损坏	品質不良 — 到着時に破損	품질 불량 — 파손 도착	Fallo de calidad: llegó dañado	Брак — пришло повреждённым	Qualitätsmangel – beschädigt angekommen
+Quality failure — fabric flaw / pilling	质量问题——面料瑕疵 / 起球	品質不良 — 生地の欠陥・毛玉	품질 불량 — 원단 결함 / 보풀	Fallo de calidad: defecto de tela / bolitas	Брак — дефект ткани / катышки	Qualitätsmangel – Stofffehler / Pilling
+Quality failure — finish flaw	质量问题——表面瑕疵	品質不良 — 仕上げの欠陥	품질 불량 — 마감 결함	Fallo de calidad: defecto de acabado	Брак — дефект отделки	Qualitätsmangel – Oberflächenfehler
+Quality failure — missing / broken hardware	质量问题——五金缺失 / 损坏	品質不良 — 金具の欠品・破損	품질 불량 — 하드웨어 누락 / 파손	Fallo de calidad: herrajes faltantes / rotos	Брак — нет / сломана фурнитура	Qualitätsmangel – Beschläge fehlen / defekt
+Quality failures	质量问题	品質不良	품질 불량	Fallos de calidad	Брак	Qualitätsmängel
+Quality hold	质量隔离	品質保留	품질 보류	Retención de calidad	Карантин качества	Qualitätssperre
+Quality hold disposition	质量隔离处置	品質保留の処置	품질 보류 처리	Destino de la retención de calidad	Решение по карантину	Verbleib der Qualitätssperre
+Quality hold is empty.	质量隔离区为空。	品質保留はありません。	품질 보류 항목이 없습니다.	La retención de calidad está vacía.	Карантин качества пуст.	Die Qualitätssperre ist leer.
+Quality vs customer-driven	质量原因与客户原因	品質起因と顧客起因	품질 원인 대 고객 원인	Calidad vs. motivos del cliente	Брак и причины клиента	Qualität vs. kundenbedingt
+Questions sent from the storefront. Answers appear in the customer’s account.	来自店面的问题。回复会显示在客户账户中。	ストアから届いた質問。回答は顧客のアカウントに表示されます。	스토어에서 보낸 질문입니다. 답변은 고객 계정에 표시됩니다.	Preguntas enviadas desde la tienda. Las respuestas aparecen en la cuenta del cliente.	Вопросы с витрины. Ответы появляются в аккаунте клиента.	Fragen aus dem Shop. Antworten erscheinen im Kundenkonto.
+Quoted LT	报价交货期	見積LT	견적 LT	Plazo cotizado	Заявл. срок	Zugesagte LZ
+Quoted lead	报价交货期	見積LT	견적 리드타임	Plazo cotizado	Заявленный срок	Zugesagte LZ
+Quoted lead time (days)	报价交货期（天）	見積リードタイム（日）	견적 리드타임 (일)	Plazo cotizado (días)	Заявленный срок (дней)	Zugesagte Lieferzeit (Tage)
+R+L (days)	R+L（天）	R+L（日）	R+L (일)	R+L (días)	R+L (дней)	R+L (Tage)
+ROP = d·L + z·σ	再订货点 = d·L + z·σ	発注点 = d·L + z·σ	재주문점 = d·L + z·σ	PP = d·L + z·σ	Точка заказа = d·L + z·σ	Meldebestand = d·L + z·σ
+ROP rec.	建议再订货点	推奨発注点	권장 재주문점	PP recom.	Рекоменд. точка	Empf. Meldebestand
+ROP stored	已存再订货点	登録済み発注点	저장된 재주문점	PP guardado	Текущая точка	Gesp. Meldebestand
+ROP, EOQ, periodic review	再订货点、经济订货量、定期审核	発注点・EOQ・定期点検	재주문점, EOQ, 정기 검토	Punto de pedido, EOQ, revisión periódica	Точка заказа, EOQ, периодическая проверка	Meldebestand, EOQ, periodische Prüfung
+Re-stitch seam	重新缝合接缝	縫い直し	솔기 재봉	Recoser costura	Перешить шов	Naht neu nähen
+Read page	读取页面	ページを読み込む	페이지 읽기	Leer página	Прочитать страницу	Seite lesen
+Ready to scan	准备扫描	スキャン準備完了	스캔 준비 완료	Listo para escanear	Готов к сканированию	Bereit zum Scannen
+Reason / ref	原因 / 参考	理由／参照	사유 / 참조	Motivo / ref.	Причина / ссылка	Grund / Bezug
+Receipt	收据	レシート	영수증	Recibo	Чек	Beleg
+receipt	收货	入荷	입고	recepción	поступление	Wareneingang
+Receipts	收货	入荷	입고	Recepciones	Поступления	Wareneingänge
+Receive against PO	按采购订单收货	発注書に基づき入荷	발주서 기준 입고	Recibir contra OC	Принять по заказу	Wareneingang zur Bestellung
+Receive into	收货至	入荷先	입고 위치	Recibir en	Принять на	Einlagern in
+Received value	已收货金额	入荷金額	입고 금액	Valor recibido	Получено на сумму	Erhaltener Wert
+Recently clipped	最近剪藏	最近のクリップ	최근 클립	Recortados recientemente	Недавние клипы	Zuletzt geclippt
+Recommended · works on any site	推荐 · 适用于任何网站	推奨 · どのサイトでも動作	추천 · 모든 사이트에서 작동	Recomendado · funciona en cualquier web	Рекомендуется · работает на любом сайте	Empfohlen · funktioniert auf jeder Seite
+Record payment	记录付款	支払いを記録	결제 기록	Registrar pago	Записать платёж	Zahlung erfassen
+Red totals are at or below the reorder point. ⚠ = Quality Hold (not sellable). Locations: SHW = Provo Flagship Showroom · WHS = Lindon Distribution Center · STU = Park City Design Studio · QCH = Returns & Quality Hold.	红色合计表示达到或低于再订货点。⚠ = 质量隔离（不可销售）。门店：SHW = Provo Flagship Showroom · WHS = Lindon Distribution Center · STU = Park City Design Studio · QCH = 退货与质量隔离。	赤字の合計は発注点以下です。⚠ = 品質保留（販売不可）。拠点：SHW = Provo Flagship Showroom · WHS = Lindon Distribution Center · STU = Park City Design Studio · QCH = 返品・品質保留。	빨간색 합계는 재주문점 이하입니다. ⚠ = 품질 보류(판매 불가). 지점: SHW = Provo Flagship Showroom · WHS = Lindon Distribution Center · STU = Park City Design Studio · QCH = 반품 및 품질 보류.	Los totales en rojo están en o por debajo del punto de pedido. ⚠ = retención de calidad (no vendible). Ubicaciones: SHW = Provo Flagship Showroom · WHS = Lindon Distribution Center · STU = Park City Design Studio · QCH = Devoluciones y retención de calidad.	Красные итоги — на уровне точки заказа или ниже. ⚠ = карантин качества (не для продажи). Локации: SHW = Provo Flagship Showroom · WHS = Lindon Distribution Center · STU = Park City Design Studio · QCH = возвраты и карантин.	Rote Summen liegen auf oder unter dem Meldebestand. ⚠ = Qualitätssperre (nicht verkäuflich). Standorte: SHW = Provo Flagship Showroom · WHS = Lindon Distribution Center · STU = Park City Design Studio · QCH = Retouren & Qualitätssperre.
+Refund	退款	返金	환불	Reembolso	Возврат денег	Erstattung
+Refunded to customer	已退款给客户	お客様へ返金	고객에게 환불됨	Reembolsado al cliente	Возвращено клиенту	An Kunden erstattet
+Regenerate demo data	重新生成演示数据	デモデータを再生成	데모 데이터 재생성	Regenerar datos de demostración	Пересоздать демо-данные	Demodaten neu erzeugen
+Relationships	关系	取引関係	관계	Relaciones	Отношения	Beziehungen
+Release	下达	発行	발주	Liberación	Запуск	Freigabe
+Release is past due — expedite	下达已逾期——请加急	発行期限超過 — 至急対応	발주 기한 경과 — 긴급 처리	Liberación vencida: acelerar	Запуск просрочен — ускорить	Freigabe überfällig – beschleunigen
+Reorder now	立即补货	今すぐ再発注	지금 재주문	Reponer ahora	Заказать сейчас	Jetzt nachbestellen
+Reorder point	再订货点	発注点	재주문점	Punto de pedido	Точка заказа	Meldebestand
+Reorder point triggered	已触发再订货点	発注点に到達	재주문점 도달	Punto de pedido alcanzado	Достигнута точка заказа	Meldebestand erreicht
+Reporting	报表	レポート	보고	Informes	Отчётность	Berichtswesen
+Requested	要求日期	希望日	요청일	Solicitado	Запрошено	Wunschtermin
+Requested date	要求日期	希望日	요청일	Fecha solicitada	Запрошенная дата	Wunschtermin
+Required capabilities	必需功能	必須機能	필수 기능	Capacidades requeridas	Обязательные функции	Pflichtfunktionen
+Retail clients and designer-trade accounts. Trade accounts receive an automatic trade discount.	零售客户和设计师账户。设计师账户自动享受折扣。	一般顧客とデザイナー（トレード）アカウント。トレードアカウントには自動で割引が適用されます。	소매 고객과 디자이너 트레이드 계정. 트레이드 계정에는 자동으로 할인이 적용됩니다.	Clientes minoristas y cuentas profesionales de diseñadores. Las cuentas profesionales reciben un descuento automático.	Розничные клиенты и аккаунты дизайнеров. Дизайнеры автоматически получают скидку.	Privatkunden und Designer-Fachhandelskonten. Fachhandelskonten erhalten automatisch Rabatt.
+Return / Exchange	退货 / 换货	返品／交換	반품 / 교환	Devolución / cambio	Возврат / обмен	Retoure / Umtausch
+Return items to stock (or to quality hold for failures), reverse revenue and COGS, or exchange for a different piece. Scan the receipt barcode to find the order.	将商品退回库存（质量问题则进入质量隔离），冲回收入和销售成本，或换成其他商品。扫描收据条码查找订单。	品目を在庫に戻し（不良品は品質保留へ）、売上と売上原価を戻すか、別の品と交換します。レシートのバーコードをスキャンして注文を探します。	품목을 재고로 되돌리거나(불량은 품질 보류) 매출과 매출원가를 환입하거나 다른 제품으로 교환합니다. 영수증 바코드를 스캔해 주문을 찾으세요.	Devuelve artículos al stock (o a retención de calidad si fallan), revierte ingresos y costo de ventas, o cámbialos por otra pieza. Escanea el código del recibo para encontrar el pedido.	Верните товары на склад (или в карантин при браке), сторнируйте выручку и себестоимость или обменяйте на другой товар. Отсканируйте штрихкод чека, чтобы найти заказ.	Artikel zurück ins Lager (bei Mängeln in die Qualitätssperre), Umsatz und Wareneinsatz stornieren oder gegen ein anderes Stück tauschen. Belegbarcode scannen, um den Auftrag zu finden.
+Return or exchange from the original order. Reason codes; QF- codes route units to Quality Hold. Revenue, tax and COGS are reversed.	从原始订单退货或换货。使用原因代码；QF- 代码将商品转入质量隔离。收入、税费和销售成本将被冲回。	元の注文から返品・交換。理由コードを使用し、QF- コードは品質保留へ回します。売上・税・売上原価は戻されます。	원래 주문에서 반품 또는 교환. 사유 코드 사용; QF- 코드는 품질 보류로 보냅니다. 매출, 세금, 매출원가가 환입됩니다.	Devolución o cambio desde el pedido original. Códigos de motivo; los QF- van a retención de calidad. Se revierten ingresos, impuestos y costo de ventas.	Возврат или обмен по исходному заказу. Коды причин; коды QF- отправляют товар в карантин. Выручка, налог и себестоимость сторнируются.	Retoure oder Umtausch aus dem ursprünglichen Auftrag. Grundcodes; QF-Codes gehen in die Qualitätssperre. Umsatz, Steuer und Wareneinsatz werden storniert.
+Return rate	退货率	返品率	반품률	Tasa de devolución	Доля возвратов	Retourenquote
+Returns	退货	返品	반품	Devoluciones	Возвраты	Retouren
+return	退货	返品	반품	devolución	возврат	Retoure
+Returns & quality	退货与质量	返品と品質	반품 및 품질	Devoluciones y calidad	Возвраты и качество	Retouren & Qualität
+Returns logged	已登记退货	登録された返品	등록된 반품	Devoluciones registradas	Учтено возвратов	Erfasste Retouren
+Revenue recognition, COGS, perpetual inventory	收入确认、销售成本、永续盘存	収益認識・売上原価・継続記録法	수익 인식, 매출원가, 계속기록법	Reconocimiento de ingresos, costo de ventas, inventario perpetuo	Признание выручки, себестоимость, непрерывный учёт	Umsatzrealisierung, Wareneinsatz, fortlaufende Inventur
+Revenue reversed	收入冲回	売上の戻し	매출 환입	Ingresos revertidos	Сторно выручки	Umsatz storniert
+Revenue reversed (sales returns)	收入冲回（销售退回）	売上の戻し（売上返品）	매출 환입 (매출 반품)	Ingresos revertidos (devoluciones)	Сторно выручки (возвраты)	Umsatz storniert (Retouren)
+Reverse logistics, contra-revenue	逆向物流、收入抵减	リバースロジスティクス・売上控除	역물류, 매출 차감	Logística inversa, contra-ingresos	Обратная логистика, уменьшение выручки	Retourenlogistik, Erlösminderung
+Review log	审核记录	点検ログ	검토 기록	Registro de revisiones	Журнал проверок	Prüfprotokoll
+Review period R (days)	审核周期 R（天）	点検周期 R（日）	검토 주기 R (일)	Período de revisión R (días)	Период проверки R (дней)	Prüfperiode R (Tage)
+Rework	返工	手直し	재작업	Reproceso	Переделка	Nacharbeit
+Rework rate	返工率	手直し率	재작업률	Tasa de reproceso	Доля переделок	Nacharbeitsquote
+Rework reason	返工原因	手直しの理由	재작업 사유	Motivo de reproceso	Причина переделки	Nacharbeitsgrund
+Rolled-up cost per unit	单位汇总成本	単位あたり積上げ原価	단위당 집계 원가	Costo acumulado por unidad	Сводная себестоимость единицы	Aufgerollte Kosten je Stück
+Rolled-up standard cost	汇总标准成本	積上げ標準原価	집계 표준 원가	Costo estándar acumulado	Сводная нормативная себестоимость	Aufgerollte Standardkosten
+Run MRP	运行 MRP	MRPを実行	MRP 실행	Ejecutar MRP	Запустить MRP	MRP ausführen
+Safety stock	安全库存	安全在庫	안전 재고	Stock de seguridad	Страховой запас	Sicherheitsbestand
+Sales	销售	販売	판매	Ventas	Продажи	Verkauf
+Sales / POS	销售 / POS	販売／POS	판매 / POS	Ventas / TPV	Продажи / касса	Verkauf / Kasse
+Sales by day/week/month, top sellers, low stock with suggested quantities and order-by dates, inventory by location, supplier performance, returns by reason.	按日/周/月的销售、畅销商品、含建议数量和下单日期的低库存、各门店库存、供应商表现、按原因分类的退货。	日／週／月別の売上、売れ筋、推奨数量と発注期限付きの在庫僅少、拠点別在庫、仕入先実績、理由別の返品。	일/주/월별 매출, 베스트셀러, 권장 수량과 주문 기한이 있는 재고 부족, 지점별 재고, 공급업체 실적, 사유별 반품.	Ventas por día/semana/mes, más vendidos, stock bajo con cantidades y fechas sugeridas, inventario por ubicación, desempeño de proveedores, devoluciones por motivo.	Продажи по дням/неделям/месяцам, хиты, низкие остатки с рекомендуемыми количеством и датами, запасы по локациям, работа поставщиков, возвраты по причинам.	Umsatz nach Tag/Woche/Monat, Bestseller, niedriger Bestand mit Mengen- und Terminvorschlag, Bestand nach Standort, Lieferantenleistung, Retouren nach Grund.
+Sales by period	按期间销售	期間別売上	기간별 매출	Ventas por período	Продажи по периодам	Umsatz nach Zeitraum
+Sales history	销售历史	販売履歴	판매 이력	Historial de ventas	История продаж	Verkaufshistorie
+Sales history window used for demand (days)	用于需求计算的销售历史窗口（天）	需要計算に使う販売履歴の期間（日）	수요 계산에 사용하는 판매 이력 기간 (일)	Ventana de historial para la demanda (días)	Окно истории продаж для спроса (дней)	Verkaufshistorie für den Bedarf (Tage)
+Sales tax rate (%) — Provo, UT combined	销售税率 (%) — 犹他州 Provo 综合	売上税率 (%) — ユタ州 Provo 合算	판매세율 (%) — 유타주 Provo 합산	Tasa de impuesto sobre ventas (%) — Provo, UT combinada	Ставка налога с продаж (%) — Прово, Юта, общая	Umsatzsteuersatz (%) – Provo, UT kombiniert
+Sales today	今日销售	本日の売上	오늘 매출	Ventas de hoy	Продажи сегодня	Umsatz heute
+Save & recalculate	保存并重新计算	保存して再計算	저장 후 재계산	Guardar y recalcular	Сохранить и пересчитать	Speichern & neu berechnen
+Save & test	保存并测试	保存してテスト	저장 후 테스트	Guardar y probar	Сохранить и проверить	Speichern & testen
+Save as sales order (pickup / backorder)	保存为销售订单（取货 / 缺货待补）	受注として保存（受け取り／入荷待ち）	판매 주문으로 저장 (픽업 / 백오더)	Guardar como pedido de venta (recogida / pendiente)	Сохранить как заказ (самовывоз / под заказ)	Als Kundenauftrag speichern (Abholung / Rückstand)
+Save draft	保存草稿	下書きを保存	초안 저장	Guardar borrador	Сохранить черновик	Entwurf speichern
+Save settings	保存设置	設定を保存	설정 저장	Guardar ajustes	Сохранить настройки	Einstellungen speichern
+Scan	扫描	スキャン	스캔	Escanear	Сканировать	Scannen
+Scan or tap items to begin	扫描或点击商品开始	品目をスキャンまたはタップして開始	품목을 스캔하거나 탭해 시작하세요	Escanea o toca artículos para empezar	Отсканируйте или выберите товары	Artikel scannen oder antippen, um zu beginnen
+Scan or tap items, apply discounts/trade pricing, tax, receipt. Completing a sale posts a "sale" ledger entry (−qty at WAC) and records revenue + COGS.	扫描或点击商品，应用折扣/设计师价格、税费并打印收据。完成销售会记一笔“销售”台账（按加权平均成本 −数量）并记录收入与销售成本。	品目をスキャン・タップし、割引／トレード価格・税・レシートを処理。会計を完了すると台帳に「販売」（加重平均原価で −数量）を記帳し、売上と売上原価を計上します。	품목을 스캔·탭하고 할인/트레이드 가격, 세금, 영수증을 적용합니다. 판매를 완료하면 원장에 '판매'(가중평균원가로 −수량)가 기록되고 매출과 매출원가가 계상됩니다.	Escanea o toca artículos, aplica descuentos o precio profesional, impuestos y recibo. Completar una venta registra un asiento «venta» (−cantidad al CPP) e ingresos + costo de ventas.	Сканируйте или выбирайте товары, применяйте скидки, цены для дизайнеров, налог, печатайте чек. Продажа записывает в журнал «продажу» (−кол-во по средневзвешенной) и выручку + себестоимость.	Artikel scannen oder antippen, Rabatte/Fachhandelspreise, Steuer, Beleg. Ein Verkauf bucht „Verkauf“ ins Lagerbuch (−Menge zum Durchschnittspreis) und erfasst Umsatz + Wareneinsatz.
+Scan station	扫描工作站	スキャンステーション	스캔 스테이션	Estación de escaneo	Станция сканирования	Scan-Station
+Scan the barcode on the customer’s receipt, or type the order number / customer name.	扫描客户收据上的条码，或输入订单号 / 客户姓名。	お客様のレシートのバーコードをスキャンするか、注文番号／顧客名を入力してください。	고객 영수증의 바코드를 스캔하거나 주문 번호 / 고객 이름을 입력하세요.	Escanea el código del recibo del cliente o escribe el número de pedido / nombre.	Отсканируйте штрихкод чека клиента или введите номер заказа / имя клиента.	Barcode auf dem Kundenbeleg scannen oder Auftragsnummer / Kundennamen eingeben.
+Scan to receive / count / adjust	扫描收货 / 盘点 / 调整	スキャンで入荷／棚卸／調整	스캔으로 입고 / 실사 / 조정	Escanear para recibir / contar / ajustar	Сканируйте для приёмки / подсчёта / корректировки	Scannen zum Einlagern / Zählen / Korrigieren
+Scan with a USB scanner, phone or webcam, or tap a piece. Completing a sale reduces inventory at this location and records revenue and cost of goods sold.	用 USB 扫描器、手机或网络摄像头扫描，或点击商品。完成销售会减少本门店库存并记录收入和销售成本。	USBスキャナー・スマホ・Webカメラでスキャンするか、商品をタップしてください。会計を完了するとこの拠点の在庫が減り、売上と売上原価が計上されます。	USB 스캐너, 휴대폰, 웹캠으로 스캔하거나 제품을 탭하세요. 판매를 완료하면 이 지점 재고가 줄고 매출과 매출원가가 기록됩니다.	Escanea con un escáner USB, móvil o webcam, o toca una pieza. Completar la venta reduce el inventario aquí y registra ingresos y costo de ventas.	Сканируйте USB-сканером, телефоном или веб-камерой либо выберите товар. Продажа уменьшает запас в этой точке и записывает выручку и себестоимость.	Mit USB-Scanner, Handy oder Webcam scannen oder ein Stück antippen. Ein Verkauf senkt den Bestand hier und erfasst Umsatz und Wareneinsatz.
+Scheduled receipts	计划收货	予定入荷	예정 입고	Recepciones programadas	Ожидаемые поступления	Geplante Eingänge
+Score	评分	スコア	점수	Puntuación	Оценка	Punktzahl
+Scrap	报废	廃棄	폐기	Desperdicio	Брак	Ausschuss
+Scrap & rework by reason code	按原因代码的报废与返工	理由コード別の廃棄と手直し	사유 코드별 폐기 및 재작업	Desperdicio y reproceso por código de motivo	Брак и переделки по кодам причин	Ausschuss & Nacharbeit nach Grundcode
+Scrap cost (expensed)	报废成本（计入费用）	廃棄コスト（費用計上）	폐기 비용 (비용 처리)	Costo de desperdicio (gasto)	Стоимость брака (в расходы)	Ausschusskosten (als Aufwand)
+Scrap rate	报废率	廃棄率	폐기율	Tasa de desperdicio	Доля брака	Ausschussquote
+Scrap reason	报废原因	廃棄の理由	폐기 사유	Motivo de desperdicio	Причина брака	Ausschussgrund
+Search or scan	搜索或扫描	検索・スキャン	검색 또는 스캔	Buscar o escanear	Поиск или скан	Suchen oder scannen
+Server	服务器	サーバー	서버	Servidor	Сервер	Server
+Server-Sent Events push each change to all signed-in users instantly.	服务器推送事件 (SSE) 会立即将每次更改推送给所有已登录用户。	Server-Sent Events がすべての変更をログイン中のユーザーに即時配信します。	Server-Sent Events가 모든 변경 사항을 로그인한 사용자에게 즉시 전달합니다.	Server-Sent Events envía cada cambio al instante a todos los usuarios conectados.	Server-Sent Events мгновенно доставляют каждое изменение всем пользователям.	Server-Sent Events übertragen jede Änderung sofort an alle angemeldeten Nutzer.
+Service level (%)	服务水平 (%)	サービスレベル (%)	서비스 수준 (%)	Nivel de servicio (%)	Уровень сервиса (%)	Servicegrad (%)
+Ship to	送货至	配送先	배송지	Enviar a	Доставить	Liefern an
+Show items with no activity	显示无变动的商品	動きのない品目も表示	활동 없는 품목 표시	Mostrar artículos sin actividad	Показать товары без движения	Artikel ohne Bewegung zeigen
+Single source of truth	单一事实来源	信頼できる唯一の情報源	단일 진실 공급원	Fuente única de verdad	Единый источник правды	Eine einzige Datenquelle
+Some retailers block injected scripts with a Content-Security-Policy — the extension avoids that. Use from the same computer the server runs on (localhost).	部分零售网站通过内容安全策略阻止注入脚本——扩展程序可以避免这个问题。请在运行服务器的同一台电脑（localhost）上使用。	一部の小売サイトはコンテンツセキュリティポリシーで外部スクリプトをブロックしますが、拡張機能なら回避できます。サーバーを動かしている同じPC（localhost）で使用してください。	일부 쇼핑몰은 콘텐츠 보안 정책으로 삽입 스크립트를 차단하지만 확장 프로그램은 이를 피합니다. 서버가 실행 중인 같은 컴퓨터(localhost)에서 사용하세요.	Algunas tiendas bloquean scripts inyectados con una Content-Security-Policy; la extensión lo evita. Úsala en el mismo equipo donde corre el servidor (localhost).	Некоторые магазины блокируют внедрённые скрипты политикой безопасности контента — расширение обходит это. Используйте на том же компьютере, где работает сервер (localhost).	Manche Shops blockieren eingeschleuste Skripte per Content-Security-Policy – die Erweiterung umgeht das. Auf demselben Rechner wie der Server verwenden (localhost).
+Standard rolled-up cost / unit (current WAC)	标准汇总成本 / 单位（当前加权平均成本）	標準積上げ原価／単位（現在の加重平均）	표준 집계 원가 / 단위 (현재 가중평균)	Costo estándar acumulado / unidad (CPP actual)	Нормативная сводная себестоимость / ед. (текущая средневзвеш.)	Aufgerollte Standardkosten / Stück (aktueller Durchschnitt)
+Start	开始	開始	시작	Iniciar	Запустить	Starten
+Started	已投产	着手	착수	Iniciadas	Запущено	Gestartet
+Starting data	初始数据	初期データ	초기 데이터	Datos iniciales	Исходные данные	Ausgangsdaten
+Station setup	工作站设置	ステーション設定	스테이션 설정	Configuración de la estación	Настройка станции	Stationseinrichtung
+Stock by location	各门店库存	拠点別在庫	지점별 재고	Stock por ubicación	Запас по локациям	Bestand nach Standort
+Stock-out	缺货	欠品	품절	Rotura de stock	Дефицит	Fehlbestand
+Subtract component on-hand and open PO quantities (scheduled receipts, by expected date). Lot size Q rounds up.	减去部件现有库存和未结采购数量（按预计日期的计划收货）。批量 Q 向上取整。	部品の手持在庫と未入荷の発注数（予定日別の予定入荷）を差し引きます。ロットサイズ Q で切り上げます。	부품 보유 재고와 미입고 발주 수량(예정일별 예정 입고)을 차감합니다. 로트 크기 Q로 올림합니다.	Resta las existencias del componente y las OC abiertas (recepciones programadas por fecha). El lote Q redondea al alza.	Вычтите остаток компонента и открытые заказы (ожидаемые поступления по датам). Партия Q округляет вверх.	Komponentenbestand und offene Bestellmengen (geplante Eingänge nach Termin) abziehen. Losgröße Q rundet auf.
+Suggest	建议	提案	제안	Sugerir	Предложить	Vorschlagen
+suggest	建议	提案	제안	sugerir	предложить	vorschlagen
+Suggested qty	建议数量	推奨数量	권장 수량	Cantidad sugerida	Рекоменд. количество	Vorschlagsmenge
+Supplier on-time grace (days)	供应商准时宽限期（天）	仕入先の納期猶予（日）	공급업체 정시 유예 (일)	Margen de puntualidad del proveedor (días)	Допуск по своевременности (дней)	Kulanz für Liefertreue (Tage)
+Supplier performance	供应商表现	仕入先実績	공급업체 실적	Desempeño de proveedores	Работа поставщиков	Lieferantenleistung
+Supplier score at or above = Keep	供应商评分达到或高于此值 = 保留	仕入先スコアがこの値以上 = 継続	공급업체 점수 이 값 이상 = 유지	Puntuación del proveedor igual o superior = Mantener	Оценка поставщика не ниже = Сохранить	Lieferantenwert ab = Behalten
+Supplier score at or above = Watch (below = Replace)	供应商评分达到或高于此值 = 观察（低于 = 替换）	仕入先スコアがこの値以上 = 要注意（未満 = 切替検討）	공급업체 점수 이 값 이상 = 주의 (미만 = 교체)	Puntuación igual o superior = Vigilar (por debajo = Reemplazar)	Оценка не ниже = Наблюдать (ниже = Заменить)	Lieferantenwert ab = Beobachten (darunter = Ersetzen)
+Supply chain	供应链	サプライチェーン	공급망	Cadena de suministro	Цепочка поставок	Lieferkette
+System recommendations	系统建议	システムからの推奨	시스템 추천	Recomendaciones del sistema	Рекомендации системы	Systemempfehlungen
+Target cycle service level (%) — sets z for safety stock	目标周期服务水平 (%) — 决定安全库存的 z 值	目標サービスレベル (%) — 安全在庫の z を決定	목표 주기 서비스 수준 (%) — 안전 재고의 z 결정	Nivel de servicio objetivo (%) — fija z para el stock de seguridad	Целевой уровень сервиса (%) — задаёт z для страхового запаса	Ziel-Servicegrad (%) – bestimmt z für den Sicherheitsbestand
+Tax refunded	已退税	税の返金	세금 환급	Impuesto reembolsado	Возвращённый налог	Steuer erstattet
+Terms	付款条件	支払条件	지급 조건	Condiciones	Условия	Konditionen
+Terms & expected	付款条件与预计	支払条件・予定	조건 및 예정	Condiciones y fecha prevista	Условия и ожидаемо	Konditionen & Termin
+Terms label	条件标签	条件ラベル	조건 라벨	Etiqueta de condiciones	Метка условий	Konditionsbezeichnung
+Throughput	产出	スループット	처리량	Producción	Выпуск	Durchsatz
+Top sellers	畅销商品	売れ筋	베스트셀러	Más vendidos	Хиты продаж	Bestseller
+Total operating expenses	营业费用合计	販売管理費合計	영업비용 합계	Total de gastos operativos	Итого операционных расходов	Summe Betriebsausgaben
+Total owed	应付合计	未払合計	미지급 합계	Total adeudado	Всего к оплате	Summe offen
+Total · inventory position (on hand + on order − committed)	合计 · 库存头寸（现有 + 在途 − 已承诺）	合計 · 在庫ポジション（手持 + 発注残 − 引当）	합계 · 재고 포지션 (보유 + 발주 중 − 할당)	Total · posición de inventario (existencias + en pedido − comprometido)	Итого · позиция запаса (остаток + в заказе − резерв)	Summe · Bestandsposition (Bestand + bestellt − reserviert)
+Track every order through Order Placed → Fulfilled → Closed (or Cancelled). Fulfilling reduces inventory and recognizes revenue and COGS.	跟踪每张订单从 已下单 → 已履行 → 已完成（或已取消）。履行会减少库存并确认收入和销售成本。	すべての注文を 注文受付 → 出荷準備済み → 完了（またはキャンセル）で追跡します。出荷準備で在庫が減り、売上と売上原価を計上します。	모든 주문을 주문 접수 → 이행 완료 → 완료(또는 취소)로 추적합니다. 이행 시 재고가 줄고 매출과 매출원가가 인식됩니다.	Sigue cada pedido: Realizado → Preparado → Cerrado (o Cancelado). Preparar reduce el inventario y reconoce ingresos y costo de ventas.	Отслеживайте каждый заказ: Оформлен → Исполнен → Закрыт (или Отменён). Исполнение уменьшает запас и признаёт выручку и себестоимость.	Jeden Auftrag verfolgen: Bestellt → Erfüllt → Abgeschlossen (oder Storniert). Erfüllen senkt den Bestand und bucht Umsatz und Wareneinsatz.
+Transfer	调拨	移動	이동	Traslado	Перемещение	Umlagerung
+Transfer which item?	调拨哪件商品？	どの品目を移動しますか？	어떤 품목을 이동할까요?	¿Qué artículo trasladar?	Какой товар переместить?	Welchen Artikel umlagern?
+transfer in	调入	移動入庫	이동 입고	traslado entrante	перемещение (приход)	Umlagerung (Eingang)
+transfer out	调出	移動出庫	이동 출고	traslado saliente	перемещение (расход)	Umlagerung (Ausgang)
+Trigger	触发条件	トリガー	트리거	Disparador	Условие	Auslöser
+Turnover	周转率	回転率	회전율	Rotación	Оборачиваемость	Umschlag
+turnover	周转率	回転率	회전율	rotación	оборачиваемость	Umschlag
+Turns / yr	周转次数 / 年	回転数／年	회전 수 / 년	Rotaciones / año	Оборотов в год	Umschläge / Jahr
+UPC-A barcode on every item; print labels. Scan anywhere with a USB scanner, phone/webcam camera, or image upload. POS = scan to add; Inventory → Scan station = scan to receive/count/adjust.	每件商品都有 UPC-A 条码，可打印标签。可在任何地方用 USB 扫描器、手机/网络摄像头或上传图片扫描。POS = 扫描加入；库存 → 扫描工作站 = 扫描收货/盘点/调整。	すべての品目に UPC-A バーコード、ラベル印刷可。USBスキャナー・スマホ／Webカメラ・画像アップロードでどこでもスキャン。POS = スキャンで追加、在庫 → スキャンステーション = スキャンで入荷／棚卸／調整。	모든 품목에 UPC-A 바코드, 라벨 인쇄 가능. USB 스캐너, 휴대폰/웹캠, 이미지 업로드로 어디서나 스캔. POS = 스캔해 추가; 재고 → 스캔 스테이션 = 스캔해 입고/실사/조정.	Código UPC-A en cada artículo; imprime etiquetas. Escanea en cualquier parte con escáner USB, cámara del móvil/webcam o subiendo una imagen. TPV = escanear para añadir; Inventario → Estación de escaneo = recibir/contar/ajustar.	Штрихкод UPC-A на каждом товаре; печать этикеток. Сканируйте где угодно USB-сканером, камерой телефона/веб-камерой или фото. Касса — скан для добавления; Запасы → Станция сканирования — приёмка/подсчёт/корректировка.	UPC-A-Barcode auf jedem Artikel; Etiketten drucken. Überall scannen mit USB-Scanner, Handy-/Webcam oder Bild-Upload. Kasse = scannen zum Hinzufügen; Bestand → Scan-Station = scannen zum Einlagern/Zählen/Korrigieren.
+Unit cost	单位成本	単価	단가	Costo unitario	Себестоимость единицы	Stückkosten
+Used in	用于	使用先	사용처	Se usa en	Используется в	Verwendet in
+Users & roles	用户与角色	ユーザーと役割	사용자 및 역할	Usuarios y roles	Пользователи и роли	Benutzer & Rollen
+Utilities & services	水电与服务	光熱費・サービス	공과금 및 서비스	Suministros y servicios	Коммунальные услуги	Nebenkosten & Dienste
+Variance	差异	差異	차이	Variación	Отклонение	Abweichung
+Verdict	结论	判定	판정	Veredicto	Вердикт	Urteil
+Website	网站	ウェブサイト	웹사이트	Sitio web	Сайт	Website
+Weekly cycle count	每周循环盘点	週次の循環棚卸	주간 순환 실사	Conteo cíclico semanal	Еженедельная инвентаризация	Wöchentliche Inventurzählung
+Weekly net sales & gross profit	每周销售净额与毛利	週次の純売上と粗利	주간 순매출 및 매출총이익	Ventas netas y beneficio bruto semanales	Недельные чистые продажи и валовая прибыль	Wöchentlicher Nettoumsatz & Bruttogewinn
+Weighted average cost	加权平均成本	加重平均原価	가중평균원가	Costo promedio ponderado	Средневзвешенная стоимость	Gewichteter Durchschnittspreis
+Weighted average cost: each receipt re-averages unit cost = (on-hand qty × current avg + received qty × receipt cost) ÷ new qty. Sales, transfers and adjustments move stock out at the current average.	加权平均成本：每次收货都会重新计算单位成本 = (现有数量 × 当前均价 + 收货数量 × 收货成本) ÷ 新数量。销售、调拨和调整均按当前均价出库。	加重平均原価：入荷のたびに単価を再計算 ＝（手持数量 × 現在の平均 + 入荷数量 × 入荷原価）÷ 新数量。販売・移動・調整は現在の平均原価で出庫します。	가중평균원가: 입고할 때마다 단가를 다시 계산 = (보유 수량 × 현재 평균 + 입고 수량 × 입고 원가) ÷ 새 수량. 판매, 이동, 조정은 현재 평균으로 출고됩니다.	Costo promedio ponderado: cada recepción recalcula el costo unitario = (existencias × promedio actual + recibido × costo de recepción) ÷ nueva cantidad. Ventas, traslados y ajustes salen al promedio actual.	Средневзвешенная стоимость: каждое поступление пересчитывает цену = (остаток × текущая средняя + получено × цена поступления) ÷ новое количество. Продажи, перемещения и корректировки списываются по текущей средней.	Gewichteter Durchschnittspreis: jeder Eingang mittelt neu = (Bestand × aktueller Ø + Eingang × Eingangspreis) ÷ neue Menge. Verkäufe, Umlagerungen und Korrekturen gehen zum aktuellen Ø ab.
+What to do next	下一步行动	次にやること	다음 할 일	Qué hacer ahora	Что делать дальше	Was als Nächstes zu tun ist
+What to show	要展示的内容	見せるもの	보여 줄 내용	Qué mostrar	Что показать	Was zeigen
+Where each one lives	各功能所在位置	各機能の場所	각 기능의 위치	Dónde está cada una	Где находится каждая	Wo sie zu finden sind
+Where the numbers come from	数字来自哪里	数値の出どころ	수치의 출처	De dónde salen los números	Откуда берутся цифры	Woher die Zahlen kommen
+Work order	工单	製造指図	작업지시	Orden de trabajo	Заказ-наряд	Fertigungsauftrag
+Work orders	工单	製造指図	작업지시	Órdenes de trabajo	Заказы-наряды	Fertigungsaufträge
+Work orders for workroom builds and kits: start issues BOM components; complete records good / scrap / rework with reason codes and start/finish times; finished goods received at rolled-up cost. Report shows FPY, scrap rate, rework rate, cycle time, on-time %, throughput.	工坊制作与套装的工单：开始时按 BOM 发料；完成时记录合格 / 报废 / 返工（含原因代码）及开始/完成时间；成品按汇总成本入库。报表显示一次合格率、报废率、返工率、周期时间、准时率和产出。	工房の製造とキットの製造指図：開始で BOM 部品を払出、完了で良品／廃棄／手直しを理由コードと開始・終了時刻つきで記録し、完成品を積上げ原価で受け入れます。レポートには直行率・廃棄率・手直し率・サイクルタイム・納期遵守率・スループットを表示。	공방 제작 및 키트용 작업지시: 시작 시 BOM 부품 출고, 완료 시 양품/폐기/재작업을 사유 코드와 시작·종료 시각과 함께 기록하고 완제품을 집계 원가로 입고. 보고서에 직행률, 폐기율, 재작업률, 사이클 타임, 정시율, 처리량 표시.	Órdenes de trabajo para fabricaciones y kits: al iniciar se consumen los componentes del BOM; al completar se registran buenas / desperdicio / reproceso con códigos y horas; el producto terminado entra al costo acumulado. El informe muestra rendimiento a la primera, desperdicio, reproceso, tiempo de ciclo, puntualidad y producción.	Заказы-наряды для изделий мастерской и комплектов: запуск списывает компоненты по BOM; завершение фиксирует годные / брак / переделку с кодами причин и временем; готовая продукция приходуется по сводной себестоимости. Отчёт: выход годных, брак, переделки, время цикла, своевременность, выпуск.	Fertigungsaufträge für Werkstattarbeiten und Sets: Start entnimmt Stücklistenkomponenten; Abschluss erfasst Gut / Ausschuss / Nacharbeit mit Grundcodes und Zeiten; Fertigware zu aufgerollten Kosten eingelagert. Bericht: Erstausbeute, Ausschuss-, Nacharbeitsquote, Durchlaufzeit, Termintreue, Durchsatz.
+Workroom	工坊	工房	공방	Taller	Мастерская	Werkstatt
+Workroom & kitting	工坊与配套	工房・キット組み	공방 및 키팅	Taller y kits	Мастерская и комплектация	Werkstatt & Sets
+Workroom build	工坊制作	工房での製作	공방 제작	Fabricación en taller	Изготовление в мастерской	Werkstattfertigung
+Workroom builds and styling kits — demand comes from customer orders.	工坊制作与软装套装——需求来自客户订单。	工房製品とスタイリングキット — 需要は顧客の注文から生じます。	공방 제작품과 스타일링 키트 — 수요는 고객 주문에서 발생합니다.	Fabricaciones del taller y kits de estilismo: la demanda viene de los pedidos de clientes.	Изделия мастерской и наборы декора — спрос из заказов клиентов.	Werkstattfertigung und Styling-Sets – der Bedarf stammt aus Kundenaufträgen.
+Workroom location	工坊地点	工房の拠点	공방 위치	Ubicación del taller	Локация мастерской	Werkstattstandort
+Workroom setup cost ($/WO)	工坊准备成本（美元/工单）	工房の段取りコスト（$/指図）	공방 준비 비용 ($/작업지시)	Costo de preparación del taller ($/OT)	Затраты на наладку ($/наряд)	Rüstkosten Werkstatt ($/Auftrag)
+Workroom setup cost per work order ($)	每张工单的工坊准备成本（美元）	製造指図1件あたりの段取りコスト（$）	작업지시 1건당 공방 준비 비용 ($)	Costo de preparación por orden de trabajo ($)	Затраты на наладку на один наряд ($)	Rüstkosten je Fertigungsauftrag ($)
+Wow feature	亮点功能	注目機能	핵심 기능	Función destacada	Изюминка	Highlight-Funktion
+Wow · Web Clipper	亮点 · 网页剪藏	注目機能 · Webクリッパー	핵심 기능 · 웹 클리퍼	Función destacada · Recortador web	Изюминка · Веб-клиппер	Highlight · Web-Clipper
+Wrong / missing component	部件错误 / 缺失	部品違い・欠品	잘못된 / 누락된 부품	Componente erróneo / faltante	Неверный / отсутствующий компонент	Falsche / fehlende Komponente
+Wrong size / does not fit space	尺寸不对 / 放不下	サイズ違い・置けない	크기가 맞지 않음 / 공간에 맞지 않음	Tamaño incorrecto / no cabe	Не тот размер / не помещается	Falsche Größe / passt nicht
+Yield by item	各商品合格率	品目別の歩留まり	품목별 수율	Rendimiento por artículo	Выход по товарам	Ausbeute nach Artikel
+annual gross margin $ per $ of inventory	每 1 美元库存的年毛利（美元）	在庫1ドルあたりの年間粗利（$）	재고 1달러당 연간 매출총이익 ($)	margen bruto anual $ por cada $ de inventario	годовая валовая маржа $ на $ запасов	jährliche Bruttomarge $ je $ Bestand
+average weekly usage	平均周用量	週平均使用量	주평균 사용량	uso semanal medio	средний недельный расход	durchschnittlicher Wochenverbrauch
+covered by open PO	由未结采购订单覆盖	発注残でカバー	미결 발주로 충당	cubierto por OC abierta	покрыто открытым заказом	durch offene Bestellung gedeckt
+finished by due date	按期完工	期日までに完成	기한 내 완료	terminado a tiempo	в срок	termingerecht fertig
+late — expedite	逾期——加急	遅延 — 至急	지연 — 긴급	retrasado: acelerar	просрочено — ускорить	verspätet – beschleunigen
+lead-time demand + buffer	交货期需求 + 缓冲	LT中の需要 + 余裕	리드타임 수요 + 버퍼	demanda en plazo + colchón	спрос за срок + буфер	Lieferzeitbedarf + Puffer
+none here	本门店无	この拠点はなし	이 지점 없음	ninguno aquí	здесь нет	hier keine
+nothing due	无到期	期日なし	만기 없음	nada pendiente	ничего не к оплате	nichts fällig
+planned orders → POs / work orders	计划订单 → 采购订单 / 工单	計画オーダー → 発注書／製造指図	계획 주문 → 발주서 / 작업지시	órdenes planificadas → OC / órdenes de trabajo	плановые заказы → заказы поставщикам / наряды	geplante Aufträge → Bestellungen / Fertigungsaufträge
+production issue	生产发料	生産払出	생산 출고	consumo de producción	выдача в производство	Produktionsentnahme
+production receipt	生产入库	生産入庫	생산 입고	entrada de producción	приход из производства	Produktionszugang
+protection interval	保护期	保護期間	보호 기간	intervalo de protección	период защиты	Schutzintervall
+routed to Quality Hold	已转入质量隔离	品質保留へ	품질 보류로 이동	enviado a retención de calidad	в карантин качества	in die Qualitätssperre
+sale	销售	販売	판매	venta	продажа	Verkauf
+start → finish	开始 → 完成	開始 → 終了	시작 → 완료	inicio → fin	начало → конец	Start → Ende
+std dev of weekly usage	周用量标准差	週使用量の標準偏差	주간 사용량 표준편차	desv. estándar del uso semanal	ст. отклонение недельного расхода	Standardabweichung des Wochenverbrauchs
+supplier scorecard	供应商评分卡	仕入先スコアカード	공급업체 평가표	evaluación del proveedor	оценка поставщика	Lieferanten-Scorecard
+valuation	估值	評価	평가	valoración	оценка	Bewertung
+z from the service-level setting	z 取自服务水平设置	z はサービスレベル設定から	z는 서비스 수준 설정에서	z según el nivel de servicio	z из настройки уровня сервиса	z aus dem Servicegrad
+Σ value of every inventory transaction	所有库存交易金额之和	全在庫取引の金額合計	모든 재고 거래 금액 합계	Σ valor de cada transacción de inventario	Σ стоимости всех операций с запасами	Σ Wert aller Lagerbuchungen

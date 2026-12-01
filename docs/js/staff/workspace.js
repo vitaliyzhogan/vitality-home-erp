@@ -118,7 +118,7 @@ const CAPS = [
   ['MRP', '#/staff/mrp', '6 parents with BOMs. Gross requirements from confirmed sales orders → net vs on hand & open POs → lot sizing → offset by lead time. Weekly grid + action messages with order-by dates.', 'Dependent demand, BOM explosion, lead-time offsetting'],
   ['Financial Reporting', '#/staff/finance', 'P&L, inventory valuation (weighted average), turnover / days on hand / GMROI — all live.', 'Accrual P&L, WAC, turnover'],
   ['Reporting', '#/staff/reports', 'Sales by day/week/month, top sellers, low stock with suggested quantities and order-by dates, inventory by location, supplier performance, returns by reason.', 'Management decision support'],
-  ['Customer-Facing ERP', '#/', 'Customers sign in, see availability by location, place pickup orders, cancel, check status, and send inquiries.', 'Customer self-service on the same data'],
+  ['Customer-Facing ERP', '#/', 'Customers sign in, see availability by location, order for pickup or delivery on working days, pay by card or save cards, cancel, check status, plan pieces in their room, get notifications, and send inquiries — in seven languages.', 'Customer self-service on the same data'],
   ['Multi-user logins', '#/login', 'Manager, associate and customer roles. Every change is pushed live to every signed-in screen.', 'Single source of truth'],
 ];
 const LIVE = !!(window.VH_CONFIG && window.VH_CONFIG.mode === 'cloud');

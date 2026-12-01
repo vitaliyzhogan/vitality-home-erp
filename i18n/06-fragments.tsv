@@ -1,0 +1,73 @@
+(via sql.js / WebAssembly — no install needed). The same schema also runs on Supabase Postgres for the live site. Every number is computed from stored rows.	（通过 sql.js / WebAssembly——无需安装）。在线网站使用同一套表结构的 Supabase Postgres。所有数字均由已存储的数据计算得出。	（sql.js／WebAssembly 経由、インストール不要）。公開サイトでは同じスキーマを Supabase Postgres で運用しています。すべての数値は保存データから計算されます。	(sql.js / WebAssembly 사용 — 설치 불필요). 라이브 사이트는 같은 스키마로 Supabase Postgres에서 실행됩니다. 모든 수치는 저장된 데이터에서 계산됩니다.	(mediante sql.js / WebAssembly, sin instalación). El mismo esquema funciona en Supabase Postgres para el sitio en vivo. Cada cifra se calcula a partir de los datos guardados.	(через sql.js / WebAssembly — без установки). Та же схема работает в Supabase Postgres на живом сайте. Все числа считаются по сохранённым данным.	(über sql.js / WebAssembly – ohne Installation). Dasselbe Schema läuft für die Live-Seite auf Supabase Postgres. Jede Zahl wird aus gespeicherten Daten berechnet.
+SQLite stored locally in	SQLite，本地存储于	SQLite（ローカル保存先：	SQLite, 로컬 저장 위치	SQLite almacenado localmente en	SQLite, хранится локально в	SQLite, lokal gespeichert in
+, click	，点击	、クリック	, 클릭	, pulsa	, нажмите	, klicken Sie
+, switch on	，开启	、有効にする	, 켜기	, activa	, включите	, aktivieren Sie
+. Customer	。客户	。顧客	. 고객	. Cliente	. Клиент	. Kunde
+. Or right-click an image →	。或右键点击图片 →	。または画像を右クリック →	. 또는 이미지를 마우스 오른쪽 버튼으로 클릭 →	. O haz clic derecho en una imagen →	. Или щёлкните правой кнопкой по фото →	. Oder Rechtsklick auf ein Bild →
+/ pair	/ 对	／組	/ 쌍	/ par	/ пара	/ Paar
+Camera permission needed (Requested device not found). You can also use Image upload or a USB scanner.	需要摄像头权限（未找到所请求的设备）。也可以使用“上传图片”或 USB 扫描器。	カメラの許可が必要です（デバイスが見つかりません）。画像アップロードまたは USB スキャナーも使えます。	카메라 권한이 필요합니다(장치를 찾을 수 없음). 이미지 업로드나 USB 스캐너를 사용할 수도 있습니다.	Se necesita permiso de cámara (no se encontró el dispositivo). También puedes subir una imagen o usar un escáner USB.	Нужен доступ к камере (устройство не найдено). Можно загрузить фото или использовать USB-сканер.	Kamerazugriff nötig (Gerät nicht gefunden). Alternativ Bild hochladen oder USB-Scanner nutzen.
+Chart.js · Cormorant Garamond & Jost fonts (bundled for offline use).	Chart.js · Cormorant Garamond 与 Jost 字体（已打包，可离线使用）。	Chart.js · Cormorant Garamond と Jost フォント（オフライン用に同梱）。	Chart.js · Cormorant Garamond 및 Jost 글꼴 (오프라인용으로 포함).	Chart.js · fuentes Cormorant Garamond y Jost (incluidas para uso sin conexión).	Chart.js · шрифты Cormorant Garamond и Jost (встроены для офлайн-работы).	Chart.js · Schriften Cormorant Garamond & Jost (offline mitgeliefert).
+Click the Vitality icon in the toolbar → address	点击工具栏中的 Vitality 图标 → 地址	ツールバーの Vitality アイコンをクリック → アドレス	도구 모음의 Vitality 아이콘 클릭 → 주소	Pulsa el icono de Vitality en la barra → dirección	Нажмите значок Vitality на панели → адрес	Vitality-Symbol in der Leiste klicken → Adresse
+INTERIORS · FURNISHINGS · WORKROOM	室内设计 · 家居 · 工坊	インテリア · 家具 · 工房	인테리어 · 가구 · 공방	INTERIORISMO · MOBILIARIO · TALLER	ИНТЕРЬЕРЫ · МЕБЕЛЬ · МАСТЕРСКАЯ	INTERIORS · EINRICHTUNG · WERKSTATT
+and choose the	并选择	を選び、	을(를) 선택하고	y elige la carpeta	и выберите папку	und wählen Sie den Ordner
+and unzip it.	并解压。	を解凍します。	압축을 풉니다.	y descomprímela.	и распакуйте.	und entpacken Sie ihn.
+folder.	文件夹。	フォルダー。	폴더.	.	.	.
+d / wk	天 / 周	日／週	일 / 주	d / sem	дн / нед	T / Wo
+d/wk	天/周	日/週	일/주	d/sem	дн/нед	T/Wo
+receipt → ledger (+qty @ PO cost, re-averages WAC) →	收货 → 台账（按采购成本 +数量，重新计算加权平均成本）→	入荷 → 台帳（発注原価で +数量、加重平均を再計算）→	입고 → 원장 (발주 원가로 +수량, 가중평균 재계산) →	recepción → libro (+cant. al costo de la OC, recalcula CPP) →	поступление → журнал (+кол-во по цене заказа, пересчёт средней) →	Eingang → Lagerbuch (+Menge zum Bestellpreis, Ø neu) →
+revenue & COGS →	收入与销售成本 →	売上と売上原価 →	매출 및 매출원가 →	ingresos y costo de ventas →	выручка и себестоимость →	Umsatz & Wareneinsatz →
+start → components issued; complete → finished goods @ rolled-up cost; scrap → expense	开始 → 部件发料；完成 → 成品按汇总成本入库；报废 → 计入费用	開始 → 部品払出、完了 → 完成品を積上げ原価で入庫、廃棄 → 費用	시작 → 부품 출고, 완료 → 완제품 집계 원가 입고, 폐기 → 비용	inicio → consumo de componentes; fin → producto terminado al costo acumulado; desperdicio → gasto	запуск → выдача компонентов; завершение → готовая продукция по сводной себестоимости; брак → в расходы	Start → Komponenten entnommen; Abschluss → Fertigware zu aufgerollten Kosten; Ausschuss → Aufwand
+·  Change it in Settings if it is ever shared.	·  如果密钥被泄露，请在“设置”中更改。	·  共有してしまった場合は設定で変更してください。	·  공유된 경우 설정에서 변경하세요.	·  Cámbiala en Ajustes si alguna vez se comparte.	·  Если ключ попал к посторонним, смените его в настройках.	·  Bei Weitergabe in den Einstellungen ändern.
+·√(R+L). Suggested = S − inventory position. Adjust quantities as needed, then approve — POs are grouped by supplier and work orders are created for workroom items.	·√(R+L)。建议数量 = S − 库存头寸。按需调整数量后批准——采购订单按供应商分组，工坊商品会生成工单。	·√(R+L)。推奨数 = S − 在庫ポジション。必要に応じて数量を調整して承認すると、発注書は仕入先ごとにまとめられ、工房品目には製造指図が作成されます。	·√(R+L). 권장 수량 = S − 재고 포지션. 필요에 따라 수량을 조정한 뒤 승인하면 발주서는 공급업체별로 묶이고 공방 품목은 작업지시가 생성됩니다.	·√(R+L). Sugerido = S − posición de inventario. Ajusta cantidades y aprueba: las OC se agrupan por proveedor y se crean OT para los artículos del taller.	·√(R+L). Рекомендовано = S − позиция запаса. Скорректируйте количество и утвердите — заказы группируются по поставщикам, для изделий мастерской создаются наряды.	·√(R+L). Vorschlag = S − Bestandsposition. Mengen anpassen und freigeben – Bestellungen werden je Lieferant gebündelt, für Werkstattartikel entstehen Fertigungsaufträge.
+— password	— 密码	— パスワード	— 비밀번호	— contraseña	— пароль	– Passwort
+→ demand d, σ →	→ 需求 d、σ →	→ 需要 d・σ →	→ 수요 d, σ →	→ demanda d, σ →	→ спрос d, σ →	→ Bedarf d, σ →
+→ inventory ledger (sale, −qty @ WAC) →	→ 库存台账（销售，按加权平均成本 −数量）→	→ 在庫台帳（販売、加重平均で −数量）→	→ 재고 원장 (판매, 가중평균으로 −수량) →	→ libro de inventario (venta, −cant. al CPP) →	→ журнал запасов (продажа, −кол-во по средней) →	→ Lagerbuch (Verkauf, −Menge zum Ø) →
+→ ledger (+qty @ original cost) → sales returns & COGS reversal	→ 台账（按原成本 +数量）→ 销售退回与销售成本冲回	→ 台帳（元の原価で +数量）→ 売上返品と売上原価の戻し	→ 원장 (원래 원가로 +수량) → 매출 반품 및 매출원가 환입	→ libro (+cant. al costo original) → devoluciones y reversión del costo de ventas	→ журнал (+кол-во по исходной цене) → возвраты и сторно себестоимости	→ Lagerbuch (+Menge zum Originalpreis) → Retouren & Storno Wareneinsatz
+→ paste the key below →	→ 粘贴下面的密钥 →	→ 下のキーを貼り付け →	→ 아래 키 붙여넣기 →	→ pega la clave de abajo →	→ вставьте ключ ниже →	→ Schlüssel unten einfügen →
+− on hand − open POs →	− 现有库存 − 未结采购订单 →	− 手持在庫 − 発注残 →	− 보유 재고 − 미결 발주 →	− existencias − OC abiertas →	− остаток − открытые заказы →	− Bestand − offene Bestellungen →
+: when inventory position (on hand + on order − committed) ≤ ROP, order EOQ (in multiples, so position ends above ROP)	：当库存头寸（现有 + 在途 − 已承诺）≤ 再订货点时，订购 EOQ（按倍数，使头寸高于再订货点）	：在庫ポジション（手持 + 発注残 − 引当）≤ 発注点になったら EOQ を発注（ポジションが発注点を上回るよう倍数で）	: 재고 포지션(보유 + 발주 중 − 할당) ≤ 재주문점이면 EOQ를 주문 (포지션이 재주문점을 넘도록 배수로)	: cuando la posición (existencias + en pedido − comprometido) ≤ PP, pide la EOQ (en múltiplos, para quedar por encima del PP)	: когда позиция (остаток + в заказе − резерв) ≤ точки заказа, заказать EOQ (кратно, чтобы позиция стала выше точки)	: Wenn die Bestandsposition (Bestand + bestellt − reserviert) ≤ Meldebestand ist, EOQ bestellen (in Vielfachen, bis über dem Meldebestand)
+= S − inventory position, every R days	= S − 库存头寸，每 R 天	= S − 在庫ポジション、R日ごと	= S − 재고 포지션, R일마다	= S − posición de inventario, cada R días	= S − позиция запаса, каждые R дней	= S − Bestandsposition, alle R Tage
+= average daily usage = (units sold + units consumed in production − units returned) ÷ days of history	= 平均日用量 =（销售数量 + 生产耗用数量 − 退货数量）÷ 历史天数	= 1日平均使用量 =（販売数 + 生産消費数 − 返品数）÷ 履歴日数	= 일평균 사용량 = (판매 수량 + 생산 소비 수량 − 반품 수량) ÷ 이력 일수	= uso diario medio = (unidades vendidas + consumidas en producción − devueltas) ÷ días de historial	= средний дневной расход = (продано + израсходовано в производстве − возвращено) ÷ дней истории	= Ø Tagesverbrauch = (verkauft + in Produktion verbraucht − retourniert) ÷ Historientage
+= d · L + safety stock	= d · L + 安全库存	= d · L + 安全在庫	= d · L + 안전 재고	= d · L + stock de seguridad	= d · L + страховой запас	= d · L + Sicherheitsbestand
+· σ weekly	· 周 σ	· 週次 σ	· 주간 σ	· σ semanal	· σ недельная	· σ wöchentlich
+BOM saved	BOM 已保存	BOM を保存しました	BOM 저장됨	BOM guardada	Спецификация сохранена	Stückliste gespeichert
+Choose a PO first	请先选择采购订单	先に発注書を選択してください	먼저 발주서를 선택하세요	Primero elige una OC	Сначала выберите заказ	Zuerst eine Bestellung wählen
+Completed — finished goods received into inventory	已完成——成品已入库	完了 — 完成品を在庫に受け入れました	완료 — 완제품이 재고로 입고되었습니다	Completada: producto terminado ingresado al inventario	Завершено — готовая продукция оприходована	Abgeschlossen – Fertigware eingelagert
+Components issued from inventory	部件已从库存发出	部品を在庫から払い出しました	부품이 재고에서 출고되었습니다	Componentes consumidos del inventario	Компоненты списаны со склада	Komponenten aus dem Lager entnommen
+Customer saved	客户已保存	顧客を保存しました	고객이 저장되었습니다	Cliente guardado	Клиент сохранён	Kunde gespeichert
+Enter a quantity to return	请输入退货数量	返品数量を入力してください	반품 수량을 입력하세요	Introduce una cantidad a devolver	Введите количество для возврата	Rückgabemenge eingeben
+Every returned item needs a reason code	每件退货商品都需要原因代码	返品する品目には理由コードが必要です	모든 반품 품목에는 사유 코드가 필요합니다	Cada artículo devuelto necesita un código de motivo	Для каждого возврата нужен код причины	Jeder retournierte Artikel braucht einen Grundcode
+Expense recorded	已记录费用	経費を記録しました	비용이 기록되었습니다	Gasto registrado	Расход записан	Ausgabe erfasst
+Key copied	密钥已复制	キーをコピーしました	키가 복사되었습니다	Clave copiada	Ключ скопирован	Schlüssel kopiert
+Payment amount	付款金额	支払額	결제 금액	Importe del pago	Сумма платежа	Zahlungsbetrag
+Payment recorded	已记录付款	支払いを記録しました	결제가 기록되었습니다	Pago registrado	Платёж записан	Zahlung erfasst
+Quantity to start	开始数量	着手数量	착수 수량	Cantidad a iniciar	Количество к запуску	Startmenge
+Reason for cancelling?	取消原因？	キャンセルの理由は？	취소 사유는?	¿Motivo de la cancelación?	Причина отмены?	Grund für die Stornierung?
+Customer request	客户要求	お客様の依頼	고객 요청	Solicitud del cliente	Просьба клиента	Kundenwunsch
+Regenerating — about 5 seconds…	正在重新生成——约 5 秒…	再生成中 — 約5秒…	재생성 중 — 약 5초…	Regenerando: unos 5 segundos…	Пересоздание — около 5 секунд…	Wird neu erzeugt – etwa 5 Sekunden…
+Reply sent	回复已发送	返信を送信しました	답장을 보냈습니다	Respuesta enviada	Ответ отправлен	Antwort gesendet
+Returned to stock	已退回库存	在庫に戻しました	재고로 반환됨	Devuelto al stock	Возвращено на склад	Zurück im Lager
+Review notes (optional)	审核备注（可选）	点検メモ（任意）	검토 메모 (선택)	Notas de revisión (opcional)	Заметки к проверке (необязательно)	Prüfnotizen (optional)
+Select items first	请先选择商品	先に品目を選択してください	먼저 품목을 선택하세요	Primero selecciona artículos	Сначала выберите товары	Zuerst Artikel auswählen
+Settings saved	设置已保存	設定を保存しました	설정이 저장되었습니다	Ajustes guardados	Настройки сохранены	Einstellungen gespeichert
+Settings saved — ROP, EOQ and order-up-to levels recalculated	设置已保存——已重新计算再订货点、EOQ 和补货目标	設定を保存しました — 発注点・EOQ・目標在庫を再計算しました	설정 저장됨 — 재주문점, EOQ, 목표 재고를 다시 계산했습니다	Ajustes guardados: PP, EOQ y niveles objetivo recalculados	Настройки сохранены — точки заказа, EOQ и целевые уровни пересчитаны	Einstellungen gespeichert – Meldebestand, EOQ und Bestellniveaus neu berechnet
+Supplier saved	供应商已保存	仕入先を保存しました	공급업체가 저장되었습니다	Proveedor guardado	Поставщик сохранён	Lieferant gespeichert
+Transfer posted	调拨已过账	移動を記帳しました	이동이 등록되었습니다	Traslado registrado	Перемещение проведено	Umlagerung gebucht
+User added	用户已添加	ユーザーを追加しました	사용자가 추가되었습니다	Usuario añadido	Пользователь добавлен	Benutzer hinzugefügt
+A designer answered your question	设计师已回复您的问题	デザイナーがご質問に回答しました	디자이너가 질문에 답변했습니다	Un diseñador respondió tu pregunta	Дизайнер ответил на ваш вопрос	Ein Designer hat Ihre Frage beantwortet
+Thank you for shopping with Vitality Home.	感谢您在 Vitality Home 购物。	Vitality Home をご利用いただきありがとうございます。	Vitality Home을 이용해 주셔서 감사합니다.	Gracias por comprar en Vitality Home.	Спасибо за покупку в Vitality Home.	Vielen Dank für Ihren Einkauf bei Vitality Home.
+Nothing was charged.	未产生任何费用。	請求は発生していません。	청구된 금액이 없습니다.	No se realizó ningún cargo.	Ничего не списано.	Es wurde nichts belastet.
+Pay when you pick it up.	取货时付款。	受け取り時にお支払いください。	픽업 시 결제하세요.	Paga al recogerlo.	Оплата при получении.	Bezahlen Sie bei Abholung.
+Choose a date after today	请选择今天之后的日期	今日より後の日付を選択してください	오늘 이후 날짜를 선택하세요	Elige una fecha posterior a hoy	Выберите дату после сегодняшней	Wählen Sie ein Datum nach heute
+Delivery orders are paid by card at checkout	配送订单需在结账时用银行卡付款	配送注文は手続き時にカードでお支払いいただきます	배송 주문은 결제 시 카드로 지불합니다	Los pedidos con entrega se pagan con tarjeta al finalizar	Заказы с доставкой оплачиваются картой при оформлении	Lieferbestellungen werden an der Kasse per Karte bezahlt
+Choose a pickup location	请选择取货门店	受け取り拠点を選択してください	픽업 지점을 선택하세요	Elige un lugar de recogida	Выберите точку самовывоза	Abholort wählen
+Card type not accepted	不支持该卡类型	このカードはご利用いただけません	지원하지 않는 카드입니다	Tipo de tarjeta no aceptado	Этот тип карты не принимается	Kartentyp nicht akzeptiert
+Card details are incomplete	银行卡信息不完整	カード情報が不完全です	카드 정보가 불완전합니다	Los datos de la tarjeta están incompletos	Данные карты неполные	Kartendaten unvollständig
+Name on card is required	需要填写持卡人姓名	カード名義が必要です	카드 소유자 이름이 필요합니다	Se requiere el nombre de la tarjeta	Нужно имя на карте	Name auf der Karte erforderlich
+Please sign in	请登录	ログインしてください	로그인하세요	Inicia sesión	Пожалуйста, войдите	Bitte anmelden
+Email or password is incorrect	电子邮件或密码不正确	メールアドレスまたはパスワードが正しくありません	이메일 또는 비밀번호가 올바르지 않습니다	El correo o la contraseña son incorrectos	Неверная почта или пароль	E-Mail oder Passwort ist falsch
+Your role does not have access to this function	您的角色无权使用此功能	この機能へのアクセス権がありません	이 기능에 대한 권한이 없습니다	Tu rol no tiene acceso a esta función	У вашей роли нет доступа к этой функции	Ihre Rolle hat keinen Zugriff auf diese Funktion
+Something went wrong	出错了	問題が発生しました	문제가 발생했습니다	Algo salió mal	Что-то пошло не так	Etwas ist schiefgelaufen
+Failed to fetch	网络请求失败	通信に失敗しました	요청에 실패했습니다	No se pudo conectar	Не удалось загрузить	Abruf fehlgeschlagen
+Loading…	加载中…	読み込み中…	불러오는 중…	Cargando…	Загрузка…	Wird geladen…
+Thank you	谢谢	ありがとうございます	감사합니다	Gracias	Спасибо	Danke

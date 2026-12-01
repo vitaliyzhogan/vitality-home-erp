@@ -61,7 +61,7 @@ function setBackend(b) {
   backend = b;
 }
 var kind = () => backend ? backend.kind : null;
-var NO_ID = /* @__PURE__ */ new Set(["sessions", "settings", "inventory"]);
+var NO_ID = /* @__PURE__ */ new Set(["sessions", "settings", "inventory", "notification_reads"]);
 function check(params) {
   if (!params) return;
   for (const v of Object.values(params)) if (v && typeof v.then === "function") throw new Error("Internal error: unawaited value passed to SQL");
@@ -495,7 +495,12 @@ async function createSalesOrder(p, ctx) {
       tax_rate: taxRate,
       payment_method: p.payment_method || null,
       created_by: uid(ctx),
-      notes: p.notes || null
+      notes: p.notes || null,
+      fulfillment: p.fulfillment || null,
+      ship_address: p.ship_address || null,
+      payment_status: p.payment_status || null,
+      card_brand: p.card_brand || null,
+      card_last4: p.card_last4 || null
     });
     const need = {};
     for (const l of priced) need[l.item.id] = (need[l.item.id] || 0) + l.qty;
@@ -576,14 +581,14 @@ async function fulfillOrder(id, ctx) {
 async function closeOrder(id, ctx, silent) {
   const o = await getOrder(id);
   if (o.status !== "Fulfilled") throw bad2("Only fulfilled orders can be closed");
-  await update("sales_orders", id, { status: "Closed", closed_date: ts(ctx), payment_method: o.payment_method || "Card" });
+  await update("sales_orders", id, { status: "Closed", closed_date: ts(ctx), payment_method: o.payment_method || "Card", payment_status: o.payment_status ? "Paid" : null });
   if (!silent) await log(ctx, "Order closed", `${o.number} picked up & paid`);
   return await getOrder(id);
 }
 async function cancelOrder(id, reason, ctx) {
   const o = await getOrder(id);
   if (o.status !== "Order Placed") throw bad2(`${o.number} is ${o.status}. Fulfilled orders are reversed with a return instead.`);
-  await update("sales_orders", id, { status: "Cancelled", cancelled_date: ts(ctx), cancel_reason: reason || "Cancelled" });
+  await update("sales_orders", id, { status: "Cancelled", cancelled_date: ts(ctx), cancel_reason: reason || "Cancelled", payment_status: o.payment_status === "Paid" ? "Refunded" : o.payment_status ? "Not charged" : null });
   await log(ctx, "Order cancelled", `${o.number} \xB7 ${reason || ""}`);
   return await getOrder(id);
 }
@@ -969,6 +974,57 @@ async function saveCustomer(p, ctx) {
   const id = await insert("customers", o);
   await log(ctx, "Customer added", o.name);
   return await get("SELECT * FROM customers WHERE id=?", [id]);
+}
+async function notify(n) {
+  return await insert("notifications", { ts: nowTs(), audience: n.audience, customer_id: n.customer_id || null, kind: n.kind || "info", title: n.title, body: n.body || null, link: n.link || null });
+}
+function notifScope(user) {
+  return ["manager", "associate"].includes(user.role) ? { sql: "n.audience='staff'", params: [] } : { sql: "n.audience='customer' AND n.customer_id=?", params: [user.customer_id || -1] };
+}
+async function listNotifications(user, limit = 60) {
+  const sc = notifScope(user);
+  const rows = await all(`SELECT n.*, CASE WHEN r.user_id IS NULL THEN 0 ELSE 1 END AS is_read FROM notifications n
+    LEFT JOIN notification_reads r ON r.notification_id=n.id AND r.user_id=? WHERE ${sc.sql} ORDER BY n.ts DESC, n.id DESC LIMIT ${Number(limit) || 60}`, [user.id, ...sc.params]);
+  const unread = await val(`SELECT COUNT(*) FROM notifications n WHERE ${sc.sql} AND NOT EXISTS (SELECT 1 FROM notification_reads r WHERE r.notification_id=n.id AND r.user_id=?)`, [...sc.params, user.id]);
+  return { items: rows.map(({ is_read, ...r }) => ({ ...r, read: !!Number(is_read) })), unread: Number(unread) || 0 };
+}
+async function markNotificationsRead(user, ids) {
+  const sc = notifScope(user);
+  const rows = ids === "all" ? await all(`SELECT n.id FROM notifications n WHERE ${sc.sql} AND NOT EXISTS (SELECT 1 FROM notification_reads r WHERE r.notification_id=n.id AND r.user_id=?)`, [...sc.params, user.id]) : await all(`SELECT n.id FROM notifications n WHERE ${sc.sql} AND n.id IN (${(ids || []).map(Number).filter(Boolean).join(",") || "0"})`, sc.params);
+  for (const r of rows) {
+    if (!await val("SELECT 1 FROM notification_reads WHERE notification_id=? AND user_id=?", [r.id, user.id])) await insert("notification_reads", { notification_id: r.id, user_id: user.id });
+  }
+  return { ok: true, marked: rows.length };
+}
+async function checkLowStock(itemIds) {
+  for (const id of [...new Set(itemIds.map(Number))]) {
+    const it = await get("SELECT id, sku, name, reorder_point FROM items WHERE id=?", [id]);
+    if (!it || !it.reorder_point) continue;
+    const oh = await sellableOnHand(id);
+    if (oh > it.reorder_point) continue;
+    const recent = await val("SELECT id FROM notifications WHERE kind='low_stock' AND link=? AND ts>=?", [`#/staff/items?q=${it.sku}`, addDays(today(), -7)]);
+    if (recent) continue;
+    await notify({ audience: "staff", kind: "low_stock", title: `${it.name} is at its reorder point`, body: `${oh} on hand across sellable locations \xB7 reorder point ${it.reorder_point}`, link: `#/staff/items?q=${it.sku}` });
+  }
+}
+var CARD_BRANDS = ["Visa", "Mastercard", "American Express", "Discover"];
+function checkCard(c) {
+  if (!c || !CARD_BRANDS.includes(c.brand)) throw bad2("Card type not accepted");
+  if (!/^\d{4}$/.test(String(c.last4 || ""))) throw bad2("Card details are incomplete");
+  const m = Number(c.exp_month), y = Number(c.exp_year);
+  if (!(m >= 1 && m <= 12) || !(y >= 2e3 && y <= 2100)) throw bad2("Card expiry is invalid");
+  const [ty, tm] = today().split("-").map(Number);
+  if (y < ty || y === ty && m < tm) throw bad2("This card has expired");
+  if (!String(c.holder || "").trim()) throw bad2("Name on card is required");
+  return { brand: c.brand, last4: String(c.last4), exp_month: m, exp_year: y, holder: String(c.holder).trim().slice(0, 80), token: String(c.token || "").slice(0, 64) || "tok_" + Math.random().toString(36).slice(2, 14) };
+}
+async function saveCard(customerId, c) {
+  const card = checkCard(c);
+  const id = await insert("payment_cards", { customer_id: customerId, ...card, created_at: nowTs() });
+  return await get("SELECT id, brand, last4, exp_month, exp_year, holder FROM payment_cards WHERE id=?", [id]);
+}
+async function listCards(customerId) {
+  return await all("SELECT id, brand, last4, exp_month, exp_year, holder FROM payment_cards WHERE customer_id=? ORDER BY id DESC", [customerId]);
 }
 
 // server/analytics.js
@@ -1692,6 +1748,60 @@ function parseCookies(header) {
   return out;
 }
 
+// public/js/calendar.js
+var pad2 = (n) => String(n).padStart(2, "0");
+var iso = (y, m, d) => `${y}-${pad2(m)}-${pad2(d)}`;
+var dow = (y, m, d) => new Date(Date.UTC(y, m - 1, d)).getUTCDay();
+function nthWeekday(y, m, weekday, n) {
+  if (n > 0) {
+    const first = dow(y, m, 1);
+    return 1 + (weekday - first + 7) % 7 + (n - 1) * 7;
+  }
+  const last = new Date(Date.UTC(y, m, 0)).getUTCDate();
+  return last - (dow(y, m, last) - weekday + 7) % 7;
+}
+function addDaysIso(s, n) {
+  const [y, m, d] = s.split("-").map(Number);
+  const t = new Date(Date.UTC(y, m - 1, d + n));
+  return iso(t.getUTCFullYear(), t.getUTCMonth() + 1, t.getUTCDate());
+}
+var cache = {};
+function holidays(year) {
+  if (cache[year]) return cache[year];
+  const out = {};
+  const add = (m, d, name, observe) => {
+    out[iso(year, m, d)] = name;
+    if (!observe) return;
+    const w = dow(year, m, d);
+    if (w === 6) out[addDaysIso(iso(year, m, d), -1)] = `${name} (observed)`;
+    if (w === 0) out[addDaysIso(iso(year, m, d), 1)] = `${name} (observed)`;
+  };
+  add(1, 1, "New Year's Day", true);
+  add(1, nthWeekday(year, 1, 1, 3), "Martin Luther King Jr. Day");
+  add(2, nthWeekday(year, 2, 1, 3), "Presidents' Day");
+  add(5, nthWeekday(year, 5, 1, -1), "Memorial Day");
+  add(6, 19, "Juneteenth", true);
+  add(7, 4, "Independence Day", true);
+  add(7, 24, "Pioneer Day (Utah)", true);
+  add(9, nthWeekday(year, 9, 1, 1), "Labor Day");
+  const tg = nthWeekday(year, 11, 4, 4);
+  add(11, tg, "Thanksgiving Day");
+  add(11, tg + 1, "Day after Thanksgiving");
+  add(12, 24, "Christmas Eve");
+  add(12, 25, "Christmas Day", true);
+  add(12, 31, "New Year's Eve");
+  return cache[year] = out;
+}
+function closedReason(s) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(String(s || ""))) return "Invalid date";
+  const [y, m, d] = s.split("-").map(Number);
+  const w = dow(y, m, d);
+  if (w === 6) return "Saturday \u2014 closed";
+  if (w === 0) return "Sunday \u2014 closed";
+  const h = holidays(y)[s];
+  return h ? `${h} \u2014 closed` : null;
+}
+
 // server/app.js
 function createApp(opts = {}) {
   const broadcast = opts.broadcast || (async () => {
@@ -1825,10 +1935,18 @@ function createApp(opts = {}) {
   async function availability(itemId) {
     return (await availabilityMap([itemId]))[itemId];
   }
+  async function soldMap() {
+    const rows = await all(`SELECT l.item_id AS k, SUM(l.qty - COALESCE(l.returned_qty,0)) AS v FROM so_lines l JOIN sales_orders o ON o.id=l.order_id
+    WHERE o.status IN ('Fulfilled','Closed') AND substr(o.order_date,1,10) >= ? GROUP BY l.item_id`, [addDays(today(), -90)]);
+    const m = {};
+    for (const r of rows) m[r.k] = Number(r.v) || 0;
+    return m;
+  }
   app.get("/api/catalog", h(async () => {
     const items = await all(`SELECT id, sku, barcode, name, category, kind, price, description, dimensions, finish, fabric, art, image, lead_time_days, uom FROM items WHERE active=1 AND sellable=1 ORDER BY category, name`);
-    const av = await availabilityMap(items.map((i) => i.id));
-    return items.map((i) => ({ ...i, availability: av[i.id], available: av[i.id].reduce((s, a) => s + a.available, 0) }));
+    const [av, sold] = await Promise.all([availabilityMap(items.map((i) => i.id)), soldMap()]);
+    const ranked = items.map((i) => i.id).sort((a, b) => (sold[b] || 0) - (sold[a] || 0));
+    return items.map((i) => ({ ...i, availability: av[i.id], available: av[i.id].reduce((s, a) => s + a.available, 0), sold_90d: sold[i.id] || 0, best_rank: (sold[i.id] || 0) > 0 ? ranked.indexOf(i.id) + 1 : null }));
   }));
   app.get("/api/catalog/:id", h(async (req) => {
     const i = await get(`SELECT id, sku, barcode, name, category, kind, price, description, dimensions, finish, fabric, art, image, lead_time_days, uom FROM items WHERE id=? AND active=1`, [req.params.id]);
@@ -1840,11 +1958,51 @@ function createApp(opts = {}) {
     i.related = await all("SELECT id, name, price, art, image, category FROM items WHERE category=? AND id<>? AND active=1 AND sellable=1 LIMIT 4", [i.category, i.id]);
     return i;
   }));
+  const fmtDay = (d) => (/* @__PURE__ */ new Date(d + "T12:00:00Z")).toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric", timeZone: "UTC" });
   app.post("/api/store/orders", need(["customer", "manager", "associate"]), mut("orders", async (req) => {
     const b = req.body || {};
     const customerId = req.user.role === "customer" ? req.user.customer_id : b.customer_id;
-    if (!b.location_id) throw bad("Choose a pickup location");
-    return await createSalesOrder({ customer_id: customerId, location_id: b.location_id, channel: "Online Pickup", lines: b.lines, requested_date: b.requested_date, notes: b.notes, payment_method: "Pay at pickup" }, ctx(req));
+    if (!customerId) throw bad("Choose a customer");
+    const fulfillment = b.fulfillment === "delivery" ? "delivery" : "pickup";
+    let locationId = Number(b.location_id);
+    if (fulfillment === "delivery") locationId = await val("SELECT id FROM locations WHERE kind='Warehouse' AND sellable=1 ORDER BY id LIMIT 1") || locationId;
+    if (!locationId) throw bad("Choose a pickup location");
+    const day = String(b.requested_date || "");
+    const why = closedReason(day);
+    if (why) throw bad(`${fulfillment === "delivery" ? "Deliveries" : "Pickups"} can't be scheduled on ${day ? fmtDay(day) : "that date"}: ${why}. Choose a weekday that isn't a holiday.`);
+    if (day <= today()) throw bad("Choose a date after today");
+    const address = String(b.ship_address || "").trim();
+    if (fulfillment === "delivery" && address.length < 8) throw bad("Enter the delivery address");
+    const pay = b.payment || {};
+    let card = null;
+    if (pay.type === "card") {
+      if (pay.card_id) {
+        card = await get("SELECT * FROM payment_cards WHERE id=? AND customer_id=?", [pay.card_id, customerId]);
+        if (!card) throw bad("That saved card was not found");
+        checkCard(card);
+      } else {
+        card = checkCard(pay.card);
+        if (pay.save) card = await saveCard(customerId, pay.card);
+      }
+    } else if (fulfillment === "delivery") throw bad("Delivery orders are paid by card at checkout");
+    const o = await createSalesOrder({
+      customer_id: customerId,
+      location_id: locationId,
+      channel: fulfillment === "delivery" ? "Online Delivery" : "Online Pickup",
+      lines: b.lines,
+      requested_date: day,
+      notes: b.notes,
+      fulfillment,
+      ship_address: fulfillment === "delivery" ? address : null,
+      payment_method: card ? `${card.brand} \u2022\u2022\u2022\u2022 ${card.last4}` : "Pay at pickup",
+      payment_status: card ? "Paid" : "Due at pickup",
+      card_brand: card ? card.brand : null,
+      card_last4: card ? card.last4 : null
+    }, ctx(req));
+    const how = fulfillment === "delivery" ? `Delivery ${fmtDay(day)}` : `Pickup at ${o.location_name} ${fmtDay(day)}`;
+    await notify({ audience: "staff", kind: "order", title: `New online order ${o.number}`, body: `${o.customer_name} \xB7 $${o.total.toFixed(2)} \xB7 ${how}${card ? " \xB7 paid by card" : ""}`, link: `#/staff/orders?open=order:${o.id}` });
+    await notify({ audience: "customer", customer_id: customerId, kind: "order", title: `Order ${o.number} confirmed`, body: `${how}. ${card ? `Charged $${o.total.toFixed(2)} to ${card.brand} \u2022\u2022\u2022\u2022 ${card.last4}.` : "Pay when you pick it up."}`, link: "#/account" });
+    return o;
   }));
   app.get("/api/store/orders", anyUser, h(async (req) => {
     const cid = req.user.role === "customer" ? req.user.customer_id : Number(req.query.customer_id || 0);
@@ -1855,14 +2013,28 @@ function createApp(opts = {}) {
   app.post("/api/store/orders/:id/cancel", anyUser, mut("orders", async (req) => {
     const o = await getOrder(req.params.id);
     if (req.user.role === "customer" && o.customer_id !== req.user.customer_id) throw new HttpError(403, "Not your order");
-    return await cancelOrder(o.id, req.body.reason || "Cancelled by customer online", ctx(req));
+    const r = await cancelOrder(o.id, req.body.reason || "Cancelled by customer online", ctx(req));
+    await notify({ audience: "staff", kind: "cancel", title: `${r.customer_name} cancelled ${r.number}`, body: `Cancelled online \xB7 $${r.total.toFixed(2)}${r.payment_status === "Refunded" ? " \xB7 card refunded" : ""}`, link: `#/staff/orders?open=order:${r.id}` });
+    await notify({ audience: "customer", customer_id: r.customer_id, kind: "cancel", title: `Order ${r.number} cancelled`, body: r.payment_status === "Refunded" ? `$${r.total.toFixed(2)} refunded to ${r.card_brand} \u2022\u2022\u2022\u2022 ${r.card_last4}.` : "Nothing was charged.", link: "#/account" });
+    return r;
   }));
+  app.get("/api/store/cards", need(["customer"]), h(async (req) => await listCards(req.user.customer_id)));
+  app.post("/api/store/cards", need(["customer"]), mut("customers", async (req) => await saveCard(req.user.customer_id, req.body || {})));
+  app.delete("/api/store/cards/:id", need(["customer"]), mut("customers", async (req) => {
+    const n = (await run("DELETE FROM payment_cards WHERE id=? AND customer_id=?", [Number(req.params.id), req.user.customer_id])).changes;
+    if (!n) throw bad("Card not found");
+    return { ok: true };
+  }));
+  app.get("/api/notifications", anyUser, h(async (req) => await listNotifications(req.user)));
+  app.post("/api/notifications/read", anyUser, h(async (req) => await markNotificationsRead(req.user, (req.body || {}).all ? "all" : (req.body || {}).ids)));
   app.post("/api/inquiries", mut("inquiries", async (req) => {
     const b = req.body || {};
     if (!b.message || !(b.email || req.user)) throw bad("Please include your email and a message");
     const cust = req.user && req.user.customer_id ? await get("SELECT * FROM customers WHERE id=?", [req.user.customer_id]) : null;
     const id = await insert("inquiries", { date: nowTs(), item_id: b.item_id || null, customer_id: cust ? cust.id : null, name: b.name || cust && cust.name || "Guest", email: b.email || cust && cust.email, message: b.message, status: "Open" });
     await log({ user: req.user || { name: b.name || "Guest" } }, "Inquiry received", b.message.slice(0, 80));
+    const itemName = b.item_id ? await val("SELECT name FROM items WHERE id=?", [b.item_id]) : null;
+    await notify({ audience: "staff", kind: "inquiry", title: `New inquiry from ${b.name || cust && cust.name || "a guest"}`, body: `${itemName ? itemName + " \xB7 " : ""}${b.message.slice(0, 120)}`, link: "#/staff/inquiries" });
     return { ok: true, id, message: "Inquiry received" };
   }));
   app.get("/api/store/inquiries", anyUser, h(async (req) => await all("SELECT q.*, i.name AS item_name FROM inquiries q LEFT JOIN items i ON i.id=q.item_id WHERE q.customer_id=? ORDER BY q.id DESC", [req.user.customer_id || -1])));
@@ -1945,10 +2117,35 @@ function createApp(opts = {}) {
     if (req.user.role === "customer" && o.customer_id !== req.user.customer_id) throw new HttpError(403, "Not your order");
     return o;
   }));
-  app.post("/api/orders", staff, mut("orders", async (req) => await createSalesOrder(req.body || {}, ctx(req))));
-  app.post("/api/orders/:id/fulfill", staff, mut("orders", async (req) => await fulfillOrder(Number(req.params.id), ctx(req))));
-  app.post("/api/orders/:id/close", staff, mut("orders", async (req) => await closeOrder(Number(req.params.id), ctx(req))));
-  app.post("/api/orders/:id/cancel", staff, mut("orders", async (req) => await cancelOrder(Number(req.params.id), (req.body || {}).reason, ctx(req))));
+  async function tellCustomer(o, title, body) {
+    if (o.customer_id && o.customer_kind !== "Walk-in" && o.channel !== "POS") await notify({ audience: "customer", customer_id: o.customer_id, kind: "order", title, body, link: "#/account" });
+  }
+  app.post("/api/orders", staff, mut("orders", async (req) => {
+    const b = req.body || {};
+    if (!b.fulfill && b.channel !== "POS" && b.requested_date) {
+      const why = closedReason(b.requested_date);
+      if (why) throw bad(`${b.requested_date} is not a working day (${why}). Pick a weekday that isn't a holiday.`);
+    }
+    const o = await createSalesOrder(b, ctx(req));
+    if (o.status === "Closed") await checkLowStock(o.lines.map((l) => l.item_id));
+    return o;
+  }));
+  app.post("/api/orders/:id/fulfill", staff, mut("orders", async (req) => {
+    const o = await fulfillOrder(Number(req.params.id), ctx(req));
+    await checkLowStock(o.lines.map((l) => l.item_id));
+    await tellCustomer(o, o.fulfillment === "delivery" ? `${o.number} is out for delivery` : `${o.number} is ready for pickup`, o.fulfillment === "delivery" ? `Arriving ${fmtDay(o.requested_date)} at ${o.ship_address}.` : `Waiting for you at ${o.location_name}.${o.payment_status === "Due at pickup" ? ` Balance due at pickup: $${o.total.toFixed(2)}.` : ""}`);
+    return o;
+  }));
+  app.post("/api/orders/:id/close", staff, mut("orders", async (req) => {
+    const o = await closeOrder(Number(req.params.id), ctx(req));
+    await tellCustomer(o, o.fulfillment === "delivery" ? `${o.number} was delivered` : `${o.number} was picked up`, "Thank you for shopping with Vitality Home.");
+    return o;
+  }));
+  app.post("/api/orders/:id/cancel", staff, mut("orders", async (req) => {
+    const o = await cancelOrder(Number(req.params.id), (req.body || {}).reason, ctx(req));
+    await tellCustomer(o, `Order ${o.number} was cancelled`, `${o.cancel_reason || "Cancelled by Vitality Home"}.${o.payment_status === "Refunded" ? ` $${o.total.toFixed(2)} refunded to ${o.card_brand} \u2022\u2022\u2022\u2022 ${o.card_last4}.` : ""}`);
+    return o;
+  }));
   app.get("/api/returns", staff, h(async () => await all(`SELECT r.*, c.name AS customer_name, o.number AS order_number, x.number AS exchange_number,
   (SELECT SUM(qty) FROM return_lines WHERE return_id=r.id) AS units FROM returns r LEFT JOIN customers c ON c.id=r.customer_id
   LEFT JOIN sales_orders o ON o.id=r.order_id LEFT JOIN sales_orders x ON x.id=r.exchange_order_id ORDER BY r.id DESC LIMIT 200`)));
@@ -2078,6 +2275,8 @@ function createApp(opts = {}) {
   app.post("/api/inquiries/:id/respond", staff, mut("inquiries", async (req) => {
     if (!req.body.response) throw bad("Write a response first");
     await update("inquiries", Number(req.params.id), { status: "Answered", response: req.body.response, responded_by: req.user.id, responded_at: nowTs() });
+    const q = await get("SELECT customer_id FROM inquiries WHERE id=?", [Number(req.params.id)]);
+    if (q && q.customer_id) await notify({ audience: "customer", customer_id: q.customer_id, kind: "inquiry", title: "A designer answered your question", body: String(req.body.response).slice(0, 140), link: "#/account" });
     await log(ctx(req), "Inquiry answered", `#${req.params.id}`);
     return { ok: true };
   }));
