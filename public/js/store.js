@@ -221,11 +221,44 @@ const Cart = {
 function keepTyping(view) { const a = $('[data-addr]', view); if (a) ck.address = a.value; const n = $('[data-notes]', view); if (n) ck.notes = n.value; }
 
 // ---------- account ----------
+async function editProfile() {
+  let p;
+  try { p = await GET('/api/store/profile'); } catch (err) { errToast(err); return; }
+  const m = modal({ title: 'Contact details', eyebrow: 'My account', body: html`<form class="form-grid one" data-pf autocomplete="on">
+      <label class="field"><span>Full name</span><input name="name" value="${p.name}" autocomplete="name" required></label>
+      <label class="field"><span>Email</span><input name="email" type="email" value="${p.email}" autocomplete="email" inputmode="email" required></label>
+      <label class="field hidden" data-pwrow><span>Current password</span><input name="password" type="password" autocomplete="current-password" placeholder="Required to change your email"></label>
+      <label class="field"><span>Phone</span><input name="phone" type="tel" value="${p.phone}" autocomplete="tel" inputmode="tel" placeholder="(801) 555-0123"></label>
+      <label class="field"><span>Delivery address</span><textarea name="address" autocomplete="street-address" placeholder="Street, city, ZIP" style="min-height:64px">${p.address}</textarea></label>
+      <p class="note red hidden" data-pferr style="margin:0"></p><button hidden></button></form>`,
+    foot: html`<button class="btn ghost" data-close>Cancel</button><button class="btn" data-savepf>Save changes</button>` });
+  const f = m.el.querySelector('[data-pf]'), err = m.el.querySelector('[data-pferr]'), pw = m.el.querySelector('[data-pwrow]');
+  const syncPw = () => pw.classList.toggle('hidden', f.email.value.trim().toLowerCase() === String(p.email).toLowerCase());
+  f.email.addEventListener('input', syncPw);
+  let busy = false;
+  const save = async e => {
+    if (e) e.preventDefault();
+    if (busy) return; busy = true;
+    const btn = m.el.querySelector('[data-savepf]'); btn.disabled = true; err.classList.add('hidden');
+    try {
+      const r = await api('/api/store/profile', { method: 'PUT', body: { name: f.name.value, email: f.email.value, phone: f.phone.value, address: f.address.value, password: f.password.value || undefined } });
+      state.user.name = r.name; state.user.email = r.email;
+      if (r.address && !ck.address) { ck.address = r.address; try { localStorage.setItem('vh_ship_addr', r.address); } catch (_) {} }
+      m.close(); toast(r.changed.length ? t('Contact details saved') : t('No changes'), 'ok'); render();
+    } catch (x) { err.textContent = t(x.message); err.classList.remove('hidden'); }
+    finally { busy = false; btn.disabled = false; }
+  };
+  f.addEventListener('submit', save);
+  m.el.querySelector('[data-savepf]').addEventListener('click', save);
+  setTimeout(() => f.name.focus(), 30);
+}
 const Account = {
   title: 'My account',
   async render() {
     if (isStaff()) return html`<section class="section"><div class="empty"><div class="serif">You’re signed in as staff</div><p><a class="btn" href="#/staff">Open the staff portal</a></p></div></section>`;
-    const [orders, inq, cards] = await Promise.all([GET('/api/store/orders'), GET('/api/store/inquiries'), GET('/api/store/cards')]);
+    const soft = (p, d) => GET(p).catch(e => { console.warn(p, e); return d; });
+    const [orders, inq, cards, me] = await Promise.all([GET('/api/store/orders'), soft('/api/store/inquiries', []), soft('/api/store/cards', []), soft('/api/store/profile', null)]);
+    const prof = me || { name: state.user.name, email: state.user.email, phone: '', address: '' };
     const steps = o => {
       if (o.status === 'Cancelled') return html`<div class="timeline"><div class="step done">Placed<small>${date(o.order_date)}</small></div><div class="step cancel done">Cancelled<small>${date(o.cancelled_date)}</small></div></div>`;
       const st = ['Order Placed', 'Fulfilled', 'Closed'], idx = st.indexOf(o.status);
@@ -244,7 +277,10 @@ const Account = {
           <tfoot><tr><td colspan="2"><span>Total incl. tax</span> · ${o.fulfillment === 'delivery' ? html`<span>delivery</span> ${date(o.requested_date)}` : html`<span>pickup</span> ${date(o.requested_date)}`}${o.payment_method ? html` · ${o.payment_method}` : ''}</td><td class="num">${money(o.total)}</td></tr></tfoot></table></div>
           ${o.ship_address ? html`<p class="small muted" style="margin:10px 0 0">${icon('truck')} ${o.ship_address}</p>` : ''}</div>`) : html`<div class="empty"><div class="serif">No orders yet</div><p><a class="btn" href="#/shop">Start shopping</a></p></div>`}
       ${inq.length ? html`<h3 class="acct-h" style="margin-top:40px">My inquiries</h3>${inq.map(q => html`<div class="card flat" style="margin-bottom:10px"><div class="inline">${badge(q.status)}<b class="serif" style="font-size:18px">${q.item_name || 'General question'}</b><span class="muted small">${date(q.date)}</span></div><p style="margin:8px 0">${q.message}</p>${q.response ? html`<p class="note green" style="margin:0">${q.response}</p>` : ''}</div>`)}` : ''}
-      </div><aside><div class="card"><div class="card-head"><h3>Payment methods</h3><div class="actions"><button class="btn ghost sm" data-addcard>${icon('plus')} Add card</button></div></div>
+      </div><aside><div class="card" style="margin-bottom:18px" data-profile><div class="card-head"><h3>Contact details</h3><div class="actions"><button class="btn ghost sm" data-editprof>${icon('edit')} Edit</button></div></div>
+        <dl class="spec prof"><dt>Name</dt><dd>${prof.name}</dd><dt>Email</dt><dd>${prof.email}</dd><dt>Phone</dt><dd>${prof.phone || html`<span class="muted">Not added</span>`}</dd><dt>Address</dt><dd>${prof.address || html`<span class="muted">Not added</span>`}</dd></dl>
+        <p class="tiny muted" style="margin-top:10px">We use these for order updates and delivery. Your email is also your sign-in.</p></div>
+        <div class="card"><div class="card-head"><h3>Payment methods</h3><div class="actions"><button class="btn ghost sm" data-addcard>${icon('plus')} Add card</button></div></div>
         ${cards.length ? html`<div class="saved-cards">${cards.map(c => html`<div class="saved-card">${cardLabel(c)}<button class="icon-btn" data-rmcard="${c.id}" title="Remove card" aria-label="Remove card">${icon('x')}</button></div>`)}</div>` : html`<p class="muted small">No saved cards yet. Add one for faster checkout.</p>`}
         <p class="tiny muted" style="margin-top:12px">Only the card type, last 4 digits and expiry are stored.</p></div></aside></div></section>`;
   },
@@ -257,7 +293,10 @@ const Account = {
       if (!confirm(t('Remove this card from your account?'))) return;
       try { await api(`/api/store/cards/${b.dataset.rmcard}`, { method: 'DELETE' }); toast(t('Card removed'), 'ok'); render(); } catch (err) { errToast(err); }
     });
-    $('[data-addcard]', view).addEventListener('click', () => {
+    const ep = $('[data-editprof]', view);
+    if (ep) ep.addEventListener('click', () => editProfile());
+    const ac = $('[data-addcard]', view);
+    if (ac) ac.addEventListener('click', () => {
       const m = modal({ title: 'Add a card', eyebrow: 'Payment methods', body: cardFormHTML({ holder: state.user.name }), foot: html`<button class="btn ghost" data-close>Cancel</button><button class="btn" data-save>Save card</button>` });
       const cf = wireCardForm(m.el);
       m.el.querySelector('[data-save]').addEventListener('click', async () => {

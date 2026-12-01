@@ -143,6 +143,19 @@ async function run() {
   ok(pick2.payment_status === 'Paid', 'pay with a saved card');
   ok((await C.post(`/api/store/orders/${pick2.id}/cancel`)).payment_status === 'Refunded', 'cancelling a paid order refunds the card');
   ok((await C.del(`/api/store/cards/${cardsAfter[0].id}`)).ok && (await C.get('/api/store/cards')).length === cardsBefore.length, 'customer removes a saved card');
+  const prof0 = await C.get('/api/store/profile');
+  ok(prof0.email === 'emma.whitaker@example.com' && 'phone' in prof0 && 'address' in prof0, 'customer reads their contact details');
+  const prof1 = await C.put('/api/store/profile', { phone: '(801) 555-0199' });
+  ok(prof1.phone === '(801) 555-0199' && (await M.get('/api/customers')).some(c => c.email === 'emma.whitaker@example.com' && c.phone === '(801) 555-0199'), 'customer changes phone — staff see it on the customer record');
+  await expectError(() => C.put('/api/store/profile', { phone: 'call me' }), 'invalid phone number rejected', /phone/i);
+  await expectError(() => C.put('/api/store/profile', { email: 'emma.new@example.com' }), 'changing email requires the current password', /password/i);
+  await expectError(() => C.put('/api/store/profile', { email: 'emma.new@example.com', password: 'nope' }), 'wrong password rejected', /incorrect/i);
+  await expectError(() => C.put('/api/store/profile', { email: 'manager@vitalityhome.com', password: 'welcome' }), 'email already used by another account rejected', /already/i);
+  await C.put('/api/store/profile', { email: 'emma.new@example.com', password: 'welcome' });
+  const C2 = new Client(); const l2 = await C2.login('emma.new@example.com', 'welcome');
+  ok(l2.user.customer_id === (await C.get('/api/auth/me')).user.customer_id && (await C2.get('/api/store/profile')).email === 'emma.new@example.com', 'customer changes email and signs in with the new one');
+  await C.put('/api/store/profile', { email: 'emma.whitaker@example.com', password: 'welcome', phone: prof0.phone });
+  await expectError(() => M.put('/api/store/profile', { phone: '8015550100' }), 'profile endpoint is customer-only', /./);
   ok(cat.some(i => i.best_rank === 1) && cat.filter(i => i.sold_90d > 0).length > 10, 'catalog ranks best sellers from the last 90 days of sales');
 
   section('Notifications');

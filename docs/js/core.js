@@ -66,7 +66,22 @@ export const itemCell = (it, sub) => html`<div class="cell-item">${thumb(it)}<di
 // ---------- DOM helpers ----------
 export const $ = (s, r = document) => r.querySelector(s);
 export const $$ = (s, r = document) => [...r.querySelectorAll(s)];
-export function on(root, sel, ev, fn) { root.addEventListener(ev, e => { const t = e.target.closest(sel); if (t && root.contains(t)) fn(e, t); }); }
+// Delegated listeners are remembered per element so that re-wiring the same element (a page re-render,
+// a live refresh, a drawer reload) replaces the old handler instead of stacking another copy of it.
+const delegated = new WeakMap();
+export function on(root, sel, ev, fn) {
+  let reg = delegated.get(root);
+  if (!reg) delegated.set(root, reg = new Map());
+  const key = ev + '\u0000' + sel;
+  if (reg.has(key)) root.removeEventListener(ev, reg.get(key));
+  const h = e => { const t = e.target.closest(sel); if (t && root.contains(t)) fn(e, t); };
+  reg.set(key, h); root.addEventListener(ev, h);
+}
+export function offAll(root) {
+  const reg = delegated.get(root); if (!reg) return;
+  for (const [key, h] of reg) root.removeEventListener(key.split('\u0000')[0], h);
+  delegated.delete(root);
+}
 export function formData(form) {
   const o = {};
   for (const el of form.elements) {
@@ -107,6 +122,7 @@ const ICONS = {
   globe: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/>',
   logout: '<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/>',
   ruler: '<path d="M3 17 17 3l4 4L7 21z"/><path d="m7 13 2 2M10 10l2 2M13 7l2 2"/>',
+  edit: '<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="m13.5 6.5 4 4"/>',
   keyboard: '<rect x="2" y="6" width="20" height="12" rx="1"/><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M7 14h10"/>', image: '<rect x="3" y="3" width="18" height="18" rx="1"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/>',
 };
 
@@ -128,10 +144,10 @@ export function modal({ title, body, foot, size = '', onClose, eyebrow } = {}) {
   ov.innerHTML = `<div class="modal ${size}" role="dialog"><div class="modal-head"><div>${eyebrow ? `<div class="caps" style="color:var(--brass);margin-bottom:4px">${esc(eyebrow)}</div>` : ''}<h3>${esc(title || '')}</h3></div><button class="icon-btn x" data-close>${ICON_X}</button></div>
     <div class="modal-body">${val(body)}</div>${foot ? `<div class="modal-foot">${val(foot)}</div>` : ''}</div>`;
   document.body.appendChild(ov); openLayers++;
-  const close = () => { if (!ov.isConnected) return; ov.remove(); openLayers--; onClose && onClose(); flushRefresh(); };
+  const esck = e => { if (e.key === 'Escape' && ov === [...document.querySelectorAll('.overlay')].pop()) close(); };
+  const close = () => { if (!ov.isConnected) return; ov.remove(); document.removeEventListener('keydown', esck); openLayers--; onClose && onClose(); flushRefresh(); };
   ov.addEventListener('mousedown', e => { if (e.target === ov) close(); });
   ov.querySelectorAll('[data-close]').forEach(b => b.addEventListener('click', close));
-  const esck = e => { if (e.key === 'Escape') { close(); document.removeEventListener('keydown', esck); } };
   document.addEventListener('keydown', esck);
   return { el: ov.querySelector('.modal'), body: ov.querySelector('.modal-body'), close, set(h) { ov.querySelector('.modal-body').innerHTML = val(h); } };
 }
@@ -268,6 +284,7 @@ export async function render() {
     wireLayout(app);
   }
   const view = document.getElementById('view');
+  offAll(view);
   current = { r: match, args, params, path };
   const title = match.view.title;
   document.title = `${typeof title === 'function' ? title(...args) : title || 'Vitality Home'} · Vitality Home`;
@@ -294,6 +311,7 @@ export async function refresh() {
     destroyCharts();
     const out = await current.r.view.render(view, ...current.args, current.params);
     if (out !== undefined) view.innerHTML = String(out);
+    offAll(view);
     current.r.view.after && current.r.view.after(view, ...current.args, current.params);
     window.scrollTo(0, y);
   } catch (e) { console.warn('refresh failed', e); }

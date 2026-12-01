@@ -42,9 +42,14 @@ const MRP = {
     $('[data-all]', view).addEventListener('change', e => nav('all', e.target.checked ? 1 : 0));
     on(view, '[data-peg]', 'click', (e, t) => { const el = view.querySelector(`[data-pegbox="${t.dataset.peg}"]`); el.classList.toggle('hidden'); });
     on(view, '[data-act]', 'click', async (e, t) => {
+      if (t.disabled || document.querySelector('.overlay')) return; // one action at a time — no double clicks, no stacked dialogs
       const a = JSON.parse(t.dataset.act);
-      if (a.level) newPO({ item: a.id, qty: a.qty, supplier: a.supplier, source: 'MRP' });
-      else { try { const w = await POST('/api/production', { item_id: a.id, qty_planned: a.qty, due_date: a.due, notes: 'From MRP planned order' }); toast(`${w.number} created as a firm planned order`, 'ok'); render(); } catch (err) { errToast(err); } }
+      t.disabled = true;
+      try {
+        if (a.level) await newPO({ item: a.id, qty: a.qty, supplier: a.supplier, source: 'MRP' });
+        else { const w = await POST('/api/production', { item_id: a.id, qty_planned: a.qty, due_date: a.due, notes: 'From MRP planned order' }); toast(`${w.number} created as a firm planned order`, 'ok'); render(); }
+      } catch (err) { errToast(err); }
+      finally { if (t.isConnected) t.disabled = false; }
     });
     const all = $('[data-allpo]', view);
     if (all) all.addEventListener('click', async () => {

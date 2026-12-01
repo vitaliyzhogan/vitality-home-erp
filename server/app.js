@@ -201,6 +201,35 @@ app.post('/api/store/orders/:id/cancel', anyUser, mut('orders', async req => {
   await S.notify({ audience: 'customer', customer_id: r.customer_id, kind: 'cancel', title: `Order ${r.number} cancelled`, body: r.payment_status === 'Refunded' ? `$${r.total.toFixed(2)} refunded to ${r.card_brand} •••• ${r.card_last4}.` : 'Nothing was charged.', link: '#/account' });
   return r;
 }));
+// customer profile — name, email, phone and default delivery address
+const profileOf = async u => {
+  const c = await db.get('SELECT name, email, phone, address FROM customers WHERE id=?', [u.customer_id]);
+  return { name: (c && c.name) || u.name, email: u.email, phone: (c && c.phone) || '', address: (c && c.address) || '' };
+};
+app.get('/api/store/profile', need(['customer']), h(async req => await profileOf(req.user)));
+app.put('/api/store/profile', need(['customer']), mut('customers', async req => {
+  const b = req.body || {};
+  const cur = await profileOf(req.user);
+  const name = b.name === undefined ? cur.name : String(b.name).trim();
+  const email = b.email === undefined ? cur.email : String(b.email).trim().toLowerCase();
+  const phone = b.phone === undefined ? cur.phone : String(b.phone).trim();
+  const address = b.address === undefined ? cur.address : String(b.address).trim();
+  if (name.length < 2) throw U.bad('Enter your name');
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) throw U.bad('Enter a valid email address');
+  const digits = phone.replace(/\D/g, '');
+  if (phone && (digits.length < 7 || digits.length > 15 || /[^\d\s()+.\-]/.test(phone))) throw U.bad('Enter a valid phone number');
+  if (email !== String(cur.email).toLowerCase()) {
+    if (!b.password) throw U.bad('Enter your current password to change your email');
+    const u = await db.get('SELECT password_hash FROM users WHERE id=?', [req.user.id]);
+    if (!auth.verifyPassword(String(b.password), u.password_hash)) throw U.bad('Current password is incorrect');
+    if (await db.val('SELECT id FROM users WHERE lower(email)=lower(?) AND id<>?', [email, req.user.id])) throw U.bad('An account with that email already exists');
+  }
+  await db.run('UPDATE users SET name=?, email=? WHERE id=?', [name, email, req.user.id]);
+  await db.run('UPDATE customers SET name=?, email=?, phone=?, address=? WHERE id=?', [name, email, phone, address, req.user.customer_id]);
+  const changed = [name !== cur.name && 'name', email !== String(cur.email).toLowerCase() && 'email', phone !== cur.phone && 'phone', address !== cur.address && 'address'].filter(Boolean);
+  if (changed.length) await S.notify({ audience: 'customer', customer_id: req.user.customer_id, kind: 'account', title: 'Account details updated', body: changed.map(c => ({ name: 'Name', email: 'Email', phone: 'Phone', address: 'Address' })[c]).join(' · '), link: '#/account' }).catch(() => {});
+  return { ...(await profileOf({ ...req.user, name, email })), changed, message: 'Profile updated' };
+}));
 // saved cards
 app.get('/api/store/cards', need(['customer']), h(async req => await S.listCards(req.user.customer_id)));
 app.post('/api/store/cards', need(['customer']), mut('customers', async req => await S.saveCard(req.user.customer_id, req.body || {})));

@@ -704,3 +704,9 @@ html[lang^=de] .caps, html[lang^=ru] .caps { letter-spacing: .14em; }
   html[lang^=de] .store .topnav, html[lang^=ru] .store .topnav, html[lang^=es] .store .topnav { position: fixed; top: var(--top); left: 0; right: 0; background: var(--oxblood); flex-direction: column; align-items: flex-start; padding: 18px 24px 24px; gap: 18px; transform: translateY(-120%); transition: transform .22s; z-index: 39; margin-left: 0; }
   html[lang^=de] body.nav-open .store .topnav, html[lang^=ru] body.nav-open .store .topnav, html[lang^=es] body.nav-open .store .topnav { transform: none; }
 }
+
+/* ---------- My account · contact details ---------- */
+.spec.prof { grid-template-columns: 78px 1fr; margin: 4px 0 0; padding: 0; border: 0; gap: 10px 14px; }
+.spec.prof dd { overflow-wrap: anywhere; white-space: pre-line; }
+.form-grid.one { grid-template-columns: 1fr; }
+.form-grid.one .field.hidden { display: none; }

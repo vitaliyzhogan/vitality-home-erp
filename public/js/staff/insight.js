@@ -62,7 +62,6 @@ const Finance = {
   after(view, params) {
     const tab = params.tab || 'pnl';
     wireRange(view, params, `#/staff/finance?tab=${tab}`.split('?')[0]);
-    on(view, '[data-range]', 'click', () => {});
     if (tab === 'pnl') chart($('[data-m]', view), { type: 'bar', data: { labels: F.monthly.map(x => x.label), datasets: [{ label: 'Net sales', data: F.monthly.map(x => x.net_sales), backgroundColor: '#7a2e26cc' }, { label: 'Gross profit', data: F.monthly.map(x => x.gross_profit), backgroundColor: PALETTE[1] }, { type: 'line', label: 'Operating income', data: F.monthly.map(x => x.operating_income), borderColor: PALETTE[2], backgroundColor: PALETTE[2], tension: .3 }] }, options: { scales: { y: { ticks: { callback: v => '$' + v / 1000 + 'k' } }, x: { grid: { display: false } } } } });
     if (tab === 'valuation') {
       chart($('[data-cat]', view), { type: 'doughnut', data: { labels: F.val.categories.map(c => c.category), datasets: [{ data: F.val.categories.map(c => c.value), backgroundColor: [...PALETTE, '#d8c7a8', '#9b7148', '#6f7c52', '#c9b38c', '#8a6a4e', '#bfae95', '#5f5752', '#e2d4bd', '#a3402c', '#e9dcc5'] }] }, options: { plugins: { legend: { position: 'right' } }, cutout: '62%' } });
