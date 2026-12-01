@@ -73,7 +73,7 @@ function grid(x, r) {
   const cell = (v, cls = '') => html`<td class="${cls} ${!v ? 'zero' : ''}">${v ? qty(v) : '·'}</td>`;
   return html`<div class="mrp-card"><div class="mh"><h4>${link('item', x.id, x.name)}</h4><span class="kv">Item <b class="mono" style="font-size:13px">${x.sku}</b></span><span class="kv">LT = <b>${x.lt_weeks}</b> wk <span class="muted">(${x.lead_time_days} days)</span></span><span class="kv">Q = <b>${x.lot_size || 'L4L'}</b></span>
       <span class="kv">On hand = <b>${qty(x.on_hand)}</b></span>${x.supplier ? html`<span class="kv">Supplier: ${x.supplier}</span>` : ''}${x.parents && x.parents.length ? html`<span class="kv">Used by: ${x.parents.join(', ')}</span>` : ''}
-      <button class="btn ghost sm" data-peg="${x.id}" style="margin-left:auto">Pegging</button></div>
+      <button class="btn ghost sm" data-peg="${x.id}" style="margin-left:auto">Order Reservation</button></div>
     <div class="table-wrap"><table class="mrp"><thead><tr><th style="text-align:left">Period</th><th>Start</th>${r.buckets.map(b => html`<th>${b.label}<small>${b.start ? dateShort(b.start) : 'before ' + dateShort(r.week1)}</small></th>`)}</tr></thead><tbody>
       <tr><td class="rl">Gross requirements</td><td></td>${x.gross.map(v => cell(v))}</tr>
       <tr><td class="rl">Scheduled receipts</td><td></td>${x.scheduled.map(v => cell(v))}</tr>
