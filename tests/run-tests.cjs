@@ -335,6 +335,22 @@ async function run() {
   const sched = mrp.components.find(c => c.scheduled.some(x => x > 0));
   ok(!!sched, 'open purchase orders appear as scheduled receipts');
 
+  // placing the suggested order clears its action message (also when the order is due later than needed)
+  const mrA = await M.get('/api/mrp');
+  const psug = mrA.suggestions.find(x => x.level > 0 && x.supplier_id);
+  if (psug) {
+    const pit = await M.get(`/api/items/${psug.item_id}`);
+    await M.post('/api/pos', { supplier_id: psug.supplier_id, location_id: WHS, lines: [{ item_id: psug.item_id, qty: Math.ceil(psug.qty), unit_cost: pit.avg_cost }], send: false });
+    ok(!(await M.get('/api/mrp')).suggestions.some(x => x.item_id === psug.item_id), 'placing the suggested PO (even as a draft) removes it from MRP action messages');
+  } else ok(true, 'placing the suggested PO removes it from MRP action messages (no PO suggestion to test)');
+  const wsug = (await M.get('/api/mrp')).suggestions.find(x => x.level === 0);
+  if (wsug) {
+    await M.post('/api/production', { item_id: wsug.item_id, qty_planned: wsug.qty, due_date: addDays(wsug.need_date, 35), notes: 'test: due late' });
+    const mrW = await M.get('/api/mrp');
+    ok(!mrW.suggestions.some(x => x.item_id === wsug.item_id && x.level === 0), 'a work order due later than needed still clears the action (flagged to expedite)');
+    ok(mrW.parents.find(x => x.id === wsug.item_id).expedite.length > 0, 'late order is listed under "Already ordered — expedite"');
+  }
+
   section('Financial reporting & live updates');
   const t0 = await M.get(`/api/finance/turnover?from=${addDays(today(), -179)}&to=${today()}`);
   ok(t0.annual_turns > 0 && near(t0.period_turns, t0.cogs / t0.avg_inventory, 0.01), `inventory turnover = COGS ÷ avg inventory (${t0.annual_turns}×/yr)`);

@@ -725,3 +725,40 @@ html[lang^=de] .caps, html[lang^=ru] .caps { letter-spacing: .14em; }
 .so-disc { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-top: 14px; padding: 10px 12px; background: var(--stone); border-radius: var(--r); font-size: 13.5px; }
 .demo-card { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 12px; padding: 10px 12px; margin-bottom: 14px; background: #fffaf3; border: 1px dashed var(--brass); border-radius: var(--r); font-size: 12.5px; }
 .demo-card .mono { letter-spacing: .04em; }
+.mrp-exp { margin-top: 16px; padding: 12px 14px; border: 1px solid var(--rust-bg); background: #fdf6f3; border-radius: var(--r); }
+.mrp-exp ul { margin: 0; padding-left: 18px; font-size: 13px; line-height: 1.7; }
+
+/* ---------- every language fits its box ----------
+   Translations run up to ~60% longer than English (German, Russian, Spanish). Text wraps — and long
+   compound words hyphenate — instead of spilling out of buttons, badges, cards, panels and table headers. */
+body { overflow-wrap: break-word; }
+html:not([lang^="en"]) body { hyphens: auto; -webkit-hyphens: auto; }
+.btn { white-space: normal; max-width: 100%; text-align: center; line-height: 1.3; }
+.btn.sm { line-height: 1.25; }
+.chip { max-width: 100%; white-space: normal; text-align: center; }
+.badge { max-width: 100%; white-space: normal; }
+table.t th { white-space: normal; }
+table.t th.num, table.t td.num { white-space: nowrap; }
+table.t th.num { white-space: normal; text-align: right; }
+.kpi .label, .spec dt, .caps, .field > span, .tabs button, .tabs a { overflow-wrap: break-word; }
+.spec.prof { grid-template-columns: minmax(64px, max-content) minmax(0, 1fr); }
+.rec > div { min-width: 0; }
+.rec > .btn { flex-shrink: 0; }
+.feed li .t { white-space: normal; flex: 0 0 64px; min-width: 0; line-height: 1.3; }
+.feed li > :not(.t) { min-width: 0; }
+.np-head { flex-wrap: wrap; }
+.np-head > div { min-width: 0; }
+.dp-cell { aspect-ratio: auto; height: 36px; min-height: 0; min-width: 0; }
+.dp-wd { min-width: 0; overflow: hidden; }
+.inline > *, .actions > *, .card-head > * { min-width: 0; }
+.card-head { flex-wrap: wrap; }
+/* side columns get too narrow for longer languages on tablets: stack them */
+@media (max-width: 1180px) { .g-2-1, .g-1-2 { grid-template-columns: minmax(0, 1fr); } }
+h1, h2, h3, h4 { hyphens: manual; -webkit-hyphens: manual; }
+.rec { flex-wrap: wrap; }
+.rec > div { flex: 1 1 160px; }
+.np-head > div { flex: 1 1 180px; }
+@media (max-width: 1180px) { .g3 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 860px) { .g3 { grid-template-columns: minmax(0, 1fr); } }
+/* tables scroll sideways, so their buttons and badges can stay on one line */
+.table-wrap .btn, .table-wrap .badge { white-space: nowrap; hyphens: manual; }
