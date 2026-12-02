@@ -5,6 +5,7 @@ import { nextBusinessDay, closedReason } from './calendar.js';
 import { cardFormHTML, wireCardForm, cardLabel } from './payment.js';
 import { plannerHTML, wirePlanner, plannable } from './planner.js';
 import { t } from './i18n.js';
+import { printReceipt } from './receipt.js';
 
 let catalog = null;
 async function loadCatalog(force) { if (!catalog || force) catalog = await GET('/api/catalog'); return catalog; }
@@ -145,6 +146,8 @@ const Cart = {
   title: 'Cart',
   async render() {
     const items = await loadCatalog(true);
+    // pre-fill the delivery address from the customer's saved contact details (once)
+    if (!ck.address && !ck.addrTried && state.user && state.user.role === 'customer') { ck.addrTried = true; try { const pr = await GET('/api/store/profile'); if (pr && pr.address) ck.address = pr.address; } catch (_) {} }
     const sellable = state.meta.locations.filter(l => l.sellable);
     const whs = (sellable.find(l => l.kind === 'Warehouse') || sellable[0]).id;
     let loc = Number(localStorage.getItem('vh_cart_loc')) || sellable[0].id;
@@ -258,6 +261,7 @@ const Account = {
     if (isStaff()) return html`<section class="section"><div class="empty"><div class="serif">You’re signed in as staff</div><p><a class="btn" href="#/staff">Open the staff portal</a></p></div></section>`;
     const soft = (p, d) => GET(p).catch(e => { console.warn(p, e); return d; });
     const [orders, inq, cards, me] = await Promise.all([GET('/api/store/orders'), soft('/api/store/inquiries', []), soft('/api/store/cards', []), soft('/api/store/profile', null)]);
+    Account._orders = orders;
     const prof = me || { name: state.user.name, email: state.user.email, phone: '', address: '' };
     const steps = o => {
       if (o.status === 'Cancelled') return html`<div class="timeline"><div class="step done">Placed<small>${date(o.order_date)}</small></div><div class="step cancel done">Cancelled<small>${date(o.cancelled_date)}</small></div></div>`;
@@ -271,7 +275,7 @@ const Account = {
       <div class="acct"><div>
       <h3 class="acct-h">My orders</h3>
       ${orders.length ? orders.map(o => html`<div class="card" style="margin-bottom:18px"><div class="card-head"><h3>${o.number}</h3>${badge(o.status)}${payBadge(o)}<span class="muted small">${o.fulfillment === 'delivery' ? html`${icon('truck')} <span>Delivery</span>` : html`<span>${o.channel === 'Online Pickup' ? 'Pickup' : o.channel}</span> · ${o.location_name}`}</span>
-        <div class="actions">${o.status === 'Order Placed' ? html`<button class="btn danger sm" data-cancel="${o.id}" data-paid="${o.payment_status === 'Paid' ? 1 : ''}">Cancel order</button>` : ''}</div></div>${steps(o)}
+        <div class="actions"><button class="btn ghost sm" data-receipt="${o.id}">${icon('print')} Receipt</button>${o.status === 'Order Placed' ? html`<button class="btn danger sm" data-cancel="${o.id}" data-paid="${o.payment_status === 'Paid' ? 1 : ''}">Cancel order</button>` : ''}</div></div>${steps(o)}
         <div class="table-wrap"><table class="t compact"><tbody>${o.lines.map(l => html`<tr><td><div class="cell-item"><span class="thumb">${raw(itemImage(l))}</span><div><b>${l.name}</b><small>${l.qty} × ${money(l.unit_price * (1 - l.discount_pct / 100))}</small></div></div></td>
           <td>${l.backorder_qty > 0 && o.status === 'Order Placed' ? html`<span class="badge b-amber">Backordered ${l.backorder_qty} · est. ${date(l.eta_date)}</span>` : o.status === 'Order Placed' ? html`<span class="badge b-green">Reserved</span>` : ''}${l.returned_qty ? html` <span class="badge b-wine">Returned ${l.returned_qty}</span>` : ''}</td><td class="num">${money(l.qty * l.unit_price * (1 - l.discount_pct / 100))}</td></tr>`)}</tbody>
           <tfoot><tr><td colspan="2"><span>Total incl. tax</span> · ${o.fulfillment === 'delivery' ? html`<span>delivery</span> ${date(o.requested_date)}` : html`<span>pickup</span> ${date(o.requested_date)}`}${o.payment_method ? html` · ${o.payment_method}` : ''}</td><td class="num">${money(o.total)}</td></tr></tfoot></table></div>
@@ -289,6 +293,7 @@ const Account = {
       if (!confirm(t(b.dataset.paid ? 'Cancel this order? Your card will be refunded.' : 'Cancel this order?'))) return;
       try { const r = await POST(`/api/store/orders/${b.dataset.cancel}/cancel`, { reason: 'Cancelled by customer online' }); toast(r.payment_status === 'Refunded' ? `${t('Order cancelled')} · ${t('refunded to')} ${r.card_brand} •••• ${r.card_last4}` : t('Order cancelled'), 'ok'); render(); } catch (err) { errToast(err); }
     });
+    on(view, '[data-receipt]', 'click', (e, t) => { const o = (Account._orders || []).find(x => x.id === Number(t.dataset.receipt)); if (o) printReceipt(o); });
     on(view, '[data-rmcard]', 'click', async (e, b) => {
       if (!confirm(t('Remove this card from your account?'))) return;
       try { await api(`/api/store/cards/${b.dataset.rmcard}`, { method: 'DELETE' }); toast(t('Card removed'), 'ok'); render(); } catch (err) { errToast(err); }

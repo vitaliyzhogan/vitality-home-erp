@@ -1,6 +1,6 @@
 import { state, GET, POST, PUT, html, raw, money, money0, qty, pct, date, dt, dateShort, ago, time, badge, toast, errToast, modal, drawer, open, link, icon, $, $$, on, formData, itemCell, thumb, route, go, render, chart, PALETTE, setScanHandler, openScanner, isManager, printModal, today, addDays } from '../core.js';
 import { itemImage } from '../art.js';
-import { pageHead, locOptions, reasonOptions, pickItem, receiptHTML, allItems, locName } from './common.js';
+import { pageHead, locOptions, reasonOptions, pickItem, receiptHTML, allItems, locName, discountDialog, printReceipt } from './common.js';
 import { dayPicker } from '../datepick.js';
 import { nextBusinessDay, onOrAfterBusinessDay } from '../calendar.js';
 
@@ -57,7 +57,7 @@ const Dashboard = {
 };
 
 // =============== POINT OF SALE ===============
-const pos = { lines: [], customer_id: null, location_id: Number(localStorage.getItem('vh_pos_loc')) || 1, discount: 0, pay: 'Card', cat: '', q: '' };
+const pos = { lines: [], customer_id: null, location_id: Number(localStorage.getItem('vh_pos_loc')) || 1, discount: 0, custom: null, pay: 'Card', cat: '', q: '' };
 let posItems = [];
 const POS = {
   title: 'Point of Sale',
@@ -104,15 +104,19 @@ function addLine(it) {
 function drawCart(view) {
   const c = $('[data-cart]', view); if (!c) return;
   const sub = pos.lines.reduce((s, l) => s + l.qty * l.price, 0);
-  const disc = pos.lines.reduce((s, l) => s + l.qty * l.price * l.discount_pct / 100, 0);
+  // a custom dollar discount is spread over every line as the same percentage (the server does the same)
+  if (pos.custom && pos.custom.mode === 'amt') { const pct = sub > 0 ? Math.min(100, pos.custom.value / sub * 100) : 0; pos.lines.forEach(l => { l.discount_pct = pct; }); }
+  const disc = pos.custom && pos.custom.mode === 'amt' && sub > 0 ? Math.min(pos.custom.value, sub) : pos.lines.reduce((s, l) => s + l.qty * l.price * l.discount_pct / 100, 0);
+  const pctTxt = v => String(Math.round(v * 100) / 100);
   const tax = Math.round((sub - disc) * state.meta.tax_rate) / 100;
   const cust = state.meta.customers.find(x => x.id === pos.customer_id) || {};
   c.innerHTML = String(html`<div class="card-head"><div><div class="caps">Current sale</div><h3>${pos.lines.reduce((s, l) => s + l.qty, 0)} items</h3></div><div class="actions"><button class="btn ghost sm" data-clear>Clear</button></div></div>
     <label class="field"><span>Customer</span><select data-cust>${state.meta.customers.map(x => html`<option value="${x.id}" ${x.id === pos.customer_id ? 'selected' : ''}>${x.name}${x.kind === 'Trade' ? ' · Trade' : ''}</option>`)}</select></label>
     ${cust.kind === 'Trade' ? html`<p class="note" style="padding:8px 12px">Designer trade account — ${state.meta.trade_discount_pct}% trade discount applied.</p>` : ''}
     <div class="cart-lines">${pos.lines.length ? pos.lines.map((l, i) => { const it = posItems.find(p => p.id === l.item_id); const a = it ? availAt(it) : 0; return html`<div class="cart-line"><div class="nm">${l.name}<div class="tiny muted">${l.sku} · ${money(l.price)} ${a < l.qty ? html`<span style="color:var(--rust)">· only ${a} at this location</span>` : ''}</div></div><div class="num">${money(l.qty * l.price * (1 - l.discount_pct / 100))}</div>
-      <div class="ctrl"><div class="qty"><button data-dq="${i}" data-d="-1">−</button><input value="${l.qty}" data-lq="${i}"><button data-dq="${i}" data-d="1">+</button></div><span class="tiny muted">disc %</span><input type="number" min="0" max="100" value="${l.discount_pct}" data-ld="${i}"><button class="icon-btn" data-rm="${i}" style="margin-left:auto">${icon('x')}</button></div></div>`; }) : html`<div class="empty small">Scan or tap items to begin</div>`}</div>
-    <div class="inline" style="margin-top:12px"><span class="tiny muted caps">Discount all</span>${[0, 5, 10, 15].map(p => html`<button class="chip" data-all="${p}">${p}%</button>`)}</div>
+      <div class="ctrl"><div class="qty"><button data-dq="${i}" data-d="-1">−</button><input value="${l.qty}" data-lq="${i}"><button data-dq="${i}" data-d="1">+</button></div><span class="tiny muted">disc %</span><input type="number" min="0" max="100" step="any" value="${pctTxt(l.discount_pct)}" data-ld="${i}"><button class="icon-btn" data-rm="${i}" style="margin-left:auto">${icon('x')}</button></div></div>`; }) : html`<div class="empty small">Scan or tap items to begin</div>`}</div>
+    <div class="inline" style="margin-top:12px;flex-wrap:wrap"><span class="tiny muted caps">Discount all</span>${[0, 5, 10, 15].map(p => html`<button class="chip ${!pos.custom && pos.discount === p && pos.lines.length && pos.lines.every(l => l.discount_pct === p) && p ? 'active' : ''}" data-all="${p}">${p}%</button>`)}<button class="chip ${pos.custom ? 'active' : ''}" data-custom ${pos.lines.length ? '' : 'disabled'}>${icon('edit')} Custom</button></div>
+    ${pos.custom ? html`<div class="disc-pill"><span>Custom discount: <b>${pos.custom.mode === 'pct' ? `${pos.custom.value}%` : money(pos.custom.value)}</b>${pos.custom.reason ? html` · ${pos.custom.reason}` : ''}</span><button class="icon-btn" data-nocustom title="Remove discount">${icon('x')}</button></div>` : ''}
     <div class="totals"><div><span>Subtotal</span><span>${money(sub)}</span></div><div><span>Discounts</span><span>−${money(disc)}</span></div><div><span>Tax ${state.meta.tax_rate}%</span><span>${money(tax)}</span></div><div class="grand"><span>Total</span><span>${money(sub - disc + tax)}</span></div></div>
     <div class="chips" style="margin:12px 0">${['Card', 'Apple Pay', 'Cash', 'Gift card'].map(p => html`<button class="chip ${pos.pay === p ? 'active' : ''}" data-pay="${p}">${p}</button>`)}</div>
     <button class="btn lg block" data-complete ${pos.lines.length ? '' : 'disabled'}>Complete sale · ${money(sub - disc + tax)}</button>
@@ -122,19 +126,30 @@ function drawCart(view) {
   c.querySelector('[data-cust]').addEventListener('change', e => { pos.customer_id = Number(e.target.value); const k = state.meta.customers.find(x => x.id === pos.customer_id); pos.lines.forEach(l => { l.discount_pct = k && k.kind === 'Trade' ? state.meta.trade_discount_pct : 0; }); drawCart(view); });
   on(c, '[data-dq]', 'click', (e, t) => { const l = pos.lines[t.dataset.dq]; l.qty = Math.max(1, l.qty + Number(t.dataset.d)); drawCart(view); });
   on(c, '[data-lq]', 'change', (e, t) => { pos.lines[t.dataset.lq].qty = Math.max(1, Number(t.value) || 1); drawCart(view); });
-  on(c, '[data-ld]', 'change', (e, t) => { pos.lines[t.dataset.ld].discount_pct = Math.min(100, Math.max(0, Number(t.value) || 0)); drawCart(view); });
+  on(c, '[data-ld]', 'change', (e, t) => { if (pos.custom && pos.custom.mode === 'amt') pos.custom = null; pos.lines[t.dataset.ld].discount_pct = Math.min(100, Math.max(0, Number(t.value) || 0)); drawCart(view); });
+  on(c, '[data-custom]', 'click', () => {
+    const subNow = pos.lines.reduce((s, l) => s + l.qty * l.price, 0);
+    discountDialog({ subtotal: subNow, current: pos.custom, onApply: d => {
+      pos.custom = d;
+      if (!d) { pos.discount = 0; pos.lines.forEach(l => { l.discount_pct = 0; }); }
+      else if (d.mode === 'pct') { pos.discount = d.value; pos.lines.forEach(l => { l.discount_pct = d.value; }); }
+      drawCart(view);
+    } });
+  });
+  on(c, '[data-nocustom]', 'click', () => { pos.custom = null; pos.discount = 0; pos.lines.forEach(l => { l.discount_pct = 0; }); drawCart(view); });
   on(c, '[data-rm]', 'click', (e, t) => { pos.lines.splice(Number(t.dataset.rm), 1); drawCart(view); });
-  on(c, '[data-all]', 'click', (e, t) => { pos.discount = Number(t.dataset.all); pos.lines.forEach(l => { l.discount_pct = pos.discount; }); drawCart(view); });
+  on(c, '[data-all]', 'click', (e, t) => { pos.custom = null; pos.discount = Number(t.dataset.all); pos.lines.forEach(l => { l.discount_pct = pos.discount; }); drawCart(view); });
   on(c, '[data-pay]', 'click', (e, t) => { pos.pay = t.dataset.pay; drawCart(view); });
-  c.querySelector('[data-clear]').addEventListener('click', () => { pos.lines = []; drawCart(view); });
+  c.querySelector('[data-clear]').addEventListener('click', () => { pos.lines = []; pos.custom = null; pos.discount = 0; drawCart(view); });
   const submit = async asOrder => {
     try {
-      const body = { customer_id: pos.customer_id, location_id: pos.location_id, channel: asOrder ? 'Sales Order' : 'POS', fulfill: !asOrder, payment_method: asOrder ? 'Deposit' : pos.pay, lines: pos.lines.map(l => ({ item_id: l.item_id, qty: l.qty, discount_pct: l.discount_pct })), requested_date: asOrder ? nextBusinessDay(today(), 3) : undefined };
+      const body = { customer_id: pos.customer_id, location_id: pos.location_id, channel: asOrder ? 'Sales Order' : 'POS', fulfill: !asOrder, payment_method: asOrder ? 'Deposit' : pos.pay, lines: pos.lines.map(l => ({ item_id: l.item_id, qty: l.qty, discount_pct: l.discount_pct })), requested_date: asOrder ? nextBusinessDay(today(), 3) : undefined,
+        discount_amount: pos.custom && pos.custom.mode === 'amt' ? pos.custom.value : undefined, discount_reason: pos.custom ? pos.custom.reason || undefined : undefined };
       const o = await POST('/api/orders', body);
-      pos.lines = []; pos.discount = 0;
+      pos.lines = []; pos.discount = 0; pos.custom = null;
       posItems = await GET('/api/catalog'); drawGrid(view); drawCart(view);
       if (asOrder) { toast(`${o.number} created${o.lines.some(l => l.backorder_qty) ? ' — includes backordered lines' : ''}`, 'ok'); open.order(o.id); }
-      else { toast(html`<b>${o.number}</b> complete · ${money(o.total)} · inventory updated`, 'ok'); printModal(`Receipt ${o.number}`, receiptHTML(o)); }
+      else { toast(html`<b>${o.number}</b> complete · ${money(o.total)} · inventory updated`, 'ok'); printReceipt(o); }
     } catch (e) { errToast(e); }
   };
   c.querySelector('[data-complete]').addEventListener('click', () => submit(false));
@@ -155,7 +170,7 @@ const Orders = {
         ${bo.map(b => html`<tr><td>${link('order', b.id, b.number)}</td><td>${b.customer}</td><td>${link('item', b.item_id, b.name)}</td><td class="num">${qty(b.qty)}</td><td class="num strong">${qty(b.backorder_qty)}</td><td>${b.loc}</td><td>${date(b.requested_date)}</td><td>${date(b.eta_date)}</td></tr>`)}</tbody></table></div>
         <p class="muted small" style="margin-top:12px">ETA = earliest open PO arrival covering the shortfall, a transfer from another location, or today + supplier lead time. Kits add the workroom build time.</p></div>` : html`
       <div class="inline" style="margin-bottom:18px"><div class="chips">${['', 'Order Placed', 'Fulfilled', 'Closed', 'Cancelled'].map(s => html`<a class="chip ${status === s ? 'active' : ''}" href="#/staff/orders?status=${encodeURIComponent(s)}&channel=${encodeURIComponent(channel)}">${s || 'All'}</a>`)}</div>
-        <select data-ch style="width:auto;margin-left:auto"><option value="">All channels</option>${['POS', 'Sales Order', 'Online Pickup', 'Online Delivery', 'Exchange'].map(c => html`<option ${c === channel ? 'selected' : ''}>${c}</option>`)}</select>
+        <select data-ch style="width:auto;margin-left:auto"><option value="">All channels</option>${['POS', 'Sales Order', 'Online Pickup', 'Online Delivery', 'Exchange'].map(c => html`<option value="${c}" ${c === channel ? 'selected' : ''}>${c}</option>`)}</select>
         <form data-s class="inline"><input name="q" placeholder="Order # or customer" value="${params.q || ''}" style="width:220px" data-scan-target></form></div>
       <div class="card flat"><div class="table-wrap"><table class="t"><thead><tr><th>Order</th><th>Date</th><th>Customer</th><th>Channel</th><th>Loc</th><th>Status</th><th class="num">Lines</th><th class="num">Total</th><th>Pickup / requested</th></tr></thead><tbody>
         ${rows.map(o => html`<tr class="click" data-open="order:${o.id}"><td class="strong">${o.number}</td><td class="nowrap">${dt(o.order_date)}</td><td>${o.customer_name}</td><td>${badge(o.channel)}</td><td>${o.location_code}</td><td>${badge(o.status)} ${o.backordered > 0 && o.status === 'Order Placed' ? badge('Backorder', 'b-amber') : ''}</td><td class="num">${o.line_count}</td><td class="num">${money(o.total)}</td><td>${date(o.requested_date)}</td></tr>`)}</tbody></table></div></div>`}`;
@@ -180,6 +195,9 @@ async function newOrder() {
       <table class="t"><thead><tr><th>Item</th><th class="num">Qty</th><th class="num">Available here</th><th class="num">Price</th><th>Result</th><th></th></tr></thead><tbody>
       ${o.lines.map((l, i) => { const it = catalog.find(c => c.id === l.item_id); const a = (it.availability.find(x => x.location_id === o.location_id) || {}).available || 0; return html`<tr><td>${itemCell(it)}</td><td class="num"><input type="number" min="1" value="${l.qty}" data-lq="${i}" style="width:70px" class="input-sm"></td><td class="num">${a}</td><td class="num">${money(it.price)}</td><td>${a >= l.qty ? badge('Reserve', 'b-green') : badge(`Backorder ${l.qty - Math.max(0, a)}`, 'b-amber')}</td><td><button class="icon-btn" data-rm="${i}">${icon('x')}</button></td></tr>`; })}</tbody></table>
       <button class="btn ghost sm" style="margin-top:12px" data-add>${icon('plus')} Add item (search or scan)</button>
+      ${o.lines.length ? (() => { const sub = o.lines.reduce((s, l) => s + l.qty * (catalog.find(c => c.id === l.item_id) || {}).price, 0); const off = !o.custom ? sub * (cust.kind === 'Trade' ? state.meta.trade_discount_pct : 0) / 100 : o.custom.mode === 'pct' ? sub * o.custom.value / 100 : Math.min(o.custom.value, sub);
+        return html`<div class="so-disc"><div><span class="muted">Subtotal</span> <b>${money(sub)}</b>${off ? html` · <span class="muted">Discount</span> <b>−${money(off)}</b>` : ''}${o.custom ? html` <span class="badge b-wine">${o.custom.mode === 'pct' ? `${o.custom.value}%` : money(o.custom.value)}${o.custom.reason ? ` · ${o.custom.reason}` : ''}</span>` : ''}</div>
+          <button type="button" class="btn ghost sm" data-sodisc>${icon('edit')} ${o.custom ? 'Change discount' : 'Custom discount'}</button></div>`; })() : ''}
       <label class="field" style="margin-top:14px"><span>Notes</span><input data-k="notes" value="${o.notes}"></label>`);
     on(m.el, '[data-k]', 'change', (e, t) => { o[t.dataset.k] = ['customer_id', 'location_id'].includes(t.dataset.k) ? Number(t.value) : t.value; draw(); });
     dayPicker(m.el.querySelector('[data-dpwrap]'), { value: o.requested_date, min: nextBusinessDay(today(), 1), onChange: d => { o.requested_date = d; showCal = false; draw(); } });
@@ -187,13 +205,16 @@ async function newOrder() {
   };
   m.el.addEventListener('change', e => { const t = e.target; if (t.dataset.lq !== undefined) { o.lines[t.dataset.lq].qty = Math.max(1, Number(t.value)); draw(); } });
   m.el.addEventListener('click', e => {
-    const t = e.target.closest('[data-rm],[data-add]'); if (!t) return;
+    const t = e.target.closest('[data-rm],[data-add],[data-sodisc]'); if (!t) return;
+    if (t.hasAttribute('data-sodisc')) { const sub = o.lines.reduce((s, l) => s + l.qty * (catalog.find(c => c.id === l.item_id) || {}).price, 0); discountDialog({ subtotal: sub, current: o.custom, onApply: d => { o.custom = d; draw(); } }); return; }
     if (t.dataset.rm !== undefined) { o.lines.splice(Number(t.dataset.rm), 1); draw(); }
     if (t.hasAttribute('data-add')) pickItem({ title: 'Add to order', filter: i => i.sellable, onPick: it => { o.lines.push({ item_id: it.id, qty: 1 }); draw(); } });
   });
   draw();
   m.el.querySelector('[data-go]').addEventListener('click', async () => {
-    try { const r = await POST('/api/orders', { ...o, channel: 'Sales Order' }); m.close(); toast(`${r.number} placed`, 'ok'); open.order(r.id); } catch (e) { errToast(e); }
+    const { custom, ...body } = o;
+    if (custom) { if (custom.mode === 'pct') body.discount_pct = custom.value; else body.discount_amount = custom.value; body.discount_reason = custom.reason || undefined; }
+    try { const r = await POST('/api/orders', { ...body, channel: 'Sales Order' }); m.close(); toast(`${r.number} placed`, 'ok'); open.order(r.id); } catch (e) { errToast(e); }
   });
 }
 
@@ -304,7 +325,7 @@ const Customers = {
 };
 function customerForm(c) {
   c = c || { kind: 'Retail' };
-  const m = modal({ title: c.id ? 'Edit customer' : 'New customer', body: html`<form data-f><label class="field"><span>Name</span><input name="name" value="${c.name || ''}" required></label><div class="form-grid"><label class="field"><span>Type</span><select name="kind">${['Retail', 'Trade'].map(k => html`<option ${k === c.kind ? 'selected' : ''}>${k}</option>`)}</select></label><label class="field"><span>Phone</span><input name="phone" value="${c.phone || ''}"></label></div><label class="field"><span>Email</span><input name="email" type="email" value="${c.email || ''}"></label><label class="field"><span>Address</span><input name="address" value="${c.address || ''}"></label></form>`, foot: html`<button class="btn ghost" data-close>Cancel</button><button class="btn" data-go>Save</button>` });
+  const m = modal({ title: c.id ? 'Edit customer' : 'New customer', body: html`<form data-f><label class="field"><span>Name</span><input name="name" value="${c.name || ''}" required></label><div class="form-grid"><label class="field"><span>Type</span><select name="kind">${['Retail', 'Trade'].map(k => html`<option value="${k}" ${k === c.kind ? 'selected' : ''}>${k}</option>`)}</select></label><label class="field"><span>Phone</span><input name="phone" value="${c.phone || ''}"></label></div><label class="field"><span>Email</span><input name="email" type="email" value="${c.email || ''}"></label><label class="field"><span>Address</span><input name="address" value="${c.address || ''}"></label></form>`, foot: html`<button class="btn ghost" data-close>Cancel</button><button class="btn" data-go>Save</button>` });
   m.el.querySelector('[data-go]').addEventListener('click', async () => { const f = m.el.querySelector('[data-f]'); if (!f.reportValidity()) return; try { c.id ? await PUT(`/api/customers/${c.id}`, formData(f)) : await POST('/api/customers', formData(f)); const { reloadMeta } = await import('../core.js'); await reloadMeta(); m.close(); toast('Customer saved', 'ok'); render(); } catch (e) { errToast(e); } });
 }
 

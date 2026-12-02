@@ -20,7 +20,13 @@ const BRAND_MARK = { Visa: 'VISA', Mastercard: 'MC', 'American Express': 'AMEX',
 export const cardMark = b => html`<span class="card-mark cm-${String(b || '').split(' ')[0].toLowerCase()}">${BRAND_MARK[b] || 'CARD'}</span>`;
 export const cardLabel = c => html`${cardMark(c.brand)} <span>${c.brand} •••• ${c.last4}</span> <span class="muted small">exp ${String(c.exp_month).padStart(2, '0')}/${String(c.exp_year).slice(-2)}</span>`;
 
+// Demo cards (standard test numbers — they pass every check but no money moves). 4000 0000 0000 0002 is declined on purpose.
+export const DEMO_CARD = { number: '4242 4242 4242 4242', cvc: '123' };
+export const DECLINE_CARD = '4000000000000002';
+const demoExp = () => { const d = new Date(); return `12/${String((d.getFullYear() + 3) % 100).padStart(2, '0')}`; };
+
 export const cardFormHTML = (opts = {}) => html`<div class="card-form" data-cardform>
+  <div class="demo-card"><div><b>Demo card</b> <span class="mono">${DEMO_CARD.number}</span> <span class="muted">· ${demoExp()} · CVC ${DEMO_CARD.cvc}</span></div><button type="button" class="btn ghost sm" data-democard>Use demo card</button></div>
   <label class="field"><span>Name on card</span><input data-c="holder" autocomplete="cc-name" value="${opts.holder || ''}"></label>
   <label class="field"><span>Card number</span><div class="cc-num"><input data-c="number" inputmode="numeric" autocomplete="cc-number" placeholder="1234 5678 9012 3456" maxlength="23"><span data-brand></span></div></label>
   <div class="form-grid"><label class="field"><span>Expiry (MM/YY)</span><input data-c="exp" inputmode="numeric" autocomplete="cc-exp" placeholder="MM/YY" maxlength="5"></label>
@@ -43,6 +49,14 @@ export function wireCardForm(root) {
   });
   exp.addEventListener('input', () => { let d = exp.value.replace(/\D/g, '').slice(0, 4); if (d.length >= 3) d = d.slice(0, 2) + '/' + d.slice(2); exp.value = d; exp.classList.remove('bad'); });
   cvc.addEventListener('input', () => { cvc.value = cvc.value.replace(/\D/g, '').slice(0, 4); cvc.classList.remove('bad'); });
+  const demo = f.querySelector('[data-democard]');
+  if (demo) demo.addEventListener('click', () => {
+    const holder = f.querySelector('[data-c=holder]');
+    if (!holder.value.trim()) holder.value = 'Demo Customer';
+    num.value = DEMO_CARD.number; num.dispatchEvent(new Event('input'));
+    exp.value = demoExp(); cvc.value = DEMO_CARD.cvc;
+    [holder, num, exp, cvc].forEach(el => el.classList.remove('bad'));
+  });
   return {
     read() {
       const holder = f.querySelector('[data-c=holder]').value.trim();
@@ -52,6 +66,7 @@ export function wireCardForm(root) {
       if (!holder) bad(f.querySelector('[data-c=holder]'), 'Enter the name on the card');
       if (!brand) bad(num, 'We accept Visa, Mastercard, American Express and Discover');
       if (!luhn(digits)) bad(num, 'That card number is not valid — please check it');
+      if (digits === DECLINE_CARD) bad(num, 'Card declined — try the demo card 4242 4242 4242 4242');
       const m = /^(\d{2})\/(\d{2})$/.exec(exp.value);
       if (!m || Number(m[1]) < 1 || Number(m[1]) > 12) bad(exp, 'Enter the expiry as MM/YY');
       const em = Number(m[1]), ey = 2000 + Number(m[2]);

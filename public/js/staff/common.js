@@ -60,13 +60,47 @@ export async function pickItem({ title = 'Add item', filter = () => true, onPick
 }
 
 // ---------- receipt ----------
-export function receiptHTML(o) {
-  return html`<div class="receipt"><div class="rc-head">${raw(logoMark({ bg: '#fff', fg: '#2c1513' }).replace('class="mark"', 'width="46" height="46"'))}<div class="w">VITALITY HOME</div><div>${o.location_name}</div><div>${dt(o.order_date)}</div><div>${o.number} · ${o.channel}</div></div>
-    <div class="rule"></div><table>${o.lines.map(l => html`<tr><td colspan="2">${l.name}</td></tr><tr><td>&nbsp; ${qty(l.qty)} × ${money(l.unit_price)}${l.discount_pct ? html` −${l.discount_pct}%` : ''}</td><td style="text-align:right">${money(l.qty * l.unit_price * (1 - l.discount_pct / 100))}</td></tr><tr><td colspan="2" style="font-size:10px;color:#666">&nbsp; ${l.sku} · ${l.barcode}</td></tr>`)}</table>
-    <div class="rule"></div><table><tr><td>Subtotal</td><td style="text-align:right">${money(o.subtotal)}</td></tr>${o.discount ? html`<tr><td>Discounts</td><td style="text-align:right">−${money(o.discount)}</td></tr>` : ''}
-    <tr><td>Sales tax ${(o.tax_rate * 100).toFixed(2)}%</td><td style="text-align:right">${money(o.tax)}</td></tr><tr><td><b>TOTAL</b></td><td style="text-align:right"><b>${money(o.total)}</b></td></tr><tr><td>Paid · ${o.payment_method || '—'}</td><td></td></tr></table>
-    <div class="rule"></div><div style="text-align:center">Customer: ${o.customer_name}<br>Returns accepted within 30 days with receipt.<br>Scan to look up this order:</div>${raw(barcodeSVG(o.number, { height: 34, fontSize: 10, width: 1.2 }))}</div>`;
+// ---------- custom discount (POS & sales orders) ----------
+export const DISCOUNT_REASONS = ['Price match', 'Floor model', 'Damaged / scuffed', 'Loyal customer', 'Bundle deal', 'Manager approval', 'Other'];
+// Opens a dialog to set a whole-sale discount as a percentage or a dollar amount. Resolves with
+// { mode: 'pct' | 'amt', value, reason } or null when there is no discount; never resolves if cancelled.
+export function discountDialog({ subtotal, current, onApply }) {
+  const c = current || { mode: 'pct', value: '', reason: '' };
+  let mode = c.mode || 'pct';
+  const m = modal({
+    title: 'Custom discount', eyebrow: `Subtotal ${money(subtotal)}`,
+    body: html`<form data-dc>
+      <div class="seg" style="margin-bottom:14px"><button type="button" data-dm="pct" class="${mode === 'pct' ? 'on' : ''}">Percent (%)</button><button type="button" data-dm="amt" class="${mode === 'amt' ? 'on' : ''}">Amount ($)</button></div>
+      <label class="field"><span data-dlab>${mode === 'pct' ? 'Discount %' : 'Discount amount ($)'}</span><input name="value" type="number" min="0" step="0.01" inputmode="decimal" value="${c.value}" required></label>
+      <label class="field"><span>Reason (shown on the order)</span><select name="reason"><option value="">—</option>${DISCOUNT_REASONS.map(r => html`<option value="${r}" ${r === c.reason ? 'selected' : ''}>${r}</option>`)}</select></label>
+      <p class="small" data-dprev style="margin:4px 0 0"></p><button hidden></button></form>`,
+    foot: html`<button class="btn ghost" data-dclear>Remove discount</button><button class="btn ghost" data-close>Cancel</button><button class="btn" data-dapply>Apply</button>`,
+  });
+  const f = m.el.querySelector('[data-dc]'), prev = m.el.querySelector('[data-dprev]');
+  const off = () => { const v = Number(f.value.value) || 0; return mode === 'pct' ? subtotal * v / 100 : v; };
+  const upd = () => {
+    const v = Number(f.value.value) || 0, o = off();
+    const bad = v < 0 || (mode === 'pct' && v > 100) || (mode === 'amt' && v > subtotal);
+    prev.innerHTML = String(bad ? html`<span style="color:var(--rust)">${mode === 'pct' ? 'Enter 0–100%' : `Can't be more than ${money(subtotal)}`}</span>`
+      : html`<span class="muted">Discount</span> <b>−${money(o)}</b> · <span class="muted">New subtotal</span> <b>${money(subtotal - o)}</b>`);
+    return !bad;
+  };
+  m.el.querySelectorAll('[data-dm]').forEach(b => b.addEventListener('click', () => {
+    mode = b.dataset.dm; m.el.querySelectorAll('[data-dm]').forEach(x => x.classList.toggle('on', x === b));
+    m.el.querySelector('[data-dlab]').textContent = mode === 'pct' ? 'Discount %' : 'Discount amount ($)';
+    f.value.max = mode === 'pct' ? 100 : subtotal; upd(); f.value.focus();
+  }));
+  f.value.max = mode === 'pct' ? 100 : subtotal;
+  f.value.addEventListener('input', upd); upd();
+  const apply = e => { if (e) e.preventDefault(); if (!upd()) return; const v = Math.round((Number(f.value.value) || 0) * 100) / 100; m.close(); onApply(v > 0 ? { mode, value: v, reason: f.reason.value } : null); };
+  f.addEventListener('submit', apply);
+  m.el.querySelector('[data-dapply]').addEventListener('click', apply);
+  m.el.querySelector('[data-dclear]').addEventListener('click', () => { m.close(); onApply(null); });
+  setTimeout(() => f.value.focus(), 40);
 }
+
+export { receiptHTML, printReceipt } from '../receipt.js';
+import { printReceipt } from '../receipt.js';
 
 // ---------- ITEM drawer ----------
 open.item = async function (id) {
@@ -119,7 +153,7 @@ export function editItem(it, after) {
     body: html`<form data-f class="form-grid"><label class="field" style="grid-column:1/-1"><span>Name</span><input name="name" value="${it.name || ''}" required></label>
       <label class="field"><span>${isNew ? 'SKU (blank = auto)' : 'SKU'}</span><input name="sku" value="${it.sku || ''}" placeholder="${isNew ? 'e.g. VH-LGT-610' : ''}" ${isNew ? '' : 'required'} autocapitalize="characters" spellcheck="false" style="text-transform:uppercase"></label>
       <label class="field"><span>${isNew ? 'Barcode (blank = auto UPC)' : 'Barcode (UPC)'}</span><input name="barcode" value="${it.barcode || ''}" inputmode="numeric" pattern="[0-9]{8,14}" title="8–14 digits" ${isNew ? '' : 'required'} spellcheck="false"></label>
-      <label class="field"><span>Category</span><select name="category">${cats.map(c => html`<option ${c === it.category ? 'selected' : ''}>${c}</option>`)}</select></label>
+      <label class="field"><span>Category</span><select name="category">${cats.map(c => html`<option value="${c}" ${c === it.category ? 'selected' : ''}>${c}</option>`)}</select></label>
       <label class="field"><span>Supplier</span><select name="supplier_id"><option value="">—</option>${state.meta.suppliers.map(s => html`<option value="${s.id}" ${s.id === it.supplier_id ? 'selected' : ''}>${s.name}</option>`)}</select></label>
       ${isNew ? html`<label class="field"><span>Type</span><select name="kind"><option value="merchandise">Merchandise (resell)</option><option value="component">Component (for builds)</option></select></label>
         <label class="field"><span>Unit cost</span><input name="cost" type="number" min="0" step="0.01" required data-cost></label>` : ''}
@@ -208,7 +242,7 @@ open.order = async function (id) {
     });
     on(d.el, '[data-a]', 'click', async (e, t) => {
       const a = t.dataset.a;
-      if (a === 'print') return printModal(`Receipt ${o.number}`, receiptHTML(o));
+      if (a === 'print') return printReceipt(o);
       if (a === 'return') { d.close(); go(`#/staff/returns?order=${o.id}`); return; }
       if (a === 'cancel') { const reason = prompt('Reason for cancelling?', 'Customer request'); if (reason === null) return; try { await POST(`/api/orders/${o.id}/cancel`, { reason }); toast(`${o.number} cancelled`, 'ok'); await load(); } catch (err) { errToast(err); } return; }
       try { await POST(`/api/orders/${o.id}/${a}`); toast(`${o.number} ${a === 'fulfill' ? 'fulfilled — inventory reduced, revenue & COGS recorded' : 'closed'}`, 'ok'); await load(); } catch (err) { errToast(err); }

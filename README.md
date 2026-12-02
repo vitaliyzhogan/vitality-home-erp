@@ -31,6 +31,9 @@ This one system covers the customer storefront and the staff ERP: point of sale,
 - **Card payments:** pay by card at checkout, or pay at pickup. Customers can save cards under *My Account → Payment methods*.
   - The full card number and security code are validated in the browser and never sent to the server. Only the card type, last 4 digits, expiry and a token are stored.
   - Cancelling a paid order refunds the card. This is a demo; no real charge is made.
+  - **Demo card:** `4242 4242 4242 4242`, any future expiry, CVC `123`. Every card form has a **Use demo card** button that fills it in. `4000 0000 0000 0002` is declined on purpose, to show the error.
+- **Custom discounts (POS and sales orders):** besides the 5/10/15% buttons and per-line discounts, **Custom** takes any percentage or dollar amount off the whole sale, with a reason (price match, floor model, …) saved on the order and printed on the receipt. A dollar discount is spread across the lines, so returns refund the right amount.
+- **Receipts:** printed from the POS, from any order, and by customers from *My Account → Receipt*. Receipts are in the chosen language. **PDF** saves or shares a receipt; on an iPhone/iPad home-screen app (where the browser's print command doesn't work) **Print** opens the share sheet with the PDF, which has *Print*.
 - **Closed days are blocked:** Saturdays, Sundays and company holidays are greyed out in every pickup and delivery calendar.
   - Holidays: US federal holidays plus Utah's Pioneer Day, the day after Thanksgiving, Christmas Eve and New Year's Eve.
   - The server rejects closed days too (`public/js/calendar.js` is shared by both).
@@ -103,7 +106,7 @@ Item barcodes stay the same after a reset, so labels you've already printed keep
 ```
 npm test
 ```
-This starts a fresh copy of the system on a temporary database and runs **134 end-to-end checks** through the real API. It covers every required capability, including the math:
+This starts a fresh copy of the system on a temporary database and runs **139 end-to-end checks** through the real API. It covers every required capability, including the math:
 - WAC
 - ROP = d·L + z·σ·√L
 - EOQ = √(2DS/H)
@@ -167,5 +170,5 @@ This starts a fresh copy of the system on a temporary database and runs **134 en
 ```
 server/      db.js (schema) · services.js (transactions) · analytics.js (policy, MRP, finance, scorecards) · seed.js (simulation) · server.js (API)
 public/      index.html · css/app.css · js/ (core, store, staff/*) · vendor/ · fonts/
-tests/run-tests.js   134 end-to-end checks
+tests/run-tests.js   139 end-to-end checks
 ```

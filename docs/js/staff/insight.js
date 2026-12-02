@@ -1,6 +1,7 @@
 import { state, GET, POST, html, raw, money, money0, qty, pct, date, dateShort, badge, toast, errToast, modal, open, link, icon, $, $$, on, formData, itemCell, route, go, render, chart, PALETTE, setScanHandler, isManager, today, csv } from '../core.js';
 import { pageHead, rangeBar, wireRange } from './common.js';
 import { newPO } from './ops.js';
+import { localeTag } from '../i18n.js';
 // 24 distinct, on-brand colours for category charts (enough that no two categories share a colour)
 const CAT_COLORS = [...PALETTE, '#d4b98c', '#9b7148', '#6f8a7a', '#c98b6b', '#56657f', '#a89a4e', '#8c4a5c', '#bfae95', '#3f6b63', '#e0a458', '#6b5a7a', '#9aa6ad', '#b5523b', '#7d8f4e', '#5c3d2e', '#d9c7e0'];
 
@@ -19,7 +20,7 @@ const Finance = {
     if (tab === 'pnl') {
       const { from, to, bar } = rangeBar(params, { def: 'mtd' });
       const [p, m] = await Promise.all([GET(`/api/finance/pnl?from=${from}&to=${to}`), GET('/api/finance/monthly?months=6')]);
-      F.monthly = m;
+      F.monthly = m.map(x => ({ ...x, label: new Date(x.month + '-15T12:00:00Z').toLocaleString(localeTag(), { month: 'short', year: '2-digit', timeZone: 'UTC' }) }));
       const row = (l, v, o = {}) => html`<tr class="${o.cls || ''}"><td style="padding-left:${o.indent ? 34 : 10}px">${l}${o.note ? html` <span class="muted small">${o.note}</span>` : ''}</td><td class="num ${o.bold ? 'strong' : ''}">${v < 0 ? `(${money(-v)})` : money(v)}</td><td class="num muted small">${o.pct !== undefined && p.net_sales ? pct(o.pct / p.net_sales) : ''}</td></tr>`;
       return html`${head}${t}${bar}<div class="grid g2"><div class="card"><div class="card-head"><div><div class="caps">${date(from)} – ${date(to)}</div><h3>Income statement</h3></div></div>
         <table class="t"><tbody>${row('Gross sales', p.gross_sales, { note: `${p.orders} orders · ${qty(p.units)} units` })}${row('Less: discounts', -p.discounts, { indent: 1 })}${row('Less: sales returns & allowances', -p.returns, { indent: 1, note: `${p.return_count} returns` })}
@@ -29,7 +30,7 @@ const Finance = {
         <tr><td class="serif" style="font-size:20px">Operating income</td><td class="num serif" style="font-size:22px;color:${p.operating_income >= 0 ? 'var(--sage)' : 'var(--rust)'}">${p.operating_income < 0 ? `(${money(-p.operating_income)})` : money(p.operating_income)}</td><td class="num muted small">${pct(p.net_margin)}</td></tr></tbody></table>
         <p class="muted small" style="margin-top:14px">Memo: sales tax collected ${money(p.sales_tax_collected)} (a liability, excluded from revenue). Revenue is recognized when an order is fulfilled; COGS uses weighted-average cost at the moment of sale.</p></div>
         <div class="card"><div class="card-head"><div><div class="caps">Last 6 months</div><h3>Monthly performance</h3></div></div><div class="chart-box"><canvas data-m></canvas></div>
-          <table class="t compact" style="margin-top:14px"><thead><tr><th>Month</th><th class="num">Net sales</th><th class="num">COGS</th><th class="num">Gross margin</th><th class="num">Opex</th><th class="num">Operating income</th></tr></thead><tbody>${m.map(x => html`<tr><td>${x.label}</td><td class="num">${money0(x.net_sales)}</td><td class="num">${money0(x.cogs)}</td><td class="num">${pct(x.gross_margin)}</td><td class="num">${money0(x.total_opex)}</td><td class="num" style="color:${x.operating_income >= 0 ? 'var(--sage)' : 'var(--rust)'}">${money0(x.operating_income)}</td></tr>`)}</tbody></table></div></div>`;
+          <table class="t compact" style="margin-top:14px"><thead><tr><th>Month</th><th class="num">Net sales</th><th class="num">COGS</th><th class="num">Gross margin</th><th class="num">Opex</th><th class="num">Operating income</th></tr></thead><tbody>${F.monthly.map(x => html`<tr><td>${x.label}</td><td class="num">${money0(x.net_sales)}</td><td class="num">${money0(x.cogs)}</td><td class="num">${pct(x.gross_margin)}</td><td class="num">${money0(x.total_opex)}</td><td class="num" style="color:${x.operating_income >= 0 ? 'var(--sage)' : 'var(--rust)'}">${money0(x.operating_income)}</td></tr>`)}</tbody></table></div></div>`;
     }
     if (tab === 'valuation') {
       const v = await GET('/api/finance/valuation');
@@ -77,7 +78,7 @@ const Finance = {
     on(view, '[data-pay]', 'click', async (e, t) => { const amt = prompt('Payment amount', Number(t.dataset.amt).toFixed(2)); if (!amt) return; try { await POST(`/api/pos/${t.dataset.pay}/pay`, { amount: Number(amt) }); toast('Payment recorded', 'ok'); render(); } catch (err) { errToast(err); } });
     const ax = $('[data-addx]', view);
     if (ax) ax.addEventListener('click', () => {
-      const m = modal({ title: 'Record expense', body: html`<form data-f><div class="form-grid"><label class="field"><span>Date</span><input type="date" name="date" value="${today()}"></label><label class="field"><span>Category</span><select name="category">${['Occupancy', 'Payroll', 'Marketing', 'Utilities & services', 'Delivery & installation', 'Other'].map(c => html`<option>${c}</option>`)}</select></label><label class="field"><span>Amount</span><input name="amount" type="number" step="0.01" required></label></div><label class="field"><span>Description</span><input name="description"></label></form>`, foot: html`<button class="btn ghost" data-close>Cancel</button><button class="btn" data-go>Save</button>` });
+      const m = modal({ title: 'Record expense', body: html`<form data-f><div class="form-grid"><label class="field"><span>Date</span><input type="date" name="date" value="${today()}"></label><label class="field"><span>Category</span><select name="category">${['Occupancy', 'Payroll', 'Marketing', 'Utilities & services', 'Delivery & installation', 'Other'].map(c => html`<option value="${c}">${c}</option>`)}</select></label><label class="field"><span>Amount</span><input name="amount" type="number" step="0.01" required></label></div><label class="field"><span>Description</span><input name="description"></label></form>`, foot: html`<button class="btn ghost" data-close>Cancel</button><button class="btn" data-go>Save</button>` });
       m.el.querySelector('[data-go]').addEventListener('click', async () => { const f = m.el.querySelector('[data-f]'); if (!f.reportValidity()) return; try { await POST('/api/expenses', formData(f)); m.close(); toast('Expense recorded', 'ok'); render(); } catch (e) { errToast(e); } });
     });
   },

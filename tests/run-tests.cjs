@@ -49,7 +49,7 @@ async function main() {
   srv.stdout.on('data', d => { out += d; }); srv.stderr.on('data', d => { out += d; });
   for (let i = 0; i < 80 && !out.includes('running'); i++) await new Promise(r => setTimeout(r, 250));
   if (!out.includes('running')) { console.error(out); throw new Error('server did not start'); }
-  try { await run(); } finally { srv.kill(); fs.rmSync(dataDir, { recursive: true, force: true }); }
+  try { await run(); } finally { srv.kill(); await new Promise(r => { if (srv.exitCode !== null) r(); else { srv.once('exit', r); setTimeout(r, 3000); } }); try { fs.rmSync(dataDir, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 }); } catch (_) {} }
   console.log(results.join('\n'));
   console.log(`\n${pass} passed, ${fail} failed`);
   process.exit(fail ? 1 : 0);
@@ -112,6 +112,15 @@ async function run() {
   ok(near(pnl1.net_sales - pnl0.net_sales, exp), 'P&L net sales increases by the sale amount');
   ok(near(pnl1.cogs - pnl0.cogs, sale.cogs) && near(sale.lines[0].unit_cost, lampCost, 0.01), 'COGS recorded at weighted-average cost');
   await expectError(() => A.post('/api/orders', { channel: 'POS', fulfill: true, location_id: STU, lines: [{ item_id: bySku('VH-SEC-102').id, qty: 99 }] }), 'POS refuses to sell stock that is not at the location', /available/);
+  // custom discounts: a dollar amount off the whole sale (spread across lines) with a reason, or a custom percentage
+  const basket = bySku('VH-BOK-904');
+  const cd = await A.post('/api/orders', { channel: 'POS', fulfill: true, location_id: WHS, payment_method: 'Cash', lines: [{ item_id: basket.id, qty: 2 }], discount_amount: 7.5, discount_reason: 'Price match' });
+  ok(near(cd.discount, 7.5) && near(cd.subtotal - cd.discount, 2 * basket.price - 7.5) && /Price match/.test(cd.notes || ''), 'custom $ discount off the whole sale, with the reason saved on the order', [cd.discount, cd.notes]);
+  ok(near(cd.lines.reduce((s, l) => s + l.qty * l.unit_price * l.discount_pct / 100, 0), 7.5), 'custom $ discount is spread across the lines (returns refund the right amount)');
+  const cp = await A.post('/api/orders', { channel: 'Sales Order', customer_id: meta.customers.find(c => c.kind === 'Retail').id, location_id: WHS, requested_date: cal.nextBusinessDay(today(), 5), lines: [{ item_id: basket.id, qty: 1 }], discount_pct: 12.5, discount_reason: 'Loyal customer' });
+  ok(near(cp.discount, basket.price * 0.125) && cp.lines[0].discount_pct === 12.5, 'custom % discount on a sales order');
+  await expectError(() => A.post('/api/orders', { channel: 'POS', fulfill: true, location_id: WHS, lines: [{ item_id: basket.id, qty: 1 }], discount_amount: basket.price + 1 }), "discount can't exceed the subtotal", /more than the subtotal/);
+  await expectError(() => A.post('/api/orders', { channel: 'POS', fulfill: true, location_id: WHS, lines: [{ item_id: basket.id, qty: 1, discount_pct: 120 }] }), 'discount over 100% rejected', /between 0 and 100/);
   const lk = await A.get(`/api/items/lookup?code=${lamp.barcode}`);
   ok(lk.id === lamp.id, 'barcode lookup (scan to add) finds the item');
   ok((await A.get(`/api/items/lookup?code=0${lamp.barcode}`)).id === lamp.id, 'EAN-13 form of the UPC also scans');

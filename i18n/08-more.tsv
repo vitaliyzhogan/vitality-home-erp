@@ -72,3 +72,68 @@ Password must be at least 8 characters	密码至少需要 8 个字符	パスワ�
 A manager account already exists — ask a manager to add you under Settings → Users	经理账户已存在 — 请让经理在“设置 → 用户”中添加您	マネージャーアカウントは既に存在します — 設定 → ユーザーで追加してもらってください	매니저 계정이 이미 있습니다 — 설정 → 사용자에서 추가해 달라고 매니저에게 요청하세요	Ya existe una cuenta de gerente: pide a un gerente que te añada en Ajustes → Usuarios	Аккаунт менеджера уже существует — попросите менеджера добавить вас в разделе «Настройки → Пользователи»	Es gibt bereits ein Manager-Konto — bitten Sie einen Manager, Sie unter Einstellungen → Benutzer hinzuzufügen
 Scan or type a barcode	扫描或输入条形码	バーコードをスキャンまたは入力	바코드를 스캔하거나 입력하세요	Escanea o escribe un código de barras	Отсканируйте или введите штрихкод	Barcode scannen oder eingeben
 Accounts	账户	アカウント	계정	Cuentas	Аккаунты	Konten
+Sales tax	销售税	消費税	판매세	Impuesto sobre las ventas	Налог с продаж	Umsatzsteuer
+Returns accepted within 30 days with receipt.	凭收据 30 天内可退货。	レシートがあれば 30 日以内の返品を承ります。	영수증 지참 시 30일 이내 반품 가능합니다.	Se aceptan devoluciones en un plazo de 30 días con el recibo.	Возврат в течение 30 дней при наличии чека.	Rückgabe innerhalb von 30 Tagen mit Beleg.
+Scan to look up this order:	扫码查询此订单：	このコードをスキャンして注文を確認：	스캔하여 이 주문 조회:	Escanea para consultar este pedido:	Отсканируйте, чтобы найти этот заказ:	Scannen, um diese Bestellung aufzurufen:
+Receipt saved as PDF	收据已保存为 PDF	レシートを PDF で保存しました	영수증을 PDF로 저장했습니다	Recibo guardado como PDF	Чек сохранён в PDF	Beleg als PDF gespeichert
+PDF	PDF	PDF	PDF	PDF	PDF	PDF
+Price match	价格匹配	価格合わせ	가격 매칭	Igualación de precio	Выравнивание цены	Preisangleichung
+Floor model	展示样品	展示品	전시 상품	Modelo de exposición	Выставочный образец	Ausstellungsstück
+Damaged / scuffed	损坏 / 划痕	傷・汚れあり	파손 / 긁힘	Dañado / rayado	Повреждение / потёртость	Beschädigt / verkratzt
+Loyal customer	老顾客	常連のお客様	단골 고객	Cliente fiel	Постоянный клиент	Stammkunde
+Bundle deal	组合优惠	セット割引	묶음 할인	Oferta por paquete	Комплектная скидка	Paketangebot
+Manager approval	经理批准	マネージャー承認	매니저 승인	Aprobación del gerente	Одобрено менеджером	Manager-Freigabe
+Other	其他	その他	기타	Otro	Другое	Sonstiges
+Custom discount	自定义折扣	カスタム割引	맞춤 할인	Descuento personalizado	Особая скидка	Individueller Rabatt
+Custom discount:	自定义折扣：	カスタム割引：	맞춤 할인:	Descuento personalizado:	Особая скидка:	Individueller Rabatt:
+Percent (%)	百分比（%）	パーセント（%）	퍼센트 (%)	Porcentaje (%)	Процент (%)	Prozent (%)
+Amount ($)	金额（$）	金額（$）	금액 ($)	Importe ($)	Сумма ($)	Betrag ($)
+Discount %	折扣 %	割引率 %	할인율 %	Descuento %	Скидка, %	Rabatt %
+Discount amount ($)	折扣金额（$）	割引額（$）	할인 금액 ($)	Importe del descuento ($)	Сумма скидки ($)	Rabattbetrag ($)
+Reason (shown on the order)	原因（显示在订单上）	理由（注文に表示）	사유 (주문에 표시)	Motivo (aparece en el pedido)	Причина (видна в заказе)	Grund (erscheint auf der Bestellung)
+Remove discount	移除折扣	割引を解除	할인 제거	Quitar descuento	Убрать скидку	Rabatt entfernen
+New subtotal	新小计	割引後の小計	새 소계	Nuevo subtotal	Новая сумма	Neue Zwischensumme
+Enter 0–100%	请输入 0–100%	0〜100% で入力してください	0–100% 사이로 입력하세요	Introduce 0–100 %	Введите 0–100%	0–100 % eingeben
+Custom	自定义	カスタム	맞춤	Personalizado	Своя	Individuell
+Change discount	更改折扣	割引を変更	할인 변경	Cambiar descuento	Изменить скидку	Rabatt ändern
+Demo card	演示卡	デモ用カード	데모 카드	Tarjeta de prueba	Демо-карта	Demokarte
+Use demo card	使用演示卡	デモ用カードを使う	데모 카드 사용	Usar tarjeta de prueba	Использовать демо-карту	Demokarte verwenden
+Deposit	定金	手付金	보증금	Depósito	Предоплата	Anzahlung
+Card on file	已存卡	登録済みカード	등록된 카드	Tarjeta guardada	Сохранённая карта	Hinterlegte Karte
+Discount amount must be 0 or more	折扣金额必须大于或等于 0	割引額は 0 以上にしてください	할인 금액은 0 이상이어야 합니다	El importe del descuento debe ser 0 o más	Сумма скидки должна быть не меньше 0	Der Rabattbetrag muss 0 oder mehr betragen
+Discount must be between 0 and 100%	折扣必须在 0 到 100% 之间	割引は 0〜100% の範囲にしてください	할인은 0–100% 사이여야 합니다	El descuento debe estar entre 0 y 100 %	Скидка должна быть от 0 до 100%	Der Rabatt muss zwischen 0 und 100 % liegen
+Add	添加	追加	추가	Añadir	Добавить	Hinzufügen
+Associate	店员	スタッフ	직원	Asociado	Сотрудник	Mitarbeiter
+Associate (warehouse)	店员（仓库）	スタッフ（倉庫）	직원 (창고)	Asociado (almacén)	Сотрудник (склад)	Mitarbeiter (Lager)
+Demo login	演示账户	デモ用ログイン	데모 로그인	Acceso de prueba	Демо-вход	Demo-Anmeldung
+Managers sign in with their own accounts. There is no shared demo manager login.	经理使用自己的账户登录，没有共享的演示经理账户。	マネージャーは自分のアカウントでログインします。共有のデモ用マネージャーアカウントはありません。	매니저는 본인 계정으로 로그인합니다. 공유 데모 매니저 계정은 없습니다.	Los gerentes entran con su propia cuenta. No hay un acceso de gerente de prueba compartido.	Менеджеры входят под своими аккаунтами. Общего демо-входа для менеджера нет.	Manager melden sich mit ihrem eigenen Konto an. Es gibt keinen gemeinsamen Demo-Manager-Zugang.
+Managers add staff under:	经理在以下位置添加员工：	マネージャーがスタッフを追加する場所：	매니저가 직원을 추가하는 곳:	Los gerentes añaden personal en:	Менеджеры добавляют сотрудников в разделе:	Manager fügen Mitarbeiter hinzu unter:
+Cancel PO	取消采购单	発注を取り消す	구매 주문 취소	Cancelar orden de compra	Отменить заказ поставщику	Bestellung stornieren
+Description	描述	説明	설명	Descripción	Описание	Beschreibung
+Lead time (days)	交货期（天）	リードタイム（日）	리드 타임 (일)	Plazo de entrega (días)	Срок поставки (дни)	Lieferzeit (Tage)
+Lot size Q (0 = lot-for-lot)	批量 Q（0 = 按需批量）	ロットサイズ Q（0 = ロット・フォー・ロット）	로트 크기 Q (0 = 로트 대 로트)	Tamaño de lote Q (0 = lote a lote)	Размер партии Q (0 = партия под заказ)	Losgröße Q (0 = Los-für-Los)
+Photo	照片	写真	사진	Foto	Фото	Foto
+Retail price	零售价	小売価格	소매가	Precio de venta	Розничная цена	Verkaufspreis
+Role	角色	役割	역할	Rol	Роль	Rolle
+Receive	收货	入荷	입고	Recibir	Принять	Wareneingang
+Reserve	预留	引当	예약	Reservar	Резерв	Reservieren
+Write off	核销	廃棄処理	폐기	Dar de baja	Списать	Abschreiben
+Qty in hold	冻结数量	保留数量	보류 수량	Cant. en retención	Кол-во на удержании	Menge in Sperre
+Set on receipt	收货时设定	入荷時に設定	입고 시 설정	Se fija al recibir	Задаётся при приёмке	Wird beim Wareneingang gesetzt
+Re-assembly / re-pack	重新组装 / 重新包装	再組立・再梱包	재조립 / 재포장	Reensamblaje / reembalaje	Повторная сборка / упаковка	Neu montieren / neu verpacken
+Repaired → restock	已修复 → 重新入库	修理済み → 在庫に戻す	수리 완료 → 재입고	Reparado → al stock	Отремонтировано → на склад	Repariert → Bestand
+Quality failure	质量问题	品質不良	품질 불량	Fallo de calidad	Брак	Qualitätsmangel
+manufacturing defect	制造缺陷	製造上の欠陥	제조 결함	defecto de fabricación	производственный дефект	Herstellungsfehler
+Open PO	未结采购单	未完了の発注	진행 중인 구매 주문	Orden de compra abierta	Открытый заказ поставщику	Offene Bestellung
+overdue, expected this week	已逾期，预计本周到货	遅延中、今週入荷予定	지연됨, 이번 주 도착 예정	retrasada, se espera esta semana	просрочен, ожидается на этой неделе	überfällig, diese Woche erwartet
+Lindon workroom	林登工作室	リンドン工房	린든 작업실	Taller de Lindon	Мастерская в Линдоне	Werkstatt Lindon
+Settings → Users	设置 → 用户	設定 → ユーザー	설정 → 사용자	Ajustes → Usuarios	Настройки → Пользователи	Einstellungen → Benutzer
+complete	完成	完了	완료	completada	завершена	abgeschlossen
+inventory updated	库存已更新	在庫を更新しました	재고 업데이트됨	inventario actualizado	остатки обновлены	Bestand aktualisiert
+disc %	折扣 %	割引 %	할인 %	desc. %	скидка %	Rabatt %
+8–14 digits	8–14 位数字	8〜14 桁の数字	8–14자리 숫자	8–14 dígitos	8–14 цифр	8–14 Ziffern
+Inventory adjustment	库存调整	在庫調整	재고 조정	Ajuste de inventario	Корректировка остатков	Bestandskorrektur
+Item created	已创建商品	商品を作成	상품 생성됨	Artículo creado	Товар создан	Artikel angelegt
+Item updated	已更新商品	商品を更新	상품 수정됨	Artículo actualizado	Товар изменён	Artikel aktualisiert
+good units / week	良品 / 周	良品数 / 週	양품 / 주	unidades buenas / semana	годных ед. / нед.	Gutteile / Woche
+Active	启用	有効	활성	Activo	Активен	Aktiv

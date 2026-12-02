@@ -30,7 +30,7 @@ const Inventory = {
     const cat = params.cat || '', q = (params.q || '').toLowerCase();
     const rows = inv.rows.filter(r => (!cat || r.category === cat) && (!q || (r.name + r.sku).toLowerCase().includes(q)));
     const tot = rows.reduce((s, r) => s + r.value, 0);
-    return html`${head}${t}<div class="inline" style="margin-bottom:16px"><select data-cat style="width:auto"><option value="">All categories</option>${[...new Set(inv.rows.map(r => r.category))].map(c => html`<option ${c === cat ? 'selected' : ''}>${c}</option>`)}</select>
+    return html`${head}${t}<div class="inline" style="margin-bottom:16px"><select data-cat style="width:auto"><option value="">All categories</option>${[...new Set(inv.rows.map(r => r.category))].map(c => html`<option value="${c}" ${c === cat ? 'selected' : ''}>${c}</option>`)}</select>
         <form data-s><input name="q" placeholder="Filter…" value="${params.q || ''}" style="width:220px"></form><button class="btn ghost sm" data-csv style="margin-left:auto">${icon('download')} CSV</button></div>
       <div class="card flat"><div class="table-wrap"><table class="t compact"><thead><tr><th>Item</th>${inv.locations.map(l => html`<th class="num" title="${l.name}">${l.code}${l.sellable ? '' : ' ⚠'}</th>`)}<th class="num">Total</th><th class="num">Committed</th><th class="num">On order</th><th class="num">ROP</th><th class="num">Value</th><th></th></tr></thead><tbody>
       ${rows.map(r => html`<tr><td><a href="#" data-open="item:${r.id}">${itemCell(r)}</a></td>${inv.locations.map(l => html`<td class="num ${r.qty[l.id] ? '' : 'muted'}">${qty(r.qty[l.id])}</td>`)}
@@ -137,7 +137,7 @@ const Items = {
     }
     const q = (params.q || '').toLowerCase(), cat = params.cat || '';
     const rows = items.filter(i => (!cat || i.category === cat) && (!q || (i.name + i.sku + i.barcode + (i.supplier_name || '')).toLowerCase().includes(q)));
-    return html`${head}${t}<div class="inline" style="margin-bottom:16px"><select data-cat style="width:auto"><option value="">All categories</option>${[...new Set(items.map(r => r.category))].map(c => html`<option ${c === cat ? 'selected' : ''}>${c}</option>`)}</select>
+    return html`${head}${t}<div class="inline" style="margin-bottom:16px"><select data-cat style="width:auto"><option value="">All categories</option>${[...new Set(items.map(r => r.category))].map(c => html`<option value="${c}" ${c === cat ? 'selected' : ''}>${c}</option>`)}</select>
       <form data-s><input name="q" placeholder="Search name, SKU, barcode, vendor…" value="${params.q || ''}" style="width:280px" data-scan-target></form><span class="muted small" style="margin-left:auto">${rows.length} shown</span></div>
       <div class="card flat"><div class="table-wrap"><table class="t"><thead><tr><th><input type="checkbox" data-all></th><th>Item</th><th>Category</th><th>Type</th><th>Supplier</th><th>Barcode</th><th class="num">On hand</th><th class="num">ROP</th><th class="num">LT</th><th class="num">Avg cost</th><th class="num">Price</th></tr></thead><tbody>
       ${rows.map(i => html`<tr class="click"><td><input type="checkbox" data-sel="${i.id}" ${sel.has(i.id) ? 'checked' : ''}></td><td data-open="item:${i.id}">${itemCell(i)}</td><td>${i.category}</td><td>${i.bom_lines ? badge('Kit / built', 'b-brass') : i.kind === 'component' ? badge('Component', 'b-blue') : badge('Merch', '')}</td>

@@ -477,8 +477,21 @@ async function createSalesOrder(p, ctx) {
       discount += q * unit * disc / 100;
       priced.push({ item, qty: q, unit_price: unit, discount_pct: disc });
     }
+    const amt = p.discount_amount !== void 0 && p.discount_amount !== null && p.discount_amount !== "" ? Number(p.discount_amount) : 0;
+    if (!(amt >= 0)) throw bad2("Discount amount must be 0 or more");
+    if (amt > 0) {
+      if (amt > subtotal + 5e-3) throw bad2(`Discount can't be more than the subtotal (${r2(subtotal).toFixed(2)})`);
+      const pct = Math.round(amt / subtotal * 100 * 1e6) / 1e6;
+      discount = 0;
+      for (const l of priced) {
+        l.discount_pct = pct;
+        discount += l.qty * l.unit_price * pct / 100;
+      }
+    }
     subtotal = r2(subtotal);
-    discount = r2(discount);
+    discount = amt > 0 ? r2(amt) : r2(discount);
+    const reason = String(p.discount_reason || "").trim().slice(0, 80);
+    if (reason && discount > 0) p.notes = [p.notes, `Discount ${r2(discount).toFixed(2)} \u2014 ${reason}`].filter(Boolean).join(" \xB7 ");
     const tax = r2((subtotal - discount) * taxRate);
     const orderDate = ts(ctx);
     const id = await insert("sales_orders", {

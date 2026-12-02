@@ -47,8 +47,22 @@ export function t(s) {
 }
 const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
 // a captured piece of a pattern: translate it if it's a known phrase (any capitalisation), else keep it
+// English dates written into stored text (e.g. notifications: "Fri, Dec 4") are re-dated in the chosen language
+const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+const EN_DATE = /^(?:(Mon|Tue|Wed|Thu|Fri|Sat|Sun),\s+)?(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)\s+(\d{1,2})(?:,\s+(\d{4}))?$/;
+function enDate(g) {
+  const m = EN_DATE.exec(g); if (!m) return null;
+  const mon = MON.indexOf(m[2]), day = Number(m[3]), now = new Date();
+  let y = m[4] ? Number(m[4]) : now.getFullYear();
+  if (!m[4]) { const d = new Date(Date.UTC(y, mon, day)); const diff = (d - now) / 864e5; if (diff > 183) y--; else if (diff < -183) y++; }
+  const opts = { month: 'short', day: 'numeric', timeZone: 'UTC' };
+  if (m[1]) opts.weekday = 'short';
+  if (m[4]) opts.year = 'numeric';
+  return new Date(Date.UTC(y, mon, day, 12)).toLocaleDateString(localeTag(), opts);
+}
 function piece(g) {
   if (g === undefined) return '';
+  const ed = enDate(g); if (ed) return ed;
   if (dict.has(g)) return dict.get(g);
   if (dict.has(cap(g))) { const v = dict.get(cap(g)); return /^[a-z]/.test(g) && lang !== 'de' ? v.charAt(0).toLowerCase() + v.slice(1) : v; }
   const r = tcore(g, 1); return r === undefined ? g : r;
@@ -123,7 +137,7 @@ export function translateNow() {
 
 export function langPickerHTML() {
   const cur = LANGS.find(l => l[0] === lang) || LANGS[0];
-  return raw(`<label class="lang" title="Language" data-i18n-skip><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg><span class="lang-cur">${cur[0].toUpperCase()}</span><select data-lang aria-label="Language">${LANGS.map(l => `<option value="${l[0]}" ${l[0] === lang ? 'selected' : ''}>${l[1]}</option>`).join('')}</select></label>`);
+  return raw(`<label class="lang" title="${t("Language")}" data-i18n-skip><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg><span class="lang-cur">${cur[0].toUpperCase()}</span><select data-lang aria-label="Language">${LANGS.map(l => `<option value="${l[0]}" ${l[0] === lang ? 'selected' : ''}>${l[1]}</option>`).join('')}</select></label>`);
 }
 export function wireLangPicker(root) {
   root.querySelectorAll('[data-lang]').forEach(sel => sel.addEventListener('change', () => {
