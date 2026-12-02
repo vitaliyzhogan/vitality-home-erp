@@ -1222,20 +1222,35 @@ async function mrp(opts = {}) {
     const poh = zero(), net = zero(), por = zero(), rel = zero(), relDates = new Array(n).fill(null);
     const beyond = (rec.beyond || []).map((b) => ({ ...b }));
     rec.expedite = [];
+    for (const pg of rec.pegging) delete pg.left;
     let prev = rec.on_hand;
     for (let t = 0; t < n; t++) {
       let avail = prev + rec.scheduled[t] - rec.gross[t];
       if (avail < 0) {
         let short = -avail;
+        const needBy = t === 0 ? today2 : rec.need_dates[t] || buckets[t].start || today2;
+        const flag = (ref, qty, from) => {
+          const e = rec.expedite.find((x) => x.ref === ref);
+          if (e) {
+            e.qty = r4(e.qty + qty);
+            if (needBy < e.need_date) e.need_date = needBy;
+          } else rec.expedite.push({ ref, qty: r4(qty), from, to: buckets[t].label, need_date: needBy });
+          const pg = rec.pegging.find((x) => x.ref === ref && x.receipt);
+          if (pg) pg.expedite = true;
+        };
         for (let u = t + 1; u < n && short > 1e-9; u++) {
-          const take = Math.min(rec.scheduled[u], short);
-          if (take <= 0) continue;
-          rec.scheduled[u] -= take;
-          rec.scheduled[t] += take;
-          short -= take;
-          for (const pg of rec.pegging) if (pg.receipt && pg.bucket === u && !pg.expedite) {
-            pg.expedite = true;
-            rec.expedite.push({ ref: pg.ref, qty: r4(take), from: buckets[u].label, to: buckets[t].label, need_date: rec.need_dates[t] || buckets[t].start || today2 });
+          if (rec.scheduled[u] <= 0) continue;
+          for (const pg of rec.pegging) {
+            if (short <= 1e-9) break;
+            if (!pg.receipt || pg.bucket !== u) continue;
+            pg.left = pg.left === void 0 ? pg.qty : pg.left;
+            const take = Math.min(pg.left, short, rec.scheduled[u]);
+            if (take <= 0) continue;
+            pg.left -= take;
+            rec.scheduled[u] -= take;
+            rec.scheduled[t] += take;
+            short -= take;
+            flag(pg.ref, take, buckets[u].label);
           }
         }
         for (const b of beyond) {
@@ -1245,12 +1260,7 @@ async function mrp(opts = {}) {
           b.qty -= take;
           rec.scheduled[t] += take;
           short -= take;
-          const pg = rec.pegging.find((x) => x.ref === b.ref && x.receipt);
-          if (pg) {
-            pg.expedite = true;
-            pg.bucket = t;
-          }
-          rec.expedite.push({ ref: b.ref, qty: r4(take), from: "after horizon", to: buckets[t].label, need_date: rec.need_dates[t] || buckets[t].start || today2 });
+          flag(b.ref, take, "after horizon");
         }
         avail = prev + rec.scheduled[t] - rec.gross[t];
       }
@@ -1268,6 +1278,7 @@ async function mrp(opts = {}) {
       poh[t] = avail + por[t];
       prev = poh[t];
     }
+    for (const pg of rec.pegging) delete pg.left;
     Object.assign(rec, { projected: poh, net, planned_receipts: por, planned_releases: rel, release_dates: relDates });
     return rec;
   }

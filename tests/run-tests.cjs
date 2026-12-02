@@ -340,8 +340,13 @@ async function run() {
   const psug = mrA.suggestions.find(x => x.level > 0 && x.supplier_id);
   if (psug) {
     const pit = await M.get(`/api/items/${psug.item_id}`);
-    await M.post('/api/pos', { supplier_id: psug.supplier_id, location_id: WHS, lines: [{ item_id: psug.item_id, qty: Math.ceil(psug.qty), unit_cost: pit.avg_cost }], send: false });
-    ok(!(await M.get('/api/mrp')).suggestions.some(x => x.item_id === psug.item_id), 'placing the suggested PO (even as a draft) removes it from MRP action messages');
+    const firstQty = Math.ceil(psug.qty), allQty = Math.ceil(mrA.suggestions.filter(x => x.item_id === psug.item_id).reduce((a, x) => a + x.qty, 0));
+    await M.post('/api/pos', { supplier_id: psug.supplier_id, location_id: WHS, lines: [{ item_id: psug.item_id, qty: firstQty, unit_cost: pit.avg_cost }], send: false });
+    const mrB = await M.get('/api/mrp');
+    ok(mrB.suggestions.filter(x => x.item_id === psug.item_id).length === mrA.suggestions.filter(x => x.item_id === psug.item_id).length - 1, 'placing the suggested PO (even as a draft) removes that action message');
+    if (allQty > firstQty) await M.post('/api/pos', { supplier_id: psug.supplier_id, location_id: WHS, lines: [{ item_id: psug.item_id, qty: allQty - firstQty, unit_cost: pit.avg_cost }], send: true });
+    ok(!(await M.get('/api/mrp')).suggestions.some(x => x.item_id === psug.item_id), 'once every need is ordered, the item has no action messages left');
+    ok((await M.get('/api/mrp')).components.every(c => new Set(c.expedite.map(e => e.ref)).size === c.expedite.length), 'each order is listed once under expedite');
   } else ok(true, 'placing the suggested PO removes it from MRP action messages (no PO suggestion to test)');
   const wsug = (await M.get('/api/mrp')).suggestions.find(x => x.level === 0);
   if (wsug) {
