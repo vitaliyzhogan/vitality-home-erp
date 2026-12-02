@@ -2,7 +2,7 @@
 
 Vitality Home is the furnishings storefront of a full-service interior design firm. It runs three Utah locations, a non-sellable quality-hold area, and an in-house workroom.
 
-This one system covers the customer storefront and the staff ERP: point of sale, sales orders, returns and exchanges, inventory, barcodes, purchasing, supplier scorecards, production, MRP, ROP/EOQ/periodic review, finance, and reports. It also includes the **Web Clipper** wow feature.
+This one system covers the customer storefront and the staff ERP: point of sale, sales orders, returns and exchanges, inventory, barcodes, purchasing, supplier scorecards, production, MRP, ROP/EOQ/periodic review, finance, and reports. Its wow factor is the customer experience: a room floor-plan planner on every product, pickup or delivery checkout, saved cards, live notifications, seven languages and an installable phone app (see *Customer experience features* below).
 
 ---
 
@@ -95,20 +95,7 @@ Item barcodes stay the same after a reset, so labels you've already printed keep
   - **Inventory → Scan station** (cycle count, damage, transfer, or receive against a PO)
   - **PO → Receive**
 
-## 3 · Web Clipper (wow feature)
-**Staff portal → Web Clipper** offers three ways to clip a product:
-
-1. **Chrome extension** (recommended):
-   1. Unzip `clipper-extension.zip`.
-   2. Open `chrome://extensions`, turn on **Developer mode**, then click **Load unpacked** and choose the folder.
-   3. Click the Vitality icon and enter `http://localhost:3000` plus the key shown on the Clipper page.
-   4. Click **Save & test**.
-   5. On any vendor product page, hover an image and click **Clip to Vitality**. A panel slides in on the right. It's pre-filled with the title, cost, markup and price, vendor, dimensions, finish, and fabric.
-   6. Click **Save**. The item gets a SKU and barcode, and you can put it on a purchase order in the same step.
-2. **Bookmarklet:** drag the button to your bookmarks bar.
-3. **Inside the app:** paste a product URL, or practice on the built-in sample vendor catalog, which works offline.
-
-## 4 · Verify it yourself
+## 3 · Verify it yourself
 ```
 npm test
 ```
@@ -125,7 +112,7 @@ This starts a fresh copy of the system on a temporary database and runs **116 en
 
 ---
 
-## 5 · Where each required capability lives (demo map)
+## 4 · Where each required capability lives (demo map)
 | Capability | Screen | One-line ERP concept to say out loud |
 |---|---|---|
 | Point of Sale | Point of Sale | A sale posts a ledger entry (−qty at weighted-average cost), which creates revenue and COGS on the P&L |
@@ -140,7 +127,7 @@ This starts a fresh copy of the system on a temporary database and runs **116 en
 | Reporting | Reports | Sales by day, week or month; top sellers; low stock with suggested quantity and order-by date; inventory by location; supplier performance; returns by reason |
 | Customer-Facing ERP | Storefront (sign in as Emma) | Availability by location, pickup orders, order status, cancel, inquiries |
 | Multi-user | Any two devices | One database, with live push to every signed-in user |
-| **Wow** | Web Clipper + Manager Dashboard recommendations | Clip from any vendor site to a SKU, barcode and PO in one step. The dashboard tells managers what to reorder, expedite, re-tune, or which suppliers to replace |
+| **Wow** | Customer experience + Manager Dashboard recommendations | Room floor-plan planner on each product, pickup or delivery checkout on open business days, saved cards, live notifications, 7 languages, installable phone app. The dashboard tells managers what to reorder, expedite, re-tune, or which suppliers to replace |
 
 **"Change an input and re-show it" ideas:**
 - In **Inventory Policy**, change the ordering cost S or the service level. EOQ, ROP and order-up-to levels recalculate.
@@ -152,11 +139,11 @@ This starts a fresh copy of the system on a temporary database and runs **116 en
 1. Storefront and POS with a barcode scan, then the returns/exchange flow.
 2. Inventory (transfer, cycle count, quality hold) and purchasing (receive by scan, supplier scorecards).
 3. Production order, MRP grid, and the ROP/EOQ policy.
-4. Finance and reports, then the Web Clipper wow feature.
+4. Finance and reports, then the wow factor: the room planner, checkout and notifications on the storefront.
 
 ---
 
-## 6 · How it's built (also documented in-app under *System Guide*)
+## 5 · How it's built (also documented in-app under *System Guide*)
 - **AI coding tool:** Claude Code (Anthropic). It generated the code and the data simulation. The team verified every module against the rubric (see `npm test`).
 - **Database:** Supabase Postgres on the live site. The offline copy uses SQLite in `data/vitality.db` through sql.js (WebAssembly), with the same schema, so it needs no install.
 - **Server:** Node.js and Express. On the live site the same code runs as a Supabase Edge Function and live updates use Supabase Realtime. Run locally, it serves HTTP on port 3000 and HTTPS on port 3443 (for phone cameras), and live updates use Server-Sent Events.
@@ -175,7 +162,6 @@ This starts a fresh copy of the system on a temporary database and runs **116 en
 
 ```
 server/      db.js (schema) · services.js (transactions) · analytics.js (policy, MRP, finance, scorecards) · seed.js (simulation) · server.js (API)
-public/      index.html · css/app.css · js/ (core, store, staff/*) · clipper/clipper.js · vendor/ · fonts/
-clipper-extension/   Chrome MV3 extension (shares clipper.js)
+public/      index.html · css/app.css · js/ (core, store, staff/*) · vendor/ · fonts/
 tests/run-tests.js   116 end-to-end checks
 ```

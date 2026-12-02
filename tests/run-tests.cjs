@@ -331,13 +331,13 @@ async function run() {
   const v1 = (await M.get('/api/finance/valuation')).total;
   ok(v1 < v0, 'inventory valuation updates immediately after a sale');
 
-  section('Web Clipper (wow feature)');
-  const key = settings.find(s => s.key === 'clipper_api_key').value;
-  const r = await fetch(`${BASE}/api/clipper/items`, { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Clipper-Key': key }, body: JSON.stringify({ name: 'Orla Fluted Ceramic Table Lamp', category: 'Lighting', supplier_id: sup.id, cost: 168, markup: 2.5, dimensions: '14"W × 27"H', finish: 'Matte ivory', add_to_po: true, po_qty: 4, po_location_id: WHS, source_url: 'https://example.com/orla' }) }).then(x => x.json());
-  ok(r.item && /^VH-LGT-\d+$/.test(r.item.sku) && /^\d{12}$/.test(r.item.barcode), 'clipped item gets a SKU and barcode', r.item && r.item.sku);
-  ok(r.item && near(r.item.price, 420), 'price = cost × markup');
-  ok(r.po && r.po.status === 'Order Sent' && r.po.lines[0].qty_ordered === 4, 'clip can create & send a PO in one step');
-  const bad = await fetch(`${BASE}/api/clipper/meta`, { headers: { 'X-Clipper-Key': 'wrong' } });
-  ok(bad.status === 401, 'clipper rejects an invalid key');
+  section('New products');
+  const mk = Number(settings.find(s => s.key === 'default_markup').value);
+  const ni = await M.post('/api/items', { name: 'Orla Fluted Ceramic Table Lamp', category: 'Lighting', supplier_id: sup.id, cost: 168, dimensions: '14"W × 27"H', finish: 'Matte ivory' });
+  ok(/^VH-LGT-\d+$/.test(ni.sku) && /^\d{12}$/.test(ni.barcode), 'new item gets a SKU and barcode', ni.sku);
+  ok(near(ni.price, 168 * mk), 'price = cost × default markup');
+  const npo = await M.post('/api/pos', { supplier_id: sup.id, location_id: WHS, lines: [{ item_id: ni.id, qty: 4, unit_cost: 168 }], send: true });
+  ok(npo.status === 'Order Sent' && npo.lines[0].qty_ordered === 4, 'new item can be ordered and the PO sent in one step');
+  ok((await fetch(`${BASE}/api/clipper/meta`)).status === 404, 'web clipper endpoints are gone');
 }
 main().catch(e => { console.error(results.join('\n')); console.error(e); process.exit(1); });

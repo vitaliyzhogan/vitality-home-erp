@@ -76,7 +76,7 @@ open.item = async function (id) {
     const p = it.policy || {};
     const margin = it.price ? (it.price - it.avg_cost) / it.price : null;
     d.set({
-      eyebrow: html`${it.category} · ${it.kind === 'kit' ? 'Built in-house (BOM)' : it.kind === 'component' ? 'Component' : 'Merchandise'}${it.created_via === 'clipper' ? ' · Added with Web Clipper' : ''}`, title: it.name,
+      eyebrow: html`${it.category} · ${it.kind === 'kit' ? 'Built in-house (BOM)' : it.kind === 'component' ? 'Component' : 'Merchandise'}`, title: it.name,
       body: html`<div class="grid g-1-2" style="margin-bottom:22px"><div><div style="aspect-ratio:5/4;background:var(--stone);overflow:hidden">${raw(itemImage(it))}</div><div style="background:#fff;margin-top:10px;padding:6px;text-align:center">${raw(barcodeSVG(it.barcode))}</div></div>
         <div><dl class="spec" style="margin-top:0"><dt>SKU</dt><dd class="mono">${it.sku}</dd><dt>Barcode</dt><dd class="mono">${it.barcode}</dd><dt>Supplier</dt><dd>${it.supplier_name ? link('supplier', it.supplier_id, it.supplier_name) : it.kind === 'kit' ? 'Lindon workroom' : '—'}</dd>
           <dt>Price</dt><dd>${it.sellable ? money(it.price) : 'Not sold individually'}</dd><dt>Avg cost (WAC)</dt><dd>${money(it.avg_cost)} ${margin !== null && it.sellable ? html`<span class="muted small">· ${pct(margin)} margin</span>` : ''}</dd>

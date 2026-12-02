@@ -18,6 +18,7 @@ export const PATTERNS = [
   // counts
   P('(\\d+) unread', '$1 条未读', '未読 $1 件', '읽지 않음 $1', '$1 sin leer', 'непрочитанных: $1', '$1 ungelesen'),
   P('(\\d+) items', '$1 件商品', '$1 品目', '$1개 품목', '$1 artículos', 'товаров: $1', '$1 Artikel'),
+  P('(\\d+) categories', '$1 个类别', '$1 カテゴリー', '$1개 카테고리', '$1 categorías', 'категорий: $1', '$1 Kategorien'),
   P('(\\d+) pieces?', '$1 件', '$1 点', '$1개', '$1 piezas', 'товаров: $1', '$1 Stücke'),
   P('(\\d+) shown', '显示 $1 项', '$1 件表示', '$1개 표시', '$1 mostrados', 'показано: $1', '$1 angezeigt'),
   P('(\\d+) units?', '$1 件', '$1 点', '$1개', '$1 unidades', '$1 ед.', '$1 Einheiten'),

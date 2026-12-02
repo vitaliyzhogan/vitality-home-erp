@@ -1,7 +1,6 @@
 // Generates Vitality Home's starting data by SIMULATING ~6 months of operations day by day.
 // Every sale, PO, receipt, transfer, work order, return and adjustment is posted through the same
 // service functions the live app uses, so history, inventory, costs and reports are fully consistent.
-import crypto from 'node:crypto';
 import * as db from './db.js';
 import * as U from './util.js';
 import * as S from './services.js';
@@ -157,7 +156,6 @@ async function seed(opts = {}) {
   await db.tx(async () => {
     for (const [k, v, label, grp] of SETTINGS) await db.insert('settings', { key: k, value: v, label, grp });
     await db.insert('settings', { key: 'snapshot_date', value: TODAY, label: 'Demo history ends on (regenerating moves it to today)', grp: 'System' });
-    await db.insert('settings', { key: 'clipper_api_key', value: 'vh_' + crypto.randomBytes(12).toString('hex'), label: 'Clipper API key', grp: 'Clipper' });
     for (const [code, name, city, kind, sellable] of LOCATIONS) await db.insert('locations', { code, name, city, kind, sellable });
     const supIds = await mapSeq(SUPPLIERS, async s => await db.insert('suppliers', { name: s[0], contact_name: s[1], email: s[2], phone: s[3], address: s[4], website: s[5], lead_time_days: s[6], payment_terms_days: s[7], terms_label: s[8], active: 1 }));
     const supProfile = Object.fromEntries(SUPPLIERS.map((s, i) => [supIds[i], s[9]]));

@@ -16,7 +16,7 @@ const app = express();
 app.use((req, res, next) => {
   res.setHeader('Access-Control-Allow-Origin', req.headers.origin || '*');
   res.setHeader('Vary', 'Origin');
-  res.setHeader('Access-Control-Allow-Headers', 'Content-Type, X-Auth-Token, X-Clipper-Key, Authorization, apikey, x-client-info');
+  res.setHeader('Access-Control-Allow-Headers', 'Content-Type, X-Auth-Token, Authorization, apikey, x-client-info');
   res.setHeader('Access-Control-Allow-Methods', 'GET, POST, PUT, DELETE, OPTIONS');
   if (req.method === 'OPTIONS') return res.sendStatus(204);
   next();
@@ -467,7 +467,7 @@ app.get('/api/settings', manager, h(async () => await db.all('SELECT * FROM sett
 app.put('/api/settings', manager, mut('settings', async req => {
   for (const [k, v] of Object.entries(req.body || {})) {
     if (!await db.val('SELECT key FROM settings WHERE key=?', [k])) continue;
-    if (!['company_name', 'team_members', 'clipper_api_key', 'snapshot_date'].includes(k) && isNaN(Number(v))) throw U.bad(`${k} must be a number`);
+    if (!['company_name', 'team_members', 'snapshot_date'].includes(k) && isNaN(Number(v))) throw U.bad(`${k} must be a number`);
     await db.run('UPDATE settings SET value=? WHERE key=?', [String(v), k]);
   }
   await S.log(ctx(req), 'Settings changed', Object.keys(req.body || {}).join(', '));
@@ -496,18 +496,7 @@ app.post('/api/admin/reset', manager, async (req, res) => {
   } catch (e) { console.error(e); res.status(e.status || 500).json({ error: e.message }); }
 });
 
-// ---------- web clipper (Chrome extension / bookmarklet / in-app) ----------
-app.use('/api/clipper', async (req, res, next) => {
-  const key = req.headers['x-clipper-key'] || req.query.key;
-  if (req.user && STAFF.includes(req.user.role)) return next();
-  if (key && key === await S.setting('clipper_api_key')) { req.user = await db.get("SELECT id, name, email, role FROM users WHERE role='manager' ORDER BY id LIMIT 1"); req.user.name += ' (via Clipper)'; return next(); }
-  res.status(401).json({ error: 'Clipper key missing or invalid — copy it from Vitality Home → Clipper' });
-});
-app.get('/api/clipper/meta', h(async () => ({
-  company: await S.setting('company_name'), suppliers: await db.all('SELECT id, name, website, lead_time_days FROM suppliers WHERE active=1 ORDER BY name'),
-  categories: Object.keys(S.CAT_PREFIX).filter(c => c !== 'Components'), locations: await db.all('SELECT id, code, name FROM locations WHERE sellable=1'),
-  default_markup: await S.settingNum('default_markup', 2.4), site_url: await S.setting('site_url', ''),
-})));
+// ---------- product photos ----------
 // images: data URLs or remote URLs are stored via the host (local disk or Supabase Storage)
 async function saveImage(src, base) {
   if (!src) return null;
@@ -516,7 +505,7 @@ async function saveImage(src, base) {
   if (m) return await opts.storeImage(`${base}.${m[1].replace('jpeg', 'jpg').replace('svg+xml', 'svg')}`, Buffer.from(m[2], 'base64'), `image/${m[1]}`);
   if (/^https?:\/\//i.test(src)) {
     try {
-      const r = await fetch(src, { headers: { 'User-Agent': 'Mozilla/5.0 VitalityHomeClipper' }, signal: AbortSignal.timeout(8000) });
+      const r = await fetch(src, { headers: { 'User-Agent': 'Mozilla/5.0 VitalityHome' }, signal: AbortSignal.timeout(8000) });
       if (!r.ok) return src;
       const ct = (r.headers.get('content-type') || 'image/jpeg').split(';')[0];
       const ext = ct.split('/')[1].replace('jpeg', 'jpg').replace('svg+xml', 'svg');
@@ -525,56 +514,6 @@ async function saveImage(src, base) {
   }
   return src;
 }
-app.post('/api/clipper/items', async (req, res) => {
-  try {
-    const b = req.body || {};
-    const c = { user: req.user };
-    let supplierId = b.supplier_id ? Number(b.supplier_id) : null;
-    if (!supplierId && b.new_supplier) supplierId = (await S.saveSupplier({ name: b.new_supplier, website: b.source_host || null, lead_time_days: Number(b.lead_time_days || 21), payment_terms_days: 30 }, c)).id;
-    const image = await saveImage(b.image, 'clip-' + crypto.randomBytes(5).toString('hex'));
-    const cost = Number(b.cost || 0);
-    const price = b.price ? Number(b.price) : U.r2(cost * Number(b.markup || await S.settingNum('default_markup', 2.4)));
-    const result = await db.tx(async () => {
-      const item = await S.createItem({ name: b.name, category: b.category || 'Decor', supplier_id: supplierId, cost, price, dimensions: b.dimensions, finish: b.finish, fabric: b.fabric,
-        description: b.description, lead_time_days: b.lead_time_days, image, source_url: b.source_url, created_via: 'clipper', sku: b.sku, reorder_point: b.reorder_point }, c);
-      let po = null;
-      if (b.add_to_po && Number(b.po_qty) > 0) {
-        if (!supplierId) throw U.bad('Choose a vendor to create a purchase order');
-        po = await S.createPO({ supplier_id: supplierId, location_id: b.po_location_id, lines: [{ item_id: item.id, qty: Number(b.po_qty), unit_cost: cost }], source: 'Web clipper', send: b.send_po !== false }, c);
-      }
-      return { item, po };
-    });
-    db.scheduleSave();
-    await broadcast({ type: 'change', topic: 'items', by: req.user.name, summary: result.item.sku });
-    res.json({ ok: true, ...result, message: `${result.item.sku} added${result.po ? ` and ${result.po.number} created` : ''}` });
-  } catch (e) { res.status(e.status || 500).json({ error: e.message }); }
-});
-app.get('/api/clipper/fetch', async (req, res) => {
-  try {
-    const url = String(req.query.url || '');
-    if (!/^https?:\/\//i.test(url)) throw U.bad('Enter a full product URL starting with https://');
-    const r = await fetch(url, { headers: { 'User-Agent': 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126 Safari/537.36', Accept: 'text/html' }, signal: AbortSignal.timeout(10000) });
-    if (!r.ok) throw U.bad(`That site returned ${r.status}. Many retailers block automated requests — use the Chrome extension or paste the details instead.`);
-    const html = (await r.text()).slice(0, 2_000_000);
-    const meta = (p) => { const m = new RegExp(`<meta[^>]+(?:property|name)=["']${p}["'][^>]*content=["']([^"']+)["']`, 'i').exec(html) || new RegExp(`<meta[^>]+content=["']([^"']+)["'][^>]*(?:property|name)=["']${p}["']`, 'i').exec(html); return m ? m[1] : null; };
-    const abs = u => { try { return new URL(u, url).href; } catch (_) { return null; } };
-    let product = {};
-    for (const m of html.matchAll(/<script[^>]+application\/ld\+json[^>]*>([\s\S]*?)<\/script>/gi)) {
-      try {
-        let j = JSON.parse(m[1].trim()); const arr = [].concat(j['@graph'] || j);
-        const p = arr.find(x => [].concat(x['@type'] || []).includes('Product'));
-        if (p) { const off = [].concat(p.offers || [])[0] || {}; product = { name: p.name, price: off.price || (off.priceSpecification || {}).price, image: [].concat(p.image || [])[0], brand: (p.brand && (p.brand.name || p.brand)) || null, description: p.description, sku: p.sku }; break; }
-      } catch (_) {}
-    }
-    const imgs = [...new Set([product.image && (product.image.url || product.image), meta('og:image'), ...[...html.matchAll(/<img[^>]+src=["']([^"']+)["']/gi)].map(m => m[1])]
-      .filter(Boolean).map(abs).filter(u => u && /^https?:/.test(u) && !/sprite|logo|icon|pixel|\.svg/i.test(u)))].slice(0, 16);
-    const text = html.replace(/<[^>]+>/g, ' ');
-    const dims = (/(\d{1,3}(?:\.\d)?\s*["”]?\s*[WwHhDdLl]?\s*[x×]\s*\d{1,3}(?:\.\d)?\s*["”]?\s*[WwHhDdLl]?(?:\s*[x×]\s*\d{1,3}(?:\.\d)?\s*["”]?\s*[WwHhDdLl]?)?)/.exec(text) || [])[1] || '';
-    res.json({ url, host: new URL(url).hostname.replace(/^www\./, ''), title: product.name || meta('og:title') || ((/<title>([^<]+)/i.exec(html) || [])[1] || '').trim(),
-      price: product.price || meta('product:price:amount') || null, brand: product.brand || meta('og:site_name'), description: product.description || meta('og:description'),
-      images: imgs, dimensions: dims.trim(), sku: product.sku || null });
-  } catch (e) { res.status(e.status || 500).json({ error: e.status ? e.message : `Could not read that page (${e.message}). Use the Chrome extension, or upload a picture and type the details.` }); }
-});
 app.post('/api/uploads', staff, async (req, res) => {
   try { const url = await saveImage(req.body.image, 'img-' + crypto.randomBytes(5).toString('hex')); res.json({ url }); }
   catch (e) { res.status(500).json({ error: e.message }); }

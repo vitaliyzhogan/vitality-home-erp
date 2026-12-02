@@ -44,8 +44,6 @@ app.get('/api/events', (req, res) => {
 app.get('/config.js', (req, res) => res.type('application/javascript').send('window.VH_CONFIG = { apiBase: "", mode: "local" };'));
 app.use(api);
 app.use('/uploads', express.static(UPLOADS));
-app.use('/clipper-extension', express.static(path.join(ROOT, 'clipper-extension')));
-app.get('/clipper-extension.zip', (req, res) => res.download(path.join(ROOT, 'clipper-extension.zip')));
 app.use(express.static(path.join(ROOT, 'public'), { extensions: ['html'] }));
 app.get(/^\/(?!api).*/, (req, res) => res.sendFile(path.join(ROOT, 'public', 'index.html')));
 

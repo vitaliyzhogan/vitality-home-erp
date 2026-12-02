@@ -583,7 +583,7 @@ async function createItem(p, ctx) {
       active: 1, created_at: ts(ctx),
     });
     for (const l of await db.all('SELECT id FROM locations')) await setQty(id, l.id, 0);
-    await log(ctx, p.created_via === 'clipper' ? 'Item clipped' : 'Item created', `${sku} · ${p.name}`);
+    await log(ctx, 'Item created', `${sku} · ${p.name}`);
     return await db.get('SELECT * FROM items WHERE id=?', [id]);
   });
 }

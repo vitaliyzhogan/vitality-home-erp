@@ -365,24 +365,6 @@ table.mrp td.zero { color: #c5b8a8; }
 .demo-accts button b { display: block; font-weight: 400; font-size: 13.5px; }
 .demo-accts button span { color: var(--muted); font-size: 10.5px; letter-spacing: .14em; text-transform: uppercase; }
 
-/* ---------- clipper panel (in-app) ---------- */
-.clip-panel { position: fixed; top: 0; right: 0; bottom: 0; width: min(420px, 100vw); background: var(--paper); z-index: 120; box-shadow: -18px 0 50px rgba(0, 0, 0, .22); display: flex; flex-direction: column; animation: slide .22s; }
-.clip-panel header { background: var(--oxblood); color: var(--cream); padding: 16px 20px; display: flex; align-items: center; gap: 12px; }
-.clip-panel header h3 { margin: 0; font-size: 22px; letter-spacing: .04em; }
-.clip-panel .body { padding: 18px 20px; overflow-y: auto; flex: 1; }
-.clip-panel footer { padding: 14px 20px; border-top: 1px solid var(--line); background: var(--paper); }
-.clip-img { aspect-ratio: 4 / 3; background: var(--stone); border: 1px dashed var(--line-2); display: grid; place-items: center; overflow: hidden; margin-bottom: 14px; position: relative; cursor: pointer; }
-.clip-img img { width: 100%; height: 100%; object-fit: contain; background: #fff; }
-.img-pick { display: grid; grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); gap: 8px; margin: 10px 0 16px; }
-.img-pick img { width: 100%; aspect-ratio: 1; object-fit: cover; border: 2px solid transparent; cursor: pointer; background: #fff; }
-.img-pick img.sel { border-color: var(--wine); }
-.vendor-demo { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 22px; }
-.vendor-demo .vp { position: relative; background: #fff; border: 1px solid #e6e6e6; }
-.vendor-demo .vp .ph { aspect-ratio: 1; position: relative; }
-.vendor-demo .vp .ph img { width: 100%; height: 100%; object-fit: cover; display: block; }
-.clip-hover-btn { position: absolute; top: 10px; right: 10px; z-index: 5; display: none; align-items: center; gap: 6px; background: #2c1513; color: #f4eee5; border: 0; border-radius: 20px; padding: 7px 13px 7px 9px; font: 500 11px/1 'Jost', sans-serif; letter-spacing: .14em; text-transform: uppercase; cursor: pointer; box-shadow: 0 4px 14px rgba(0, 0, 0, .3); }
-.vendor-demo .vp:hover .clip-hover-btn { display: inline-flex; }
-
 /* ---------- receipt & labels (print) ---------- */
 .receipt { width: 320px; margin: 0 auto; font-family: ui-monospace, Menlo, monospace; font-size: 12px; color: #111; background: #fff; padding: 18px; border: 1px solid var(--line); }
 .receipt .rc-head { text-align: center; margin-bottom: 10px; }
@@ -710,3 +692,16 @@ html[lang^=de] .caps, html[lang^=ru] .caps { letter-spacing: .14em; }
 .spec.prof dd { overflow-wrap: anywhere; white-space: pre-line; }
 .form-grid.one { grid-template-columns: 1fr; }
 .form-grid.one .field.hidden { display: none; }
+
+/* ---------- category doughnut + full legend (Finance → Inventory valuation) ---------- */
+.cat-split { display: flex; flex-wrap: wrap; gap: 18px 20px; align-items: center; justify-content: center; }
+.cat-donut { position: relative; flex: 0 0 168px; width: 168px; height: 168px; }
+.cat-total { position: absolute; inset: 0; display: grid; place-content: center; text-align: center; pointer-events: none; }
+.cat-total b { font-family: var(--serif); font-size: 21px; font-weight: 500; color: var(--ink); font-variant-numeric: lining-nums tabular-nums; }
+.cat-legend { flex: 1 1 270px; min-width: 0; list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(124px, 1fr)); gap: 2px 14px; }
+.cat-legend li { display: grid; grid-template-columns: 11px minmax(0, 1fr) auto; align-items: center; gap: 8px; font-size: 12.5px; padding: 3px 4px; border-radius: 4px; cursor: default; }
+.cat-legend li:hover { background: var(--stone); }
+.cat-legend i { width: 11px; height: 11px; border-radius: 50%; }
+.cat-legend .nm { line-height: 1.25; hyphens: auto; }
+.cat-legend .pc { color: var(--muted); font-variant-numeric: tabular-nums; font-size: 11.5px; }
+@media (max-width: 620px) { .cat-legend { flex-basis: 100%; grid-template-columns: repeat(2, minmax(0, 1fr)); } }

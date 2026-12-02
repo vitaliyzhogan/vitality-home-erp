@@ -1,82 +1,5 @@
 import { state, GET, POST, PUT, html, raw, money, money0, qty, pct, date, dt, badge, toast, errToast, modal, open, link, icon, $, $$, on, formData, itemCell, route, go, render, setScanHandler, isManager, isStaff, confirmBox, reloadMeta } from '../core.js';
-import { art } from '../art.js';
 import { pageHead, allItems } from './common.js';
-
-const STAFF = ['manager', 'associate'];
-function loadClipper() {
-  window.__VH_INAPP__ = true;
-  window.__VH_ONCLIP__ = () => setTimeout(() => render(), 400);
-  if (window.__VH_CLIPPER__) { window.__VH_CLIPPER__.toggle(true); return Promise.resolve(); }
-  return new Promise(res => { const s = document.createElement('script'); s.src = 'clipper/clipper.js'; s.onload = res; document.body.appendChild(s); });
-}
-const svgData = key => 'data:image/svg+xml;base64,' + btoa(unescape(encodeURIComponent(art(key))));
-const DEMO = [
-  ['Orla Fluted Ceramic Table Lamp', 'table-lamp', 168, '14"W × 14"D × 27"H', 'Matte ivory glaze', 'Linen shade'],
-  ['Cascade Brass Six-Arm Sconce Pair', 'sconce', 212, '8"W × 10"D × 16"H', 'Aged brass', 'Frosted glass'],
-  ['Harbor Woven Pendant Basket Light', 'basket', 140, '18" dia × 14"H', 'Natural seagrass', ''],
-  ['Ludlow Oak Gallery Mirror', 'mirror', 265, '32"W × 70"H', 'Brushed brass', ''],
-  ['Marin Linen Lounge Chair', 'chair', 690, '31"W × 34"D × 30"H', 'White oak legs', 'Belgian linen'],
-  ['Tessa Travertine Side Table', 'side-table', 310, '18" dia × 22"H', 'Honed travertine', ''],
-];
-
-// =============== WEB CLIPPER ===============
-const Clipper = {
-  title: 'Web Clipper',
-  async render() {
-    setScanHandler(null);
-    await loadClipper();
-    const [items, settings] = await Promise.all([allItems(true), isManager() ? GET('/api/settings') : Promise.resolve([])]);
-    const key = (settings.find(s => s.key === 'clipper_api_key') || {}).value || '(ask a manager)';
-    const clipped = items.filter(i => i.created_via === 'clipper').reverse();
-    const apiBase = (window.VH_CONFIG && window.VH_CONFIG.apiBase) || location.origin;
-    const scriptUrl = new URL('clipper/clipper.js', location.href).href;
-    const bm = `javascript:(function(){var s=document.createElement('script');s.src='${scriptUrl}?key=${key}&api=${encodeURIComponent(apiBase)}&t='+Date.now();document.body.appendChild(s);})();`;
-    return html`${pageHead('Wow feature', 'Web Clipper', 'Adding a product used to mean copying the SKU, dimensions, vendor, cost and markup from a vendor page or invoice by hand. Now: hover the product image on any vendor website, click Clip, check the details, and Save — the item gets a Vitality SKU and printable barcode, and can go straight onto a purchase order.')}
-      <div class="grid g3" style="margin-bottom:26px">
-        <div class="card"><div class="caps">Recommended · works on any site</div><h3>1 · Chrome extension</h3><ol class="steps small" style="margin-top:14px">
-          <li><a class="btn ghost sm" href="clipper-extension.zip" download>${icon('download')} Download extension</a> and unzip it.</li>
-          <li>Open <span class="kbd">chrome://extensions</span>, switch on <b>Developer mode</b>, click <b>Load unpacked</b> and choose the <span class="mono">clipper-extension</span> folder.</li>
-          <li>Click the Vitality icon in the toolbar → address <span class="mono">${(window.VH_CONFIG && window.VH_CONFIG.apiBase) || location.origin}</span> → paste the key below → <b>Save & test</b>.</li>
-          <li>Hover any product image on a vendor site → <b>Clip to Vitality</b>. Or right-click an image → <i>Clip image to Vitality Home</i>.</li></ol></div>
-        <div class="card"><div class="caps">No install</div><h3>2 · Bookmarklet</h3><p class="small">Drag this button to your bookmarks bar, open a vendor’s product page, then click the bookmark to turn on hover-clipping.</p>
-          <p><a class="btn brass" href="${bm}" onclick="event.preventDefault();alert('Drag this button to your bookmarks bar.')">${icon('clip')} Clip to Vitality</a></p>
-          <p class="tiny muted">Some retailers block injected scripts with a Content-Security-Policy — the extension avoids that. Use from the same computer the server runs on (localhost).</p></div>
-        <div class="card"><div class="caps">Inside the ERP</div><h3>3 · Clip from a link</h3><p class="small">Paste a product URL — the server reads its title, images, price and dimensions — or upload a photo from an invoice.</p>
-          <form data-url class="inline"><input name="url" placeholder="https://vendor.com/products/…" required style="flex:1;min-width:180px"><button class="btn sm">Read page</button></form>
-          <button class="btn ghost sm" style="margin-top:10px" data-blank>${icon('upload')} Blank clip (upload image)</button><div data-found style="margin-top:12px"></div></div></div>
-      ${isManager() ? html`<div class="note" style="margin-bottom:26px">Clipper key for the extension / bookmarklet: <span class="mono" style="user-select:all">${key}</span> <button class="btn ghost sm" data-copy="${key}">Copy</button> &nbsp;·&nbsp; Change it in Settings if it is ever shared.</div>` : ''}
-      <div class="card" style="margin-bottom:26px"><div class="card-head"><div><div class="caps">Practice here — hover an image</div><h3>Atelier Lumière · Fall Trade Catalog</h3></div><span class="muted small">A sample vendor page (one of our suppliers) so the clipper can be demonstrated without internet access.</span></div>
-        <div class="vendor-demo">${DEMO.map(([n, a, p, d, f, fab]) => html`<article class="vp" data-dimensions="${d}"><div class="ph"><img src="${svgData(a)}" alt="${n}"></div><div style="padding:12px 14px"><h4 style="font-family:Arial,sans-serif;font-size:14px;font-weight:600;margin:0 0 4px">${n}</h4><div style="font-family:Arial,sans-serif;font-size:13px;color:#555">Trade price $${p}.00 · ${d}</div><div style="font-family:Arial,sans-serif;font-size:12px;color:#888">Finish: ${f}${fab ? ` · Fabric: ${fab}` : ''}</div></div></article>`)}</div></div>
-      <div class="card flat"><div class="card-head"><h3>Recently clipped</h3><span class="muted small">${clipped.length} items</span></div>${clipped.length ? html`<table class="t"><thead><tr><th>Item</th><th>Vendor</th><th>Barcode</th><th class="num">Cost</th><th class="num">Price</th><th class="num">On hand</th><th>Source</th></tr></thead><tbody>
-        ${clipped.map(i => html`<tr class="click" data-open="item:${i.id}"><td>${itemCell(i)}</td><td>${i.supplier_name || '—'}</td><td class="mono small">${i.barcode}</td><td class="num">${money(i.avg_cost)}</td><td class="num">${money(i.price)}</td><td class="num">${qty(i.on_hand)}</td><td class="small">${i.source_url ? html`<a href="${i.source_url}" target="_blank" style="color:var(--wine)">${new URL(i.source_url, location.href).hostname}</a>` : ''}</td></tr>`)}</tbody></table>` : html`<p class="muted">Nothing clipped yet — hover an image above and click <b>Clip to Vitality</b>.</p>`}</div>`;
-  },
-  after(view) {
-    const f = $('[data-url]', view);
-    f.addEventListener('submit', async e => {
-      e.preventDefault();
-      const box = $('[data-found]', view); box.innerHTML = '<span class="muted small">Reading page…</span>';
-      try {
-        const r = await GET(`/api/clipper/fetch?url=${encodeURIComponent(f.url.value.trim())}`);
-        box.innerHTML = String(html`<div class="small"><b>${r.title}</b>${r.price ? html` · $${r.price}` : ''}</div><div class="img-pick">${r.images.map((u, i) => html`<img src="${u}" data-pick="${i}" class="${i === 0 ? 'sel' : ''}" referrerpolicy="no-referrer">`)}</div><button class="btn sm" data-openclip>Open clipper with this item</button>`);
-        let chosen = r.images[0];
-        on(box, '[data-pick]', 'click', (ev, t) => { chosen = r.images[Number(t.dataset.pick)]; $$('[data-pick]', box).forEach(x => x.classList.toggle('sel', x === t)); });
-        $('[data-openclip]', box).addEventListener('click', () => window.__VH_CLIPPER__.open({ image: chosen, title: r.title, cost: r.price, vendor: r.brand, host: r.host, url: r.url, description: r.description, dimensions: r.dimensions }));
-      } catch (err) { box.innerHTML = String(html`<p class="note red small">${err.message}</p>`); }
-    });
-    $('[data-blank]', view).addEventListener('click', () => window.__VH_CLIPPER__.open({ title: '', url: '', vendor: '', description: '' }));
-    on(view, '[data-copy]', 'click', (e, t) => { navigator.clipboard && navigator.clipboard.writeText(t.dataset.copy); toast('Key copied', 'ok'); });
-  },
-};
-// make the clipper's "vendor" for the demo catalog Atelier Lumière
-document.addEventListener('click', e => {
-  const btn = e.composedPath && e.composedPath().find(n => n && n.dataset && n.dataset.clip !== undefined);
-  if (btn && location.hash.startsWith('#/staff/clipper')) setTimeout(() => {
-    const root = document.getElementById('vh-clipper-root'); if (!root) return;
-    const sel = root.shadowRoot.querySelector('[data-f="supplier_id"]'); const opt = [...sel.options].find(o => /Lumi/.test(o.text));
-    if (opt) { sel.value = opt.value; sel.dispatchEvent(new Event('change')); }
-    const src = root.shadowRoot.querySelector('[data-f="source_url"]'); if (src) src.value = 'https://atelierlumiere.com/trade/fall-catalog';
-  }, 400);
-}, true);
 
 // =============== SETTINGS ===============
 const Settings = {
@@ -135,20 +58,18 @@ const Guide = {
         <tr><td><b>Live multi-user</b></td><td>Server-Sent Events push each change to all signed-in users instantly.</td></tr>`}
         <tr><td><b>Barcodes</b></td><td>html5-qrcode / ZXing + the browser BarcodeDetector for camera & image scans; keyboard-wedge capture for USB/Bluetooth scanners; JsBarcode renders UPC-A labels.</td></tr>
         <tr><td><b>Charts & type</b></td><td>Chart.js · Cormorant Garamond & Jost fonts (bundled for offline use).</td></tr>
-        <tr><td><b>Web Clipper</b></td><td>Chrome extension (Manifest V3) + bookmarklet + in-app reader sharing one clipper script.</td></tr>
         <tr><td><b>Starting data</b></td><td>Generated by simulating ~6 months of operations day by day through the same business logic (seasonality, Sunday closures, supplier reliability, scrap, returns, cycle counts).</td></tr></tbody></table></div>
         <div class="card"><div class="caps">One ledger, many views</div><h3>How the modules connect</h3>
           <div class="formula" style="line-height:2.1"><div><b>Sales / POS</b> → inventory ledger (sale, −qty @ WAC) → <b>P&L</b> revenue & COGS → <b>turnover</b></div><div><b>Returns</b> → ledger (+qty @ original cost) → sales returns & COGS reversal</div><div><b>Purchasing</b> receipt → ledger (+qty @ PO cost, re-averages WAC) → <b>valuation</b>, <b>payables</b>, <b>supplier scorecard</b></div>
           <div><b>Production</b> start → components issued; complete → finished goods @ rolled-up cost; scrap → expense</div><div><b>Sales history</b> → demand d, σ → <b>ROP, EOQ, periodic review</b></div><div><b>Open sales orders</b> × <b>BOM</b> − on hand − open POs → <b>MRP</b> planned orders → POs / work orders</div></div></div></div>
       <div class="card"><div class="caps">Required capabilities</div><h3>Where each one lives</h3><div class="table-wrap"><table class="t"><thead><tr><th>Capability</th><th>What to show</th><th>ERP concept</th></tr></thead><tbody>
         ${CAPS.map(([n, h, w, c]) => html`<tr><td class="strong"><a href="${h}" style="color:var(--wine)">${n}</a></td><td class="small">${w}</td><td class="small muted">${c}</td></tr>`)}
-        <tr><td class="strong"><a href="#/staff/clipper" style="color:var(--wine)">Wow · Web Clipper</a></td><td class="small">Hover an image on any vendor site → Clip → item created with SKU + barcode + optional PO. Also the manager dashboard’s live recommendations.</td><td class="small muted">Data capture at the source; procure-to-pay acceleration</td></tr></tbody></table></div></div>
+        <tr><td class="strong"><a href="#/shop" style="color:var(--wine)">Wow · Customer experience</a></td><td class="small">Room floor-plan planner on every product, checkout with pickup or delivery on open business days, saved cards, live notifications, seven languages and an installable phone app. Also the manager dashboard’s live recommendations.</td><td class="small muted">Omnichannel order-to-cash; customer self-service</td></tr></tbody></table></div></div>
       <div class="card" style="margin-top:22px"><div class="caps">Demo accounts</div><h3>Sign-in</h3><p class="small">Manager <span class="mono">manager@vitalityhome.com</span> · Associate <span class="mono">associate@vitalityhome.com</span> · Warehouse <span class="mono">warehouse@vitalityhome.com</span> — password <span class="mono">vitality</span>. Customer <span class="mono">emma.whitaker@example.com</span> — password <span class="mono">welcome</span>.</p></div></div>`;
   },
 };
 
 export function registerWorkspace() {
-  route(/^#\/staff\/clipper$/, Clipper, { layout: 'staff', nav: '#/staff/clipper', roles: STAFF });
   route(/^#\/staff\/settings$/, Settings, { layout: 'staff', nav: '#/staff/settings', roles: ['manager'] });
   route(/^#\/guide$/, Guide, { layout: () => (isStaff() ? 'staff' : 'store'), nav: '#/guide' });
 }

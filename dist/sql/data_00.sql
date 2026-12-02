@@ -15,8 +15,7 @@ INSERT INTO public.settings (key,value,label,grp) VALUES
 ('score_keep','88','Supplier score at or above = Keep','Suppliers'),
 ('score_watch','75','Supplier score at or above = Watch (below = Replace)','Suppliers'),
 ('team_members','Team member names — edit in Settings','Project team','Company'),
-('snapshot_date','2026-11-29','Demo history ends on (regenerating moves it to today)','System'),
-('clipper_api_key','vh_7783bdf2a4f96b99e5a26949','Clipper API key','Clipper');
+('snapshot_date','2026-11-29','Demo history ends on (regenerating moves it to today)','System');
 INSERT INTO public.users (id,email,name,role,password_hash,customer_id,created_at) VALUES
 (1,'manager@vitalityhome.com','Morgan Ellis','manager','36b78b924a34eecd479f3783fa0c0ba4:863e9170daa76956893fd33e13fe8b4b0d10e47d7f1b821db9411de70d99f462',NULL,'2026-11-29 20:59:34'),
 (2,'ops@vitalityhome.com','Jordan Pike','manager','0f6f72a3c32bc71fcd3b5e010506daa7:76222446ef2fcb3d6869b2dd036cb07d5e2e9ca3833b8488c25a672c8e6b15bf',NULL,'2026-11-29 20:59:34'),

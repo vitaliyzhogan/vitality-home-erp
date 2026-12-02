@@ -109,7 +109,6 @@ const ICONS = {
   sliders: '<path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/>',
   dollar: '<path d="M12 1v22M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>',
   chart: '<path d="M3 3v18h18"/><path d="m7 15 4-4 3 3 5-6"/>',
-  clip: '<path d="M6 3v12a4 4 0 0 0 8 0V6a2.5 2.5 0 0 0-5 0v9"/><path d="M18 8v7"/>',
   cog: '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 0 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 0 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 0 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 0 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>',
   book: '<path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/>',
   store: '<path d="M3 9 5 3h14l2 6M3 9v12h18V9M3 9h18M9 21v-6h6v6"/>',
@@ -231,7 +230,7 @@ const NAV = [
   ['Operations', [['box', 'Inventory', '#/staff/inventory'], ['tag', 'Items & Barcodes', '#/staff/items'], ['truck', 'Purchasing', '#/staff/purchasing'], ['star', 'Suppliers & Scorecards', '#/staff/suppliers'], ['tool', 'Production', '#/staff/production']]],
   ['Planning', [['grid', 'MRP', '#/staff/mrp'], ['sliders', 'Inventory Policy', '#/staff/policy']]],
   ['Insight', [['dollar', 'Finance', '#/staff/finance', 'manager'], ['chart', 'Reports', '#/staff/reports']]],
-  ['Workspace', [['clip', 'Web Clipper', '#/staff/clipper'], ['cog', 'Settings', '#/staff/settings', 'manager'], ['book', 'System Guide', '#/guide'], ['store', 'View Storefront', '#/']]],
+  ['Workspace', [['cog', 'Settings', '#/staff/settings', 'manager'], ['book', 'System Guide', '#/guide'], ['store', 'View Storefront', '#/']]],
 ];
 function staffLayout(active) {
   const u = state.user;
