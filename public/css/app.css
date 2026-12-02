@@ -725,3 +725,5 @@ html[lang^=de] .caps, html[lang^=ru] .caps { letter-spacing: .14em; }
 .so-disc { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-top: 14px; padding: 10px 12px; background: var(--stone); border-radius: var(--r); font-size: 13.5px; }
 .demo-card { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 12px; padding: 10px 12px; margin-bottom: 14px; background: #fffaf3; border: 1px dashed var(--brass); border-radius: var(--r); font-size: 12.5px; }
 .demo-card .mono { letter-spacing: .04em; }
+.mrp-exp { margin-top: 16px; padding: 12px 14px; border: 1px solid var(--rust-bg); background: #fdf6f3; border-radius: var(--r); }
+.mrp-exp ul { margin: 0; padding-left: 18px; font-size: 13px; line-height: 1.7; }

@@ -68,6 +68,7 @@ export const PATTERNS = [
   P('(\\S+) is not a working day \\((.+)\\)\\. Pick a weekday that isn.t a holiday\\.', '$1 不是工作日（$2）。请选择非节假日的工作日。', '$1 は営業日ではありません（$2）。祝日以外の平日を選んでください。', '$1은(는) 영업일이 아닙니다 ($2). 공휴일이 아닌 평일을 선택하세요.', '$1 no es un día laborable ($2). Elige un día entre semana que no sea festivo.', '$1 — нерабочий день ($2). Выберите будний день, не праздник.', '$1 ist kein Werktag ($2). Wählen Sie einen Wochentag, der kein Feiertag ist.'),
   P('(Deliveries|Pickups) can.t be scheduled on (.+?): (.+)\\. Choose a weekday that isn.t a holiday\\.', '无法在 $2 安排$1：$3。请选择非节假日的工作日。', '$2 には$1を予約できません：$3。祝日以外の平日を選んでください。', '$2에는 $1을(를) 예약할 수 없습니다: $3. 공휴일이 아닌 평일을 선택하세요.', 'No se pueden programar $1 el $2: $3. Elige un día entre semana que no sea festivo.', '$1 нельзя назначить на $2: $3. Выберите будний день, не праздник.', '$1 können nicht am $2 geplant werden: $3. Wählen Sie einen Wochentag, der kein Feiertag ist.'),
   P('Backorder (\\d+)', '缺货待补 $1', '取り寄せ $1', '이월 주문 $1', 'Pendiente $1', 'Под заказ $1', 'Rückstand $1'),
+  P('(\\$[\\d,.]+) fulfilled', '已履约 $1', '出荷済み $1', '이행 완료 $1', '$1 entregado', 'выполнено на $1', '$1 erfüllt'),
   P('(\\d+) categories', '$1 个类别', '$1 カテゴリー', '$1개 카테고리', '$1 categorías', 'категорий: $1', '$1 Kategorien'),
   P('(\\d+) pieces?', '$1 件', '$1 点', '$1개', '$1 piezas', 'товаров: $1', '$1 Stücke'),
   P('(\\d+) shown', '显示 $1 项', '$1 件表示', '$1개 표시', '$1 mostrados', 'показано: $1', '$1 angezeigt'),

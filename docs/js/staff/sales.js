@@ -19,7 +19,7 @@ const Dashboard = {
     return html`${pageHead('Manager dashboard', `Good ${hr < 12 ? 'morning' : hr < 17 ? 'afternoon' : 'evening'}, ${state.user.name.split(' ')[0]}`, html`Everything here is computed live from the ledger — ${date(d.today)}. Changes made by any user on any device appear instantly.`,
       html`<a class="btn ghost" href="#/staff/policy?tab=review">Periodic review</a><a class="btn" href="#/staff/mrp">Run MRP</a>`)}
       <div class="kpis">
-        <div class="kpi click" data-go="#/staff/orders"><div class="label">Sales today</div><div class="value">${money0(d.sales_today)}</div><div class="delta">${d.orders_today} orders fulfilled</div></div>
+        <div class="kpi click" data-go="#/staff/orders"><div class="label">Sales today</div><div class="value">${money0(d.booked_today ?? d.sales_today)}</div><div class="delta">${d.booked_orders_today ?? d.orders_today} orders · ${money0(d.sales_today)} fulfilled</div></div>
         <div class="kpi click wine" data-go="#/staff/finance"><div class="label">Net sales · 30 days</div><div class="value">${money0(d.last30.net_sales)}</div><div class="delta ${dSales >= 0 ? 'up' : 'down'}">${dSales >= 0 ? '▲' : '▼'} ${pct(Math.abs(dSales))} vs prior 30</div></div>
         <div class="kpi click sage" data-go="#/staff/finance"><div class="label">Gross margin · MTD</div><div class="value">${pct(d.mtd.gross_margin)}</div><div class="delta">${money0(d.mtd.gross_profit)} gross profit</div></div>
         <div class="kpi click slate" data-go="#/staff/finance?tab=valuation"><div class="label">Inventory at cost</div><div class="value">${money0(d.inventory_value)}</div><div class="delta">${money0(d.retail_value)} at retail</div></div>

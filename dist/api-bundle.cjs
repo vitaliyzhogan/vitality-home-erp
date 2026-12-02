@@ -1220,9 +1220,50 @@ async function mrp(opts = {}) {
   const supName = Object.fromEntries((await all("SELECT id, name FROM suppliers")).map((x) => [x.id, x.name]));
   function runGrid(rec) {
     const poh = zero(), net = zero(), por = zero(), rel = zero(), relDates = new Array(n).fill(null);
+    const beyond = (rec.beyond || []).map((b) => ({ ...b }));
+    rec.expedite = [];
+    for (const pg of rec.pegging) delete pg.left;
     let prev = rec.on_hand;
     for (let t = 0; t < n; t++) {
-      const avail = prev + rec.scheduled[t] - rec.gross[t];
+      let avail = prev + rec.scheduled[t] - rec.gross[t];
+      if (avail < 0) {
+        let short = -avail;
+        const needBy = t === 0 ? today2 : rec.need_dates[t] || buckets[t].start || today2;
+        const flag = (ref, qty, from) => {
+          const e = rec.expedite.find((x) => x.ref === ref);
+          if (e) {
+            e.qty = r4(e.qty + qty);
+            if (needBy < e.need_date) e.need_date = needBy;
+          } else rec.expedite.push({ ref, qty: r4(qty), from, to: buckets[t].label, need_date: needBy });
+          const pg = rec.pegging.find((x) => x.ref === ref && x.receipt);
+          if (pg) pg.expedite = true;
+        };
+        for (let u = t + 1; u < n && short > 1e-9; u++) {
+          if (rec.scheduled[u] <= 0) continue;
+          for (const pg of rec.pegging) {
+            if (short <= 1e-9) break;
+            if (!pg.receipt || pg.bucket !== u) continue;
+            pg.left = pg.left === void 0 ? pg.qty : pg.left;
+            const take = Math.min(pg.left, short, rec.scheduled[u]);
+            if (take <= 0) continue;
+            pg.left -= take;
+            rec.scheduled[u] -= take;
+            rec.scheduled[t] += take;
+            short -= take;
+            flag(pg.ref, take, buckets[u].label);
+          }
+        }
+        for (const b of beyond) {
+          if (short <= 1e-9) break;
+          const take = Math.min(b.qty, short);
+          if (take <= 0) continue;
+          b.qty -= take;
+          rec.scheduled[t] += take;
+          short -= take;
+          flag(b.ref, take, "after horizon");
+        }
+        avail = prev + rec.scheduled[t] - rec.gross[t];
+      }
       if (avail < 0) {
         net[t] = -avail;
         por[t] = lotSize(-avail, rec.lot_size);
@@ -1237,6 +1278,7 @@ async function mrp(opts = {}) {
       poh[t] = avail + por[t];
       prev = poh[t];
     }
+    for (const pg of rec.pegging) delete pg.left;
     Object.assign(rec, { projected: poh, net, planned_receipts: por, planned_releases: rel, release_dates: relDates });
     return rec;
   }
@@ -1273,9 +1315,15 @@ async function mrp(opts = {}) {
     }
     if (netParent) {
       const wos = await all(`SELECT number, status, due_date, qty_planned, qty_started FROM production_orders WHERE item_id=? AND status IN ('Planned','In Progress')`, [p.id]);
+      rec.beyond = [];
       for (const w of wos) {
         const i = idxOf(w.due_date);
-        if (i === null) continue;
+        if (i === null) {
+          const q = w.status === "Planned" ? w.qty_planned : w.qty_started;
+          rec.beyond.push({ ref: w.number, qty: q });
+          rec.pegging.push({ ref: w.number, customer: `Scheduled receipt (${w.status}) \u2014 due after the horizon`, qty: q, date: w.due_date, bucket: null, receipt: true });
+          continue;
+        }
         rec.scheduled[Math.max(1, i)] += w.status === "Planned" ? w.qty_planned : w.qty_started;
         rec.pegging.push({ ref: w.number, customer: `Scheduled receipt (${w.status})`, qty: w.status === "Planned" ? w.qty_planned : w.qty_started, date: w.due_date, bucket: Math.max(1, i), receipt: true });
       }
@@ -1341,17 +1389,24 @@ async function mrp(opts = {}) {
     }
   }
   for (const b of await all("SELECT DISTINCT component_id FROM boms")) comp(b.component_id);
-  const openLines = await all(`SELECT l.item_id, p.number, p.expected_date, l.qty_ordered-l.qty_received AS rem FROM po_lines l JOIN purchase_orders p ON p.id=l.po_id
-      WHERE p.status IN ('Order Sent','Partially Received') AND l.qty_ordered>l.qty_received`);
+  const openLines = await all(`SELECT l.item_id, p.number, p.status, p.expected_date, p.order_date, s.lead_time_days, l.qty_ordered-l.qty_received AS rem FROM po_lines l JOIN purchase_orders p ON p.id=l.po_id
+      LEFT JOIN suppliers s ON s.id=p.supplier_id WHERE p.status IN ('Draft','Order Sent','Partially Received') AND l.qty_ordered>l.qty_received`);
   const compRecs = Object.values(compMap).map((c) => {
     const pos = openLines.filter((x) => x.item_id === c.id);
+    c.beyond = [];
     for (const p of pos) {
-      let i = idxOf(p.expected_date);
-      if (i === null) continue;
+      const exp = p.status === "Draft" ? addDays(today2, p.lead_time_days || c.lead_time_days || 14) : p.expected_date;
+      const label = p.status === "Draft" ? "Draft PO (not sent yet)" : "Open PO (scheduled receipt)";
+      let i = idxOf(exp);
+      if (i === null) {
+        c.beyond.push({ ref: p.number, qty: p.rem });
+        c.pegging.push({ ref: p.number, customer: `${label} \u2014 due after the horizon`, qty: p.rem, date: exp, bucket: null, receipt: true });
+        continue;
+      }
       const late = i === 0;
       if (late) i = 1;
       c.scheduled[i] += p.rem;
-      c.pegging.push({ ref: p.number, customer: late ? "Open PO \u2014 overdue, expected this week" : "Open PO (scheduled receipt)", qty: p.rem, date: p.expected_date, bucket: i, receipt: true });
+      c.pegging.push({ ref: p.number, customer: late ? "Open PO \u2014 overdue, expected this week" : label, qty: p.rem, date: exp, bucket: i, receipt: true });
     }
     c.parents = [...c.parents];
     return runGrid(c);
@@ -1720,6 +1775,8 @@ async function dashboard() {
   const today2 = today();
   const mStart = today2.slice(0, 8) + "01";
   const pToday = await pnl(today2, today2), pMonth = await pnl(mStart, today2);
+  const booked = await get(`SELECT COALESCE(SUM(subtotal - discount),0) AS amount, COUNT(*) AS n FROM sales_orders
+    WHERE status <> 'Cancelled' AND channel <> 'Exchange' AND substr(order_date,1,10) = @t`, { t: today2 });
   const last30 = await pnl(addDays(today2, -29), today2), prev30 = await pnl(addDays(today2, -59), addDays(today2, -30));
   const pol = await policy();
   const reorder = pol.filter((p) => p.reorder_now).sort((a, b) => a.inventory_position / Math.max(1, a.reorder_point) - b.inventory_position / Math.max(1, b.reorder_point));
@@ -1744,6 +1801,8 @@ async function dashboard() {
     today: today2,
     sales_today: pToday.net_sales,
     orders_today: pToday.orders,
+    booked_today: r2(booked.amount),
+    booked_orders_today: booked.n,
     mtd: pMonth,
     last30,
     prev30,

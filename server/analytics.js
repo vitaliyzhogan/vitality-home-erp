@@ -112,9 +112,45 @@ async function mrp(opts = {}) {
 
   function runGrid(rec) {
     const poh = zero(), net = zero(), por = zero(), rel = zero(), relDates = new Array(n).fill(null);
+    // An order already placed (PO or work order) covers a shortage even when it is due later than the need
+    // or beyond the horizon: instead of suggesting a second order, MRP pulls that receipt in and flags it to expedite.
+    const beyond = (rec.beyond || []).map(b => ({ ...b }));
+    rec.expedite = []; for (const pg of rec.pegging) delete pg.left;
     let prev = rec.on_hand;
     for (let t = 0; t < n; t++) {
-      const avail = prev + rec.scheduled[t] - rec.gross[t];
+      let avail = prev + rec.scheduled[t] - rec.gross[t];
+      if (avail < 0) {
+        let short = -avail;
+        const needBy = t === 0 ? today : (rec.need_dates[t] || buckets[t].start || today);
+        // one line per order: pulling the same order in for several weeks adds to its quantity
+        const flag = (ref, qty, from) => {
+          const e = rec.expedite.find(x => x.ref === ref);
+          if (e) { e.qty = U.r4(e.qty + qty); if (needBy < e.need_date) e.need_date = needBy; }
+          else rec.expedite.push({ ref, qty: U.r4(qty), from, to: buckets[t].label, need_date: needBy });
+          const pg = rec.pegging.find(x => x.ref === ref && x.receipt); if (pg) pg.expedite = true;
+        };
+        for (let u = t + 1; u < n && short > 1e-9; u++) {
+          if (rec.scheduled[u] <= 0) continue;
+          // split what is pulled in across the actual orders due in week u
+          for (const pg of rec.pegging) {
+            if (short <= 1e-9) break;
+            if (!pg.receipt || pg.bucket !== u) continue;
+            pg.left = pg.left === undefined ? pg.qty : pg.left;
+            const take = Math.min(pg.left, short, rec.scheduled[u]);
+            if (take <= 0) continue;
+            pg.left -= take; rec.scheduled[u] -= take; rec.scheduled[t] += take; short -= take;
+            flag(pg.ref, take, buckets[u].label);
+          }
+        }
+        for (const b of beyond) {
+          if (short <= 1e-9) break;
+          const take = Math.min(b.qty, short);
+          if (take <= 0) continue;
+          b.qty -= take; rec.scheduled[t] += take; short -= take;
+          flag(b.ref, take, 'after horizon');
+        }
+        avail = prev + rec.scheduled[t] - rec.gross[t];
+      }
       if (avail < 0) {
         net[t] = -avail;
         por[t] = lotSize(-avail, rec.lot_size);
@@ -129,6 +165,7 @@ async function mrp(opts = {}) {
       poh[t] = avail + por[t];
       prev = poh[t];
     }
+    for (const pg of rec.pegging) delete pg.left;
     Object.assign(rec, { projected: poh, net, planned_receipts: por, planned_releases: rel, release_dates: relDates });
     return rec;
   }
@@ -153,9 +190,10 @@ async function mrp(opts = {}) {
     }
     if (netParent) {
       const wos = await db.all(`SELECT number, status, due_date, qty_planned, qty_started FROM production_orders WHERE item_id=? AND status IN ('Planned','In Progress')`, [p.id]);
+      rec.beyond = [];
       for (const w of wos) {
         const i = idxOf(w.due_date);
-        if (i === null) continue;
+        if (i === null) { const q = w.status === 'Planned' ? w.qty_planned : w.qty_started; rec.beyond.push({ ref: w.number, qty: q }); rec.pegging.push({ ref: w.number, customer: `Scheduled receipt (${w.status}) — due after the horizon`, qty: q, date: w.due_date, bucket: null, receipt: true }); continue; }
         rec.scheduled[Math.max(1, i)] += w.status === 'Planned' ? w.qty_planned : w.qty_started;
         rec.pegging.push({ ref: w.number, customer: `Scheduled receipt (${w.status})`, qty: w.status === 'Planned' ? w.qty_planned : w.qty_started, date: w.due_date, bucket: Math.max(1, i), receipt: true });
       }
@@ -208,17 +246,21 @@ async function mrp(opts = {}) {
   }
   // make sure every BOM component appears, even with zero demand
   for (const b of await db.all('SELECT DISTINCT component_id FROM boms')) comp(b.component_id);
-  const openLines = await db.all(`SELECT l.item_id, p.number, p.expected_date, l.qty_ordered-l.qty_received AS rem FROM po_lines l JOIN purchase_orders p ON p.id=l.po_id
-      WHERE p.status IN ('Order Sent','Partially Received') AND l.qty_ordered>l.qty_received`);
+  const openLines = await db.all(`SELECT l.item_id, p.number, p.status, p.expected_date, p.order_date, s.lead_time_days, l.qty_ordered-l.qty_received AS rem FROM po_lines l JOIN purchase_orders p ON p.id=l.po_id
+      LEFT JOIN suppliers s ON s.id=p.supplier_id WHERE p.status IN ('Draft','Order Sent','Partially Received') AND l.qty_ordered>l.qty_received`);
   const compRecs = Object.values(compMap).map(c => {
     const pos = openLines.filter(x => x.item_id === c.id);
+    c.beyond = [];
     for (const p of pos) {
-      let i = idxOf(p.expected_date);
-      if (i === null) continue;
+      // a draft PO isn't sent yet: expect it one lead time from today
+      const exp = p.status === 'Draft' ? U.addDays(today, p.lead_time_days || c.lead_time_days || 14) : p.expected_date;
+      const label = p.status === 'Draft' ? 'Draft PO (not sent yet)' : 'Open PO (scheduled receipt)';
+      let i = idxOf(exp);
+      if (i === null) { c.beyond.push({ ref: p.number, qty: p.rem }); c.pegging.push({ ref: p.number, customer: `${label} — due after the horizon`, qty: p.rem, date: exp, bucket: null, receipt: true }); continue; }
       const late = i === 0;
       if (late) i = 1; // overdue receipts are assumed to arrive this week
       c.scheduled[i] += p.rem;
-      c.pegging.push({ ref: p.number, customer: late ? 'Open PO — overdue, expected this week' : 'Open PO (scheduled receipt)', qty: p.rem, date: p.expected_date, bucket: i, receipt: true });
+      c.pegging.push({ ref: p.number, customer: late ? 'Open PO — overdue, expected this week' : label, qty: p.rem, date: exp, bucket: i, receipt: true });
     }
     c.parents = [...c.parents];
     return runGrid(c);
@@ -467,6 +509,10 @@ async function dashboard() {
   const today = U.today();
   const mStart = today.slice(0, 8) + '01';
   const pToday = await pnl(today, today), pMonth = await pnl(mStart, today);
+  // everything sold today (POS + online + sales orders, before tax, net of discounts) — a sale counts the moment it is
+  // placed. Revenue in the P&L is still recognised when the order is fulfilled (picked up / delivered).
+  const booked = await db.get(`SELECT COALESCE(SUM(subtotal - discount),0) AS amount, COUNT(*) AS n FROM sales_orders
+    WHERE status <> 'Cancelled' AND channel <> 'Exchange' AND substr(order_date,1,10) = @t`, { t: today });
   const last30 = await pnl(U.addDays(today, -29), today), prev30 = await pnl(U.addDays(today, -59), U.addDays(today, -30));
   const pol = await policy();
   const reorder = pol.filter(p => p.reorder_now).sort((a, b) => a.inventory_position / Math.max(1, a.reorder_point) - b.inventory_position / Math.max(1, b.reorder_point));
@@ -488,7 +534,7 @@ async function dashboard() {
   for (const p of pol.filter(p => Math.abs(p.rop_recommended - p.reorder_point) >= Math.max(2, p.reorder_point * 0.25)).slice(0, 4)) recs.push({ type: 'policy', text: `Update ${p.name} reorder point ${p.reorder_point} → ${p.rop_recommended} (demand changed)`, item_id: p.id });
   for (const c of cards.filter(c => c.verdict === 'Replace' || c.verdict === 'Watch')) recs.push({ type: 'supplier', text: `${c.name}: score ${c.score} (${c.verdict}) — on-time ${Math.round(c.on_time_rate * 100)}%, fill ${Math.round(c.fill_rate * 100)}%`, supplier_id: c.id });
   return {
-    today, sales_today: pToday.net_sales, orders_today: pToday.orders, mtd: pMonth, last30, prev30,
+    today, sales_today: pToday.net_sales, orders_today: pToday.orders, booked_today: U.r2(booked.amount), booked_orders_today: booked.n, mtd: pMonth, last30, prev30,
     inventory_value: val.total, retail_value: val.retail_value, turnover: turn, open_orders: openOrders, backorders,
     reorder_count: reorder.length, reorder: reorder.slice(0, 8), late_pos: latePOs, open_pos: openPOs, payables_due: due7,
     trend, recommendations: recs, mrp_late: mrpRes.suggestions.filter(s => s.late).length, mrp_actions: mrpRes.suggestions.length,

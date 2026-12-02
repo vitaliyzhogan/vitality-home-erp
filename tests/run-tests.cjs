@@ -144,7 +144,10 @@ async function run() {
   const cat = await C.get('/api/catalog');
   ok(cat.every(i => i.availability.length === 3), 'catalog shows availability at each sellable location');
   const bd1 = cal.nextBusinessDay(today(), 1);
+  const dashA = await M.get('/api/dashboard');
   const pick = await C.post('/api/store/orders', { location_id: SHW, requested_date: bd1, lines: [{ item_id: bySku('VH-TXT-907').id, qty: 1 }] });
+  const dashB = await M.get('/api/dashboard');
+  ok(near(dashB.booked_today - dashA.booked_today, pick.subtotal - pick.discount) && dashB.booked_orders_today === dashA.booked_orders_today + 1 && near(dashB.sales_today, dashA.sales_today), 'dashboard "Sales today" goes up the moment an online order is placed (revenue still recognised at fulfillment)');
   ok(pick.channel === 'Online Pickup' && pick.customer_name === 'Emma Whitaker' && pick.payment_status === 'Due at pickup', 'customer places a pickup order, pay at pickup');
   ok((await C.get('/api/store/orders')).some(o => o.id === pick.id), 'customer sees order status');
   ok((await C.post(`/api/store/orders/${pick.id}/cancel`)).status === 'Cancelled', 'customer cancels their own order');
@@ -334,6 +337,27 @@ async function run() {
   ok(mrp.suggestions.some(s => s.level === 1), 'component purchase suggestions generated');
   const sched = mrp.components.find(c => c.scheduled.some(x => x > 0));
   ok(!!sched, 'open purchase orders appear as scheduled receipts');
+
+  // placing the suggested order clears its action message (also when the order is due later than needed)
+  const mrA = await M.get('/api/mrp');
+  const psug = mrA.suggestions.find(x => x.level > 0 && x.supplier_id);
+  if (psug) {
+    const pit = await M.get(`/api/items/${psug.item_id}`);
+    const firstQty = Math.ceil(psug.qty), allQty = Math.ceil(mrA.suggestions.filter(x => x.item_id === psug.item_id).reduce((a, x) => a + x.qty, 0));
+    await M.post('/api/pos', { supplier_id: psug.supplier_id, location_id: WHS, lines: [{ item_id: psug.item_id, qty: firstQty, unit_cost: pit.avg_cost }], send: false });
+    const mrB = await M.get('/api/mrp');
+    ok(mrB.suggestions.filter(x => x.item_id === psug.item_id).length === mrA.suggestions.filter(x => x.item_id === psug.item_id).length - 1, 'placing the suggested PO (even as a draft) removes that action message');
+    if (allQty > firstQty) await M.post('/api/pos', { supplier_id: psug.supplier_id, location_id: WHS, lines: [{ item_id: psug.item_id, qty: allQty - firstQty, unit_cost: pit.avg_cost }], send: true });
+    ok(!(await M.get('/api/mrp')).suggestions.some(x => x.item_id === psug.item_id), 'once every need is ordered, the item has no action messages left');
+    ok((await M.get('/api/mrp')).components.every(c => new Set(c.expedite.map(e => e.ref)).size === c.expedite.length), 'each order is listed once under expedite');
+  } else ok(true, 'placing the suggested PO removes it from MRP action messages (no PO suggestion to test)');
+  const wsug = (await M.get('/api/mrp')).suggestions.find(x => x.level === 0);
+  if (wsug) {
+    await M.post('/api/production', { item_id: wsug.item_id, qty_planned: wsug.qty, due_date: addDays(wsug.need_date, 35), notes: 'test: due late' });
+    const mrW = await M.get('/api/mrp');
+    ok(!mrW.suggestions.some(x => x.item_id === wsug.item_id && x.level === 0), 'a work order due later than needed still clears the action (flagged to expedite)');
+    ok(mrW.parents.find(x => x.id === wsug.item_id).expedite.length > 0, 'late order is listed under "Already ordered — expedite"');
+  }
 
   section('Financial reporting & live updates');
   const t0 = await M.get(`/api/finance/turnover?from=${addDays(today(), -179)}&to=${today()}`);

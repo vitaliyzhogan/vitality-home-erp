@@ -106,7 +106,7 @@ Item barcodes stay the same after a reset, so labels you've already printed keep
 ```
 npm test
 ```
-This starts a fresh copy of the system on a temporary database and runs **139 end-to-end checks** through the real API. It covers every required capability, including the math:
+This starts a fresh copy of the system on a temporary database and runs **145 end-to-end checks** through the real API. It covers every required capability, including the math:
 - WAC
 - ROP = d·L + z·σ·√L
 - EOQ = √(2DS/H)
@@ -170,5 +170,5 @@ This starts a fresh copy of the system on a temporary database and runs **139 en
 ```
 server/      db.js (schema) · services.js (transactions) · analytics.js (policy, MRP, finance, scorecards) · seed.js (simulation) · server.js (API)
 public/      index.html · css/app.css · js/ (core, store, staff/*) · vendor/ · fonts/
-tests/run-tests.js   139 end-to-end checks
+tests/run-tests.js   145 end-to-end checks
 ```
