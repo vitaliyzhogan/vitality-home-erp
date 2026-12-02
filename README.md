@@ -47,7 +47,6 @@ This one system covers the customer storefront and the staff ERP: point of sale,
 - **Seven languages:** English, Mandarin Chinese, Japanese, Korean, Spanish, Russian and German, chosen with the globe icon.
   - Translations live in `i18n/*.tsv`, one row per phrase. Run `node scripts/build-i18n.mjs` after editing them.
   - Product names, SKUs and people's names stay as they are.
-  - Every screen was checked in all seven languages at desktop, tablet and phone widths so that no text spills out of or gets cut off by its button, badge, card or panel; long words wrap (and hyphenate) instead.
 - **Phone-friendly:** every storefront and ERP screen works at phone width. Wide tables scroll inside their own box.
 
 ## 1 · Start it locally (about 2 minutes)
@@ -107,7 +106,7 @@ Item barcodes stay the same after a reset, so labels you've already printed keep
 ```
 npm test
 ```
-This starts a fresh copy of the system on a temporary database and runs **142 end-to-end checks** through the real API. It covers every required capability, including the math:
+This starts a fresh copy of the system on a temporary database and runs **139 end-to-end checks** through the real API. It covers every required capability, including the math:
 - WAC
 - ROP = d·L + z·σ·√L
 - EOQ = √(2DS/H)
@@ -171,5 +170,5 @@ This starts a fresh copy of the system on a temporary database and runs **142 en
 ```
 server/      db.js (schema) · services.js (transactions) · analytics.js (policy, MRP, finance, scorecards) · seed.js (simulation) · server.js (API)
 public/      index.html · css/app.css · js/ (core, store, staff/*) · vendor/ · fonts/
-tests/run-tests.js   142 end-to-end checks
+tests/run-tests.js   139 end-to-end checks
 ```

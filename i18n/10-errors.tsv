@@ -54,23 +54,3 @@ Saturday	星期六	土曜日	토요일	sábado	суббота	Samstag
 Sunday	星期日	日曜日	일요일	domingo	воскресенье	Sonntag
 Ready	可取货	準備完了	준비됨	Listo	Готово	Bereit
 Deposit on file	已存定金	登録済みの手付金	등록된 보증금	Depósito registrado	Предоплата внесена	Hinterlegte Anzahlung
-Already ordered — expedite	已下单 — 需催货	発注済み — 納期の前倒しを依頼	이미 주문함 — 납기 앞당기기	Ya pedido: hay que agilizarlo	Уже заказано — ускорить	Bereits bestellt — beschleunigen
-These needs are covered by an order you already placed, but it is due later than needed. Ask the supplier or workroom to deliver sooner.	这些需求已由您下的订单覆盖，但到货晚于需要日期。请联系供应商或工作室提前交付。	これらの必要量は発注済みの注文でまかなえますが、納期が必要日より遅れています。仕入先または工房に前倒しを依頼してください。	이미 넣은 주문으로 충당되지만 필요한 날짜보다 늦게 도착합니다. 공급업체나 작업실에 더 빨리 납품해 달라고 요청하세요.	Un pedido que ya hiciste cubre estas necesidades, pero llega más tarde de lo necesario. Pide al proveedor o al taller que entregue antes.	Эти потребности покрыты уже размещённым заказом, но он придёт позже нужного срока. Попросите поставщика или мастерскую поставить раньше.	Diese Bedarfe deckt eine bereits erteilte Bestellung, sie kommt aber später als benötigt. Bitten Sie Lieferant oder Werkstatt um frühere Lieferung.
-needed	需要日期	必要日	필요일	necesario el	нужно к	benötigt am
-Draft PO (not sent yet)	采购单草稿（尚未发送）	下書きの発注（未送信）	구매 주문 초안 (미발송)	Orden de compra en borrador (sin enviar)	Черновик заказа (не отправлен)	Bestellentwurf (noch nicht gesendet)
-due after the horizon	到期日晚于计划期	計画期間より後に到着	계획 기간 이후 도착	llega después del horizonte	придёт после горизонта планирования	fällig nach dem Horizont
-BOM updated	物料清单已更新	部品表を更新	BOM 수정됨	Lista de materiales actualizada	Спецификация изменена	Stückliste aktualisiert
-Customer added	已添加客户	顧客を追加	고객 추가됨	Cliente añadido	Клиент добавлен	Kunde hinzugefügt
-PO cancelled	采购单已取消	発注を取り消し	구매 주문 취소됨	Orden de compra cancelada	Заказ поставщику отменён	Bestellung storniert
-PO closed	采购单已结束	発注を完了	구매 주문 종료됨	Orden de compra cerrada	Заказ поставщику закрыт	Bestellung abgeschlossen
-Reorder points updated	再订货点已更新	発注点を更新	재주문점 수정됨	Puntos de pedido actualizados	Точки заказа обновлены	Meldebestände aktualisiert
-Settings changed	设置已更改	設定を変更	설정 변경됨	Ajustes modificados	Настройки изменены	Einstellungen geändert
-Supplier added	已添加供应商	仕入先を追加	공급업체 추가됨	Proveedor añadido	Поставщик добавлен	Lieferant hinzugefügt
-Supplier paid	已付款给供应商	仕入先に支払い	공급업체 지급 완료	Proveedor pagado	Оплата поставщику	Lieferant bezahlt
-Supplier updated	供应商已更新	仕入先を更新	공급업체 수정됨	Proveedor actualizado	Поставщик изменён	Lieferant aktualisiert
-Work order cancelled	工单已取消	作業指示を取り消し	작업 지시 취소됨	Orden de trabajo cancelada	Производственный заказ отменён	Fertigungsauftrag storniert
-Work order created	已创建工单	作業指示を作成	작업 지시 생성됨	Orden de trabajo creada	Производственный заказ создан	Fertigungsauftrag angelegt
-Exchange processed	已处理换货	交換を処理	교환 처리됨	Cambio procesado	Обмен оформлен	Umtausch bearbeitet
-PO drafted	已起草采购单	発注の下書きを作成	구매 주문 초안 작성됨	Orden de compra en borrador	Черновик заказа создан	Bestellentwurf erstellt
-Item clipped	已剪藏商品	商品を取り込み	상품 가져옴	Artículo capturado	Товар добавлен	Artikel übernommen
-Inventory transfer	库存调拨	在庫移動	재고 이동	Traslado de inventario	Перемещение остатков	Umlagerung
