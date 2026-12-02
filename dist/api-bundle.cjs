@@ -258,7 +258,8 @@ var REASONS = {
     { code: "FND", label: "Found stock" },
     { code: "QC-WO", label: "Quality hold write-off (unrepairable)" },
     { code: "RTV", label: "Returned to vendor" },
-    { code: "SMP", label: "Moved to design sample library" }
+    { code: "SMP", label: "Moved to design sample library" },
+    { code: "OPEN", label: "Opening stock (new item)" }
   ],
   return: [
     { code: "CR-MIND", label: "Customer changed mind", quality: false },
@@ -889,13 +890,29 @@ async function nextSku(category) {
   const max = Math.max(0, ...skus.map((r) => parseInt(r.sku.slice(7), 10) || 0));
   return `VH-${pfx}-${Math.max(max + 1, 100 + 1)}`;
 }
+function cleanSku(v) {
+  const sku = String(v).trim().toUpperCase().replace(/\s+/g, "-");
+  if (!/^[A-Z0-9][A-Z0-9-]{1,31}$/.test(sku)) throw bad2("SKU can use letters, numbers and dashes (2\u201332 characters)");
+  return sku;
+}
+function cleanBarcode(v) {
+  const code = String(v).trim().replace(/\s+/g, "");
+  if (!/^\d{8,14}$/.test(code)) throw bad2("Barcode must be 8\u201314 digits");
+  return code;
+}
 async function createItem(p, ctx) {
   return await tx(async () => {
-    if (!p.name) throw bad2("Item name is required");
+    if (!p.name || !String(p.name).trim()) throw bad2("Item name is required");
     const category = p.category || "Decor";
     const seq = (await val("SELECT COALESCE(MAX(id),0) FROM items") || 0) + 1;
-    const sku = p.sku && String(p.sku).trim() ? String(p.sku).trim().toUpperCase() : await nextSku(category);
-    if (await val("SELECT id FROM items WHERE sku=?", [sku])) throw bad2(`SKU ${sku} already exists`);
+    const sku = p.sku && String(p.sku).trim() ? cleanSku(p.sku) : await nextSku(category);
+    if (await val("SELECT id FROM items WHERE upper(sku)=?", [sku])) throw bad2(`SKU ${sku} already exists`);
+    if (p.cost !== void 0 && p.cost !== "" && !(Number(p.cost) >= 0)) throw bad2("Unit cost must be 0 or more");
+    if (p.price !== void 0 && p.price !== "" && p.price !== null && !(Number(p.price) >= 0)) throw bad2("Price must be 0 or more");
+    if (p.barcode && String(p.barcode).trim()) {
+      p.barcode = cleanBarcode(p.barcode);
+      if (await val("SELECT id FROM items WHERE barcode=?", [p.barcode])) throw bad2(`Barcode ${p.barcode} is already used by another item`);
+    }
     let barcode = p.barcode && String(p.barcode).trim() ? String(p.barcode).trim() : makeUpc(seq);
     while (await val("SELECT id FROM items WHERE barcode=?", [barcode])) barcode = makeUpc(seq + Math.floor(Math.random() * 9e4));
     const sup = p.supplier_id ? await get("SELECT * FROM suppliers WHERE id=?", [p.supplier_id]) : null;
@@ -927,6 +944,14 @@ async function createItem(p, ctx) {
     });
     for (const l of await all("SELECT id FROM locations")) await setQty(id, l.id, 0);
     await log(ctx, "Item created", `${sku} \xB7 ${p.name}`);
+    const oq = Number(p.opening_qty || 0);
+    if (oq) {
+      if (!(oq > 0) || !Number.isInteger(oq)) throw bad2("Opening stock must be a whole number");
+      const loc = await getLoc(p.opening_location_id);
+      await setQty(id, loc.id, oq);
+      await postTxn({ item_id: id, location_id: loc.id, qty: oq, unit_cost: cost, type: "adjust", reason_code: "OPEN", note: "Opening stock", ref_type: "adjustment" }, ctx);
+      await log(ctx, "Inventory adjustment", `+${oq} \xD7 ${p.name} at ${loc.name} (Opening stock (new item))`);
+    }
     return await get("SELECT * FROM items WHERE id=?", [id]);
   });
 }
@@ -934,12 +959,25 @@ function artFor(category) {
   return { Sofas: "sofa", Sectionals: "sectional", Chairs: "chair", Tables: "coffee-table", "Side Tables": "side-table", Nightstands: "nightstand", Dressers: "dresser", Beds: "bed", Cabinets: "cabinet", Bookshelves: "bookshelf", Benches: "bench", Lighting: "table-lamp", Rugs: "rug", "Wall Art": "art", Mirrors: "mirror", Baskets: "basket", Books: "books", Decor: "vase", Textiles: "throw", Window: "drapery", "Styling Kits": "kit", Components: "hardware" }[category] || "vase";
 }
 async function updateItem(id, p, ctx) {
+  const cur = await getItem(id);
   const allowed = ["name", "category", "description", "supplier_id", "price", "reorder_point", "safety_stock", "lead_time_days", "dimensions", "finish", "fabric", "image", "active", "sellable", "lot_size"];
   const upd = {};
   for (const k of allowed) if (p[k] !== void 0) upd[k] = p[k];
+  if (upd.name !== void 0 && !String(upd.name).trim()) throw bad2("Item name is required");
   if (upd.price !== void 0 && !(Number(upd.price) >= 0)) throw bad2("Price must be 0 or more");
+  if (p.sku !== void 0 && String(p.sku).trim() && cleanSku(p.sku) !== cur.sku) {
+    const sku = cleanSku(p.sku);
+    if (await val("SELECT id FROM items WHERE upper(sku)=? AND id<>?", [sku, id])) throw bad2(`SKU ${sku} already exists`);
+    upd.sku = sku;
+  }
+  if (p.barcode !== void 0 && String(p.barcode).trim() && String(p.barcode).trim() !== cur.barcode) {
+    const code = cleanBarcode(p.barcode);
+    if (await val("SELECT id FROM items WHERE barcode=? AND id<>?", [code, id])) throw bad2(`Barcode ${code} is already used by another item`);
+    upd.barcode = code;
+  }
+  if (!Object.keys(upd).length) return cur;
   await update("items", id, upd);
-  await log(ctx, "Item updated", `${(await getItem(id)).sku} \xB7 ${Object.keys(upd).join(", ")}`);
+  await log(ctx, "Item updated", upd.sku ? `${cur.sku} \u2192 ${upd.sku} \xB7 ${Object.keys(upd).join(", ")}` : `${cur.sku} \xB7 ${Object.keys(upd).join(", ")}`);
   return await getItem(id);
 }
 async function saveSupplier(p, ctx) {
@@ -1890,11 +1928,31 @@ function createApp(opts = {}) {
     return { token, user: { id, name, email, role: "customer", customer_id: c.id } };
   }));
   app.get("/api/auth/me", h(async (req) => ({ user: req.user })));
-  app.get("/api/auth/demo-accounts", h(async () => ({
-    staff: await all("SELECT email, name, role FROM users WHERE role<>'customer' ORDER BY role DESC, id"),
-    customers: await all("SELECT email, name FROM users WHERE role='customer' ORDER BY id LIMIT 4"),
-    passwords: { staff: "vitality", customer: "welcome" }
-  })));
+  const DEMO_PW = { staff: "vitality", customer: "welcome" };
+  app.get("/api/auth/demo-accounts", h(async () => {
+    const keep = (rows, pw) => rows.filter((u) => verifyPassword(pw, u.password_hash)).map(({ password_hash, ...u }) => u);
+    return {
+      staff: keep(await all("SELECT email, name, role, password_hash FROM users WHERE role='associate' ORDER BY id LIMIT 6"), DEMO_PW.staff),
+      customers: keep(await all("SELECT email, name, password_hash FROM users WHERE role='customer' ORDER BY id LIMIT 4"), DEMO_PW.customer),
+      passwords: DEMO_PW,
+      needs_manager: !await val("SELECT COUNT(*) FROM users WHERE role='manager'")
+    };
+  }));
+  app.post("/api/auth/setup", h(async (req, res) => {
+    const b = req.body || {};
+    if (await val("SELECT COUNT(*) FROM users WHERE role='manager'")) throw new HttpError(403, "A manager account already exists \u2014 ask a manager to add you under Settings \u2192 Users");
+    const name = String(b.name || "").trim(), email = String(b.email || "").trim().toLowerCase(), pw = String(b.password || "");
+    if (name.length < 2) throw bad("Enter your name");
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) throw bad("Enter a valid email address");
+    if (pw.length < 8) throw bad("Password must be at least 8 characters");
+    if (await val("SELECT id FROM users WHERE lower(email)=lower(?)", [email])) throw bad("An account with that email already exists");
+    const id = await insert("users", { email, name, role: "manager", password_hash: hashPassword(pw), created_at: nowTs() });
+    await log({ user: { id, name } }, "User added", `${name} (manager) \u2014 first-run setup`);
+    const token = await createSession(id);
+    scheduleSave();
+    res.setHeader("Set-Cookie", `vh_token=${token}; Path=/; HttpOnly; SameSite=Lax; Max-Age=2592000`);
+    return { token, user: { id, name, email, role: "manager", customer_id: null } };
+  }));
   app.get("/api/meta", h(async (req) => {
     const isStaff = req.user && STAFF.includes(req.user.role);
     return {
@@ -1947,6 +2005,15 @@ function createApp(opts = {}) {
     const [av, sold] = await Promise.all([availabilityMap(items.map((i) => i.id)), soldMap()]);
     const ranked = items.map((i) => i.id).sort((a, b) => (sold[b] || 0) - (sold[a] || 0));
     return items.map((i) => ({ ...i, availability: av[i.id], available: av[i.id].reduce((s, a) => s + a.available, 0), sold_90d: sold[i.id] || 0, best_rank: (sold[i.id] || 0) > 0 ? ranked.indexOf(i.id) + 1 : null }));
+  }));
+  app.get("/api/store/lookup", h(async (req) => {
+    const code = String(req.query.code || "").trim().replace(/\s+/g, "");
+    if (!code) throw bad("Scan or type a barcode");
+    const q = "SELECT id, name, sellable FROM items WHERE active=1 AND ";
+    const it = await get(q + "(barcode=? OR upper(sku)=upper(?))", [code, code]) || (code.length === 13 && code.startsWith("0") ? await get(q + "barcode=?", [code.slice(1)]) : null) || (code.length === 11 ? await get(q + "substr(barcode,1,11)=?", [code]) : null);
+    if (!it) throw new HttpError(404, `No product matches "${code}"`);
+    if (!it.sellable) throw new HttpError(404, `${it.name} isn't sold in the store`);
+    return { id: it.id, name: it.name };
   }));
   app.get("/api/catalog/:id", h(async (req) => {
     const i = await get(`SELECT id, sku, barcode, name, category, kind, price, description, dimensions, finish, fabric, art, image, lead_time_days, uom FROM items WHERE id=? AND active=1`, [req.params.id]);
@@ -2320,10 +2387,12 @@ function createApp(opts = {}) {
     await log(ctx(req), "Settings changed", Object.keys(req.body || {}).join(", "));
     return { ok: true, message: "Settings saved" };
   }));
-  app.get("/api/users", manager, h(async () => await all("SELECT u.id, u.email, u.name, u.role, c.name AS customer FROM users u LEFT JOIN customers c ON c.id=u.customer_id ORDER BY u.role, u.name")));
+  app.get("/api/users", manager, h(async () => await all("SELECT u.id, u.email, u.name, u.role, c.name AS customer FROM users u LEFT JOIN customers c ON c.id=u.customer_id WHERE u.role<>'former' ORDER BY u.role, u.name")));
   app.post("/api/users", manager, mut("users", async (req) => {
     const b = req.body || {};
     if (!b.email || !b.name || !b.password || !["manager", "associate"].includes(b.role)) throw bad("Name, email, password and role (manager/associate) are required");
+    if (String(b.password).length < 8) throw bad("Password must be at least 8 characters");
+    b.email = String(b.email).trim().toLowerCase();
     if (await val("SELECT id FROM users WHERE lower(email)=lower(?)", [b.email])) throw bad("Email already in use");
     await insert("users", { email: b.email, name: b.name, role: b.role, password_hash: hashPassword(b.password), created_at: nowTs() });
     await log(ctx(req), "User added", `${b.name} (${b.role})`);

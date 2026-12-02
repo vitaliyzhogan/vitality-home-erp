@@ -15,7 +15,7 @@ const Inventory = {
     const qcRows = inv.rows.filter(r => r.qty[qcId] > 0);
     setScanHandler(tab === 'station' ? stationScan : code => GET(`/api/items/lookup?code=${encodeURIComponent(code)}`).then(it => open.item(it.id)).catch(errToast));
     const head = pageHead('Operations', 'Inventory', 'On-hand quantity by item and location, transfers, cycle counts and adjustments with reason codes, quality hold and the full inventory ledger.',
-      html`<button class="btn ghost" data-xfer>Transfer</button><a class="btn" href="#/staff/inventory?tab=station">${icon('scan')} Scan station</a>`);
+      html`<button class="btn ghost" data-xfer>Transfer</button><a class="btn ghost" href="#/staff/inventory?tab=station">${icon('scan')} Scan station</a><button class="btn" data-newprod>${icon('plus')} Add product</button>`);
     const t = tabs('#/staff/inventory', tab, [['onhand', 'On hand by location'], ['station', 'Scan to receive / count / adjust'], ['qc', 'Quality hold', qcRows.length], ['ledger', 'Ledger']]);
     if (tab === 'station') return html`${head}${t}${stationHTML()}`;
     if (tab === 'qc') return html`${head}${t}<div class="card flat"><p class="muted">Items returned for quality failures are held here (not sellable). Inspect, then repair & return to stock (transfer) or write off with a reason code.</p>
@@ -42,6 +42,7 @@ const Inventory = {
   after(view, params) {
     const tab = params.tab || 'onhand';
     $('[data-xfer]', view).addEventListener('click', () => pickItem({ title: 'Transfer which item?', onPick: it => transferDialog(it, render) }));
+    const np = $('[data-newprod]', view); if (np) np.addEventListener('click', () => editItem(null, it => { render(); open.item(it.id); }));
     if (tab === 'onhand') {
       $('[data-cat]', view).addEventListener('change', e => go(`#/staff/inventory?cat=${encodeURIComponent(e.target.value)}`));
       $('[data-s]', view).addEventListener('submit', e => { e.preventDefault(); go(`#/staff/inventory?q=${encodeURIComponent(e.target.q.value)}`); });
@@ -126,7 +127,7 @@ const Items = {
     const tab = params.tab || 'items';
     const items = await allItems(true);
     const head = pageHead('Item master', 'Items & Barcodes', `${items.length} SKUs. Every item carries a UPC barcode — print labels, stick them on pieces, and scan them anywhere in the system.`,
-      html`<button class="btn ghost" data-labels>${icon('print')} Print labels${sel.size ? ` (${sel.size})` : ' (all)'}</button><button class="btn" data-new>${icon('plus')} New item</button>`);
+      html`<button class="btn ghost" data-labels>${icon('print')} Print labels${sel.size ? ` (${sel.size})` : ' (all)'}</button><button class="btn" data-new>${icon('plus')} Add product</button>`);
     const t = tabs('#/staff/items', tab, [['items', 'Items'], ['boms', 'Bills of material']]);
     if (tab === 'boms') {
       const boms = await GET('/api/boms');

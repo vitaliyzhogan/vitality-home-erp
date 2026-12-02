@@ -17,8 +17,8 @@ INSERT INTO public.settings (key,value,label,grp) VALUES
 ('team_members','Team member names — edit in Settings','Project team','Company'),
 ('snapshot_date','2026-11-29','Demo history ends on (regenerating moves it to today)','System');
 INSERT INTO public.users (id,email,name,role,password_hash,customer_id,created_at) VALUES
-(1,'manager@vitalityhome.com','Morgan Ellis','manager','36b78b924a34eecd479f3783fa0c0ba4:863e9170daa76956893fd33e13fe8b4b0d10e47d7f1b821db9411de70d99f462',NULL,'2026-11-29 20:59:34'),
-(2,'ops@vitalityhome.com','Jordan Pike','manager','0f6f72a3c32bc71fcd3b5e010506daa7:76222446ef2fcb3d6869b2dd036cb07d5e2e9ca3833b8488c25a672c8e6b15bf',NULL,'2026-11-29 20:59:34'),
+(1,'manager@vitalityhome.com','Morgan Ellis','former',NULL,NULL,'2026-11-29 20:59:34'),
+(2,'ops@vitalityhome.com','Jordan Pike','former',NULL,NULL,'2026-11-29 20:59:34'),
 (3,'associate@vitalityhome.com','Riley Chen','associate','1eb9856dd2b769019a1fa1f8e092e206:56f6d68311f319320adf749d0c47de7f05d70cc70be6b4bca8ccdf8cc476126f',NULL,'2026-11-29 20:59:34'),
 (4,'warehouse@vitalityhome.com','Sam Ortega','associate','71a23dea8af93c9161af213b083d8af7:6c43a18d8c8b6bcf95a1286aff8ca6add04bdcbcd6e764ce208cbf81c43216c6',NULL,'2026-11-29 20:59:34'),
 (5,'emma.whitaker@example.com','Emma Whitaker','customer','036e63f8c279f7274607a58e58e8f180:a90dc2414f37112e3554d648a8f3e394e9102c8730d1c7900738fe68f083ebd5',2,'2026-11-29 20:59:34'),

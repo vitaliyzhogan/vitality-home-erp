@@ -112,28 +112,44 @@ export function editItem(it, after) {
   const cats = Object.keys({ Sofas: 1, Sectionals: 1, Chairs: 1, Tables: 1, 'Side Tables': 1, Nightstands: 1, Dressers: 1, Beds: 1, Cabinets: 1, Bookshelves: 1, Benches: 1, Lighting: 1, Rugs: 1, 'Wall Art': 1, Mirrors: 1, Baskets: 1, Books: 1, Decor: 1, Textiles: 1, Window: 1, 'Styling Kits': 1, Components: 1 });
   const isNew = !it;
   it = it || { category: 'Decor', price: '', avg_cost: '', lead_time_days: 14, reorder_point: 0, safety_stock: 0, active: 1, sellable: 1 };
+  const markup = Number(state.meta && state.meta.default_markup) || 2.4;
+  const locs = (state.meta && state.meta.locations) || [];
   const m = modal({
-    title: isNew ? 'New item' : `Edit ${it.sku}`, size: 'wide', eyebrow: isNew ? 'Item master' : it.name,
+    title: isNew ? 'Add product' : `Edit ${it.sku}`, size: 'wide', eyebrow: isNew ? 'Item master' : it.name,
     body: html`<form data-f class="form-grid"><label class="field" style="grid-column:1/-1"><span>Name</span><input name="name" value="${it.name || ''}" required></label>
+      <label class="field"><span>${isNew ? 'SKU (blank = auto)' : 'SKU'}</span><input name="sku" value="${it.sku || ''}" placeholder="${isNew ? 'e.g. VH-LGT-610' : ''}" ${isNew ? '' : 'required'} autocapitalize="characters" spellcheck="false" style="text-transform:uppercase"></label>
+      <label class="field"><span>${isNew ? 'Barcode (blank = auto UPC)' : 'Barcode (UPC)'}</span><input name="barcode" value="${it.barcode || ''}" inputmode="numeric" pattern="[0-9]{8,14}" title="8–14 digits" ${isNew ? '' : 'required'} spellcheck="false"></label>
       <label class="field"><span>Category</span><select name="category">${cats.map(c => html`<option ${c === it.category ? 'selected' : ''}>${c}</option>`)}</select></label>
       <label class="field"><span>Supplier</span><select name="supplier_id"><option value="">—</option>${state.meta.suppliers.map(s => html`<option value="${s.id}" ${s.id === it.supplier_id ? 'selected' : ''}>${s.name}</option>`)}</select></label>
-      ${isNew ? html`<label class="field"><span>Unit cost</span><input name="cost" type="number" step="0.01" required></label><label class="field"><span>SKU (blank = auto)</span><input name="sku"></label>` : ''}
-      <label class="field"><span>Retail price</span><input name="price" type="number" step="0.01" value="${it.price}"></label><label class="field"><span>Lead time (days)</span><input name="lead_time_days" type="number" value="${it.lead_time_days}"></label>
+      ${isNew ? html`<label class="field"><span>Type</span><select name="kind"><option value="merchandise">Merchandise (resell)</option><option value="component">Component (for builds)</option></select></label>
+        <label class="field"><span>Unit cost</span><input name="cost" type="number" min="0" step="0.01" required data-cost></label>` : ''}
+      <label class="field"><span>Retail price</span><input name="price" type="number" min="0" step="0.01" value="${it.price}" ${isNew ? html`placeholder="Auto: cost × ${markup}"` : ''} data-price></label><label class="field"><span>Lead time (days)</span><input name="lead_time_days" type="number" value="${it.lead_time_days}"></label>
       <label class="field"><span>Reorder point</span><input name="reorder_point" type="number" value="${it.reorder_point}"></label><label class="field"><span>Lot size Q (0 = lot-for-lot)</span><input name="lot_size" type="number" value="${it.lot_size || 0}"></label>
       <label class="field"><span>Dimensions</span><input name="dimensions" value="${it.dimensions || ''}"></label><label class="field"><span>Finish</span><input name="finish" value="${it.finish || ''}"></label><label class="field"><span>Fabric</span><input name="fabric" value="${it.fabric || ''}"></label>
       <label class="field"><span>Photo</span><input type="file" accept="image/*" data-img></label>
       <label class="field" style="grid-column:1/-1"><span>Description</span><textarea name="description">${it.description || ''}</textarea></label>
+      ${isNew ? html`<label class="field"><span>Opening stock (optional)</span><input name="opening_qty" type="number" min="0" step="1" placeholder="0"></label>
+        <label class="field"><span>At location</span><select name="opening_location_id">${locs.map(l => html`<option value="${l.id}" ${l.code === 'WHS' ? 'selected' : ''}>${l.name}</option>`)}</select></label>` : ''}
+      <label class="field"><span><input type="checkbox" name="sellable" ${it.sellable ? 'checked' : ''}> Sell in the online store</span></label>
       ${isNew ? '' : html`<label class="field"><span><input type="checkbox" name="active" ${it.active ? 'checked' : ''}> Active</span></label>`}</form>`,
-    foot: html`<button class="btn ghost" data-close>Cancel</button><button class="btn" data-save>Save item</button>`,
+    foot: html`<button class="btn ghost" data-close>Cancel</button><button class="btn" data-save>${isNew ? 'Add product' : 'Save item'}</button>`,
   });
+  if (isNew) {
+    const kind = m.el.querySelector('[name=kind]'), sell = m.el.querySelector('[name=sellable]'), cost = m.el.querySelector('[data-cost]'), price = m.el.querySelector('[data-price]');
+    kind.addEventListener('change', () => { sell.checked = kind.value !== 'component'; });
+    cost.addEventListener('input', () => { price.placeholder = cost.value ? `Auto: ${money(Number(cost.value) * markup)}` : `Auto: cost × ${markup}`; });
+  }
   let image;
   m.el.querySelector('[data-img]').addEventListener('change', e => { const f = e.target.files[0]; if (!f) return; const r = new FileReader(); r.onload = () => { image = r.result; }; r.readAsDataURL(f); });
   m.el.querySelector('[data-save]').addEventListener('click', async () => {
     const f = m.el.querySelector('[data-f]'); if (!f.reportValidity()) return;
     const b = formData(f);
-    for (const k of ['price', 'lead_time_days', 'reorder_point', 'lot_size', 'cost']) if (b[k] !== undefined && b[k] !== '') b[k] = Number(b[k]);
+    for (const k of ['price', 'lead_time_days', 'reorder_point', 'lot_size', 'cost', 'opening_qty', 'opening_location_id']) if (b[k] !== undefined && b[k] !== '') b[k] = Number(b[k]);
+    if (b.price === '') delete b.price;
     b.supplier_id = b.supplier_id ? Number(b.supplier_id) : null;
     if (b.active !== undefined) b.active = b.active ? 1 : 0;
+    b.sellable = b.sellable ? 1 : 0;
+    if (b.sku !== undefined) b.sku = String(b.sku).trim().toUpperCase();
     try {
       if (image) b.image = (await POST('/api/uploads', { image })).url;
       const r = isNew ? await POST('/api/items', b) : await PUT(`/api/items/${it.id}`, b);

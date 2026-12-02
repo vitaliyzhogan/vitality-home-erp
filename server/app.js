@@ -81,11 +81,35 @@ app.post('/api/auth/register', mut('customers', async (req, res) => {
   return { token, user: { id, name, email, role: 'customer', customer_id: c.id } };
 }));
 app.get('/api/auth/me', h(async req => ({ user: req.user })));
-app.get('/api/auth/demo-accounts', h(async () => ({
-  staff: await db.all("SELECT email, name, role FROM users WHERE role<>'customer' ORDER BY role DESC, id"),
-  customers: await db.all("SELECT email, name FROM users WHERE role='customer' ORDER BY id LIMIT 4"),
-  passwords: { staff: 'vitality', customer: 'welcome' },
-})));
+// One-click sign-in buttons: only the shared demo associate and customer logins (accounts whose password is
+// still the published demo password). Manager accounts are never listed — managers sign in with their own.
+const DEMO_PW = { staff: 'vitality', customer: 'welcome' };
+app.get('/api/auth/demo-accounts', h(async () => {
+  const keep = (rows, pw) => rows.filter(u => auth.verifyPassword(pw, u.password_hash)).map(({ password_hash, ...u }) => u);
+  return {
+    staff: keep(await db.all("SELECT email, name, role, password_hash FROM users WHERE role='associate' ORDER BY id LIMIT 6"), DEMO_PW.staff),
+    customers: keep(await db.all("SELECT email, name, password_hash FROM users WHERE role='customer' ORDER BY id LIMIT 4"), DEMO_PW.customer),
+    passwords: DEMO_PW,
+    needs_manager: !(await db.val("SELECT COUNT(*) FROM users WHERE role='manager'")),
+  };
+}));
+// First-run setup: when the system has no manager at all, the first manager account can be created from the
+// sign-in page. As soon as one manager exists this endpoint refuses, and new staff are added under Settings → Users.
+app.post('/api/auth/setup', h(async (req, res) => {
+  const b = req.body || {};
+  if (await db.val("SELECT COUNT(*) FROM users WHERE role='manager'")) throw new U.HttpError(403, 'A manager account already exists — ask a manager to add you under Settings → Users');
+  const name = String(b.name || '').trim(), email = String(b.email || '').trim().toLowerCase(), pw = String(b.password || '');
+  if (name.length < 2) throw U.bad('Enter your name');
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) throw U.bad('Enter a valid email address');
+  if (pw.length < 8) throw U.bad('Password must be at least 8 characters');
+  if (await db.val('SELECT id FROM users WHERE lower(email)=lower(?)', [email])) throw U.bad('An account with that email already exists');
+  const id = await db.insert('users', { email, name, role: 'manager', password_hash: auth.hashPassword(pw), created_at: U.nowTs() });
+  await S.log({ user: { id, name } }, 'User added', `${name} (manager) — first-run setup`);
+  const token = await auth.createSession(id);
+  db.scheduleSave();
+  res.setHeader('Set-Cookie', `vh_token=${token}; Path=/; HttpOnly; SameSite=Lax; Max-Age=2592000`);
+  return { token, user: { id, name, email, role: 'manager', customer_id: null } };
+}));
 
 // ---------- meta ----------
 app.get('/api/meta', h(async req => {
@@ -136,6 +160,18 @@ app.get('/api/catalog', h(async () => {
   const [av, sold] = await Promise.all([availabilityMap(items.map(i => i.id)), soldMap()]);
   const ranked = items.map(i => i.id).sort((a, b) => (sold[b] || 0) - (sold[a] || 0));
   return items.map(i => ({ ...i, availability: av[i.id], available: av[i.id].reduce((s, a) => s + a.available, 0), sold_90d: sold[i.id] || 0, best_rank: (sold[i.id] || 0) > 0 ? ranked.indexOf(i.id) + 1 : null }));
+}));
+// storefront barcode / SKU lookup (works signed out too) — showroom tags carry the item's UPC-A barcode
+app.get('/api/store/lookup', h(async req => {
+  const code = String(req.query.code || '').trim().replace(/\s+/g, '');
+  if (!code) throw U.bad('Scan or type a barcode');
+  const q = 'SELECT id, name, sellable FROM items WHERE active=1 AND ';
+  const it = await db.get(q + '(barcode=? OR upper(sku)=upper(?))', [code, code])
+    || (code.length === 13 && code.startsWith('0') ? await db.get(q + 'barcode=?', [code.slice(1)]) : null)
+    || (code.length === 11 ? await db.get(q + 'substr(barcode,1,11)=?', [code]) : null);
+  if (!it) throw new U.HttpError(404, `No product matches "${code}"`);
+  if (!it.sellable) throw new U.HttpError(404, `${it.name} isn't sold in the store`);
+  return { id: it.id, name: it.name };
 }));
 app.get('/api/catalog/:id', h(async req => {
   const i = await db.get(`SELECT id, sku, barcode, name, category, kind, price, description, dimensions, finish, fabric, art, image, lead_time_days, uom FROM items WHERE id=? AND active=1`, [req.params.id]);
@@ -473,10 +509,12 @@ app.put('/api/settings', manager, mut('settings', async req => {
   await S.log(ctx(req), 'Settings changed', Object.keys(req.body || {}).join(', '));
   return { ok: true, message: 'Settings saved' };
 }));
-app.get('/api/users', manager, h(async () => await db.all('SELECT u.id, u.email, u.name, u.role, c.name AS customer FROM users u LEFT JOIN customers c ON c.id=u.customer_id ORDER BY u.role, u.name')));
+app.get('/api/users', manager, h(async () => await db.all("SELECT u.id, u.email, u.name, u.role, c.name AS customer FROM users u LEFT JOIN customers c ON c.id=u.customer_id WHERE u.role<>'former' ORDER BY u.role, u.name")));
 app.post('/api/users', manager, mut('users', async req => {
   const b = req.body || {};
   if (!b.email || !b.name || !b.password || !['manager', 'associate'].includes(b.role)) throw U.bad('Name, email, password and role (manager/associate) are required');
+  if (String(b.password).length < 8) throw U.bad('Password must be at least 8 characters');
+  b.email = String(b.email).trim().toLowerCase();
   if (await db.val('SELECT id FROM users WHERE lower(email)=lower(?)', [b.email])) throw U.bad('Email already in use');
   await db.insert('users', { email: b.email, name: b.name, role: b.role, password_hash: auth.hashPassword(b.password), created_at: U.nowTs() });
   await S.log(ctx(req), 'User added', `${b.name} (${b.role})`);

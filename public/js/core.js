@@ -402,6 +402,9 @@ document.addEventListener('keydown', e => {
 }, true);
 let scanHandler = null;
 export function setScanHandler(fn) { scanHandler = fn; }
+export function storeLookup(code) {
+  return GET(`/api/store/lookup?code=${encodeURIComponent(String(code).trim())}`).then(it => { toast(it.name, 'ok'); go(`#/product/${it.id}`); }).catch(errToast);
+}
 export function dispatchScan(code) {
   code = String(code).trim();
   if (!code) return;
@@ -409,7 +412,7 @@ export function dispatchScan(code) {
   if (activeScanCb) { activeScanCb(code); return; }
   if (scanHandler) scanHandler(code);
   else if (isStaff()) globalLookup(code, false);
-  else GET(`/api/items/lookup?code=${encodeURIComponent(code)}`).then(it => go(`#/product/${it.id}`)).catch(errToast);
+  else storeLookup(code);
 }
 let audio;
 function beep() { try { audio = audio || new (window.AudioContext || window.webkitAudioContext)(); const o = audio.createOscillator(), g = audio.createGain(); o.frequency.value = 1320; g.gain.value = .05; o.connect(g); g.connect(audio.destination); o.start(); o.stop(audio.currentTime + .08); } catch (_) {} }

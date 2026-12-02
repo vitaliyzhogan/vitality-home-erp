@@ -18,6 +18,12 @@ export const PATTERNS = [
   // counts
   P('(\\d+) unread', '$1 条未读', '未読 $1 件', '읽지 않음 $1', '$1 sin leer', 'непрочитанных: $1', '$1 ungelesen'),
   P('(\\d+) items', '$1 件商品', '$1 品目', '$1개 품목', '$1 artículos', 'товаров: $1', '$1 Artikel'),
+  P('No product matches "(.+)"', '没有与“$1”匹配的商品', '「$1」に一致する商品はありません', '"$1"와 일치하는 상품이 없습니다', 'Ningún producto coincide con «$1»', 'Нет товара с кодом «$1»', 'Kein Produkt passt zu „$1“'),
+  P("(.+) isn't sold in the store", '$1 不在商店出售', '$1 はストアでは販売していません', '$1은(는) 스토어에서 판매하지 않습니다', '$1 no se vende en la tienda', '$1 не продаётся в магазине', '$1 wird im Shop nicht verkauft'),
+  P('Barcode (\\d+) is already used by another item', '条形码 $1 已被其他商品使用', 'バーコード $1 は別の商品で使用中です', '바코드 $1은(는) 이미 다른 상품에서 사용 중입니다', 'El código de barras $1 ya lo usa otro artículo', 'Штрихкод $1 уже используется другим товаром', 'Der Barcode $1 wird bereits von einem anderen Artikel verwendet'),
+  P('SKU (\\S+) already exists', 'SKU $1 已存在', 'SKU $1 は既に存在します', 'SKU $1이(가) 이미 있습니다', 'El SKU $1 ya existe', 'Артикул $1 уже существует', 'SKU $1 existiert bereits'),
+  P('Auto: cost × ([\\d.]+)', '自动：成本 × $1', '自動：原価 × $1', '자동: 원가 × $1', 'Automático: costo × $1', 'Авто: себестоимость × $1', 'Automatisch: Kosten × $1'),
+  P('Auto: (\\$[\\d,.]+)', '自动：$1', '自動：$1', '자동: $1', 'Automático: $1', 'Авто: $1', 'Automatisch: $1'),
   P('(\\d+) categories', '$1 个类别', '$1 カテゴリー', '$1개 카테고리', '$1 categorías', 'категорий: $1', '$1 Kategorien'),
   P('(\\d+) pieces?', '$1 件', '$1 点', '$1개', '$1 piezas', 'товаров: $1', '$1 Stücke'),
   P('(\\d+) shown', '显示 $1 项', '$1 件表示', '$1개 표시', '$1 mostrados', 'показано: $1', '$1 angezeigt'),

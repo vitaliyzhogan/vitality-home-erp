@@ -18,6 +18,7 @@ const REASONS = {
     { code: 'QC-WO', label: 'Quality hold write-off (unrepairable)' },
     { code: 'RTV', label: 'Returned to vendor' },
     { code: 'SMP', label: 'Moved to design sample library' },
+    { code: 'OPEN', label: 'Opening stock (new item)' },
   ],
   return: [
     { code: 'CR-MIND', label: 'Customer changed mind', quality: false },
@@ -562,13 +563,27 @@ async function nextSku(category) {
   const max = Math.max(0, ...skus.map(r => parseInt(r.sku.slice(7), 10) || 0));
   return `VH-${pfx}-${Math.max(max + 1, 100 + 1)}`;
 }
+// SKU: letters, digits and dashes; barcode: 8–14 digits (UPC-A / EAN). Both must be unique.
+function cleanSku(v) {
+  const sku = String(v).trim().toUpperCase().replace(/\s+/g, '-');
+  if (!/^[A-Z0-9][A-Z0-9-]{1,31}$/.test(sku)) throw bad('SKU can use letters, numbers and dashes (2–32 characters)');
+  return sku;
+}
+function cleanBarcode(v) {
+  const code = String(v).trim().replace(/\s+/g, '');
+  if (!/^\d{8,14}$/.test(code)) throw bad('Barcode must be 8–14 digits');
+  return code;
+}
 async function createItem(p, ctx) {
   return await db.tx(async () => {
-    if (!p.name) throw bad('Item name is required');
+    if (!p.name || !String(p.name).trim()) throw bad('Item name is required');
     const category = p.category || 'Decor';
     const seq = (await db.val('SELECT COALESCE(MAX(id),0) FROM items') || 0) + 1;
-    const sku = p.sku && String(p.sku).trim() ? String(p.sku).trim().toUpperCase() : await nextSku(category);
-    if (await db.val('SELECT id FROM items WHERE sku=?', [sku])) throw bad(`SKU ${sku} already exists`);
+    const sku = p.sku && String(p.sku).trim() ? cleanSku(p.sku) : await nextSku(category);
+    if (await db.val('SELECT id FROM items WHERE upper(sku)=?', [sku])) throw bad(`SKU ${sku} already exists`);
+    if (p.cost !== undefined && p.cost !== '' && !(Number(p.cost) >= 0)) throw bad('Unit cost must be 0 or more');
+    if (p.price !== undefined && p.price !== '' && p.price !== null && !(Number(p.price) >= 0)) throw bad('Price must be 0 or more');
+    if (p.barcode && String(p.barcode).trim()) { p.barcode = cleanBarcode(p.barcode); if (await db.val('SELECT id FROM items WHERE barcode=?', [p.barcode])) throw bad(`Barcode ${p.barcode} is already used by another item`); }
     let barcode = p.barcode && String(p.barcode).trim() ? String(p.barcode).trim() : U.makeUpc(seq);
     while (await db.val('SELECT id FROM items WHERE barcode=?', [barcode])) barcode = U.makeUpc(seq + Math.floor(Math.random() * 90000));
     const sup = p.supplier_id ? await db.get('SELECT * FROM suppliers WHERE id=?', [p.supplier_id]) : null;
@@ -584,6 +599,15 @@ async function createItem(p, ctx) {
     });
     for (const l of await db.all('SELECT id FROM locations')) await setQty(id, l.id, 0);
     await log(ctx, 'Item created', `${sku} · ${p.name}`);
+    // optional opening stock, posted to the ledger at the unit cost so valuation stays reconciled
+    const oq = Number(p.opening_qty || 0);
+    if (oq) {
+      if (!(oq > 0) || !Number.isInteger(oq)) throw bad('Opening stock must be a whole number');
+      const loc = await getLoc(p.opening_location_id);
+      await setQty(id, loc.id, oq);
+      await postTxn({ item_id: id, location_id: loc.id, qty: oq, unit_cost: cost, type: 'adjust', reason_code: 'OPEN', note: 'Opening stock', ref_type: 'adjustment' }, ctx);
+      await log(ctx, 'Inventory adjustment', `+${oq} × ${p.name} at ${loc.name} (Opening stock (new item))`);
+    }
     return await db.get('SELECT * FROM items WHERE id=?', [id]);
   });
 }
@@ -591,12 +615,26 @@ function artFor(category) {
   return ({ Sofas: 'sofa', Sectionals: 'sectional', Chairs: 'chair', Tables: 'coffee-table', 'Side Tables': 'side-table', Nightstands: 'nightstand', Dressers: 'dresser', Beds: 'bed', Cabinets: 'cabinet', Bookshelves: 'bookshelf', Benches: 'bench', Lighting: 'table-lamp', Rugs: 'rug', 'Wall Art': 'art', Mirrors: 'mirror', Baskets: 'basket', Books: 'books', Decor: 'vase', Textiles: 'throw', Window: 'drapery', 'Styling Kits': 'kit', Components: 'hardware' })[category] || 'vase';
 }
 async function updateItem(id, p, ctx) {
+  const cur = await getItem(id);
   const allowed = ['name', 'category', 'description', 'supplier_id', 'price', 'reorder_point', 'safety_stock', 'lead_time_days', 'dimensions', 'finish', 'fabric', 'image', 'active', 'sellable', 'lot_size'];
   const upd = {};
   for (const k of allowed) if (p[k] !== undefined) upd[k] = p[k];
+  if (upd.name !== undefined && !String(upd.name).trim()) throw bad('Item name is required');
   if (upd.price !== undefined && !(Number(upd.price) >= 0)) throw bad('Price must be 0 or more');
+  // SKU and barcode can be changed; every record links to the item by id, so history stays attached
+  if (p.sku !== undefined && String(p.sku).trim() && cleanSku(p.sku) !== cur.sku) {
+    const sku = cleanSku(p.sku);
+    if (await db.val('SELECT id FROM items WHERE upper(sku)=? AND id<>?', [sku, id])) throw bad(`SKU ${sku} already exists`);
+    upd.sku = sku;
+  }
+  if (p.barcode !== undefined && String(p.barcode).trim() && String(p.barcode).trim() !== cur.barcode) {
+    const code = cleanBarcode(p.barcode);
+    if (await db.val('SELECT id FROM items WHERE barcode=? AND id<>?', [code, id])) throw bad(`Barcode ${code} is already used by another item`);
+    upd.barcode = code;
+  }
+  if (!Object.keys(upd).length) return cur;
   await db.update('items', id, upd);
-  await log(ctx, 'Item updated', `${(await getItem(id)).sku} · ${Object.keys(upd).join(', ')}`);
+  await log(ctx, 'Item updated', upd.sku ? `${cur.sku} → ${upd.sku} · ${Object.keys(upd).join(', ')}` : `${cur.sku} · ${Object.keys(upd).join(', ')}`);
   return await getItem(id);
 }
 async function saveSupplier(p, ctx) {

@@ -70,7 +70,8 @@ async function start() {
     }
     https.createServer({ key: pems.private, cert: pems.cert }, app).listen(HTTPS_PORT, '0.0.0.0', () => {
       for (const ip of lan()) console.log(`  → Phone camera:    https://${ip}:${HTTPS_PORT}  (accept the certificate warning once)`);
-      console.log('\n  Staff login: manager@vitalityhome.com / vitality   ·   Customer: emma.whitaker@example.com / welcome\n');
+      console.log('\n  Associate: associate@vitalityhome.com / vitality   ·   Customer: emma.whitaker@example.com / welcome');
+      console.log('  Managers: use your own account (the first one is created on the Sign In page)\n');
     });
   } catch (e) { console.log('  (HTTPS unavailable:', e.message, ')'); }
   const shutdown = () => { try { db.saveNow(); } catch (_) {} process.exit(0); };

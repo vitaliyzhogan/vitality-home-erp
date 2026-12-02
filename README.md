@@ -7,7 +7,7 @@ This one system covers the customer storefront and the staff ERP: point of sale,
 ---
 
 ## Live version (Supabase + GitHub Pages)
-**Open it:** <https://vitaliyzhogan.github.io/vitality-home-erp/>. Demo logins are on the sign-in page.
+**Open it:** <https://vitaliyzhogan.github.io/vitality-home-erp/>. Demo associate and customer logins are on the sign-in page; managers use their own accounts.
 
 | Piece | What it does | What we used |
 |---|---|---|
@@ -61,10 +61,12 @@ Dependencies are already bundled, so you don't need `npm install` or an internet
 **First launch:** the system creates its local database, `data/vitality.db` (SQLite). It fills that database by simulating **about 6 months of operations that end today**. This takes about 5 seconds.
 
 ### Sign in (one-click buttons are on the Sign In page)
+**Managers** (everything, incl. dashboard, finance, settings) sign in with their own accounts; there is no shared demo manager login. On the live site, Bannon and Bridger are the managers. On a brand-new local copy, the Sign In page offers **Create the manager account** until the first manager exists; after that, managers add staff under **Settings → Users**. Regenerating the demo data keeps these real staff accounts.
+
+Demo logins for trying things out:
+
 | Role | Email | Password |
 |---|---|---|
-| Manager (everything, incl. dashboard, finance, settings) | manager@vitalityhome.com | vitality |
-| Manager #2 | ops@vitalityhome.com | vitality |
 | Associate (selling, inventory, purchasing, production, planning) | associate@vitalityhome.com | vitality |
 | Associate (warehouse) | warehouse@vitalityhome.com | vitality |
 | Customer | emma.whitaker@example.com | welcome |
@@ -85,6 +87,8 @@ Item barcodes stay the same after a reset, so labels you've already printed keep
 
 ## 2 · Barcodes
 - Each item has a **UPC-A barcode**.
+- To add a product, go to **Inventory** or **Items & Barcodes → Add product**. Leave SKU and barcode blank to have them generated, or type your own; you can also enter opening stock. **Edit** on any item changes its name, SKU or barcode later, and its history stays attached.
+- Shoppers can scan a showroom tag from **Shop → Scan** (camera, photo, or typed code) to jump to that product.
 - To print labels, go to **Items & Barcodes → Print labels** (pick items, or leave all selected). `Vitality-Home-Barcode-Labels.pdf` is also included, ready to print. **Bring printed labels to the demo.**
 - Ways to scan:
   - **USB or Bluetooth scanner:** just scan. Scans are captured anywhere in the app.
@@ -99,7 +103,7 @@ Item barcodes stay the same after a reset, so labels you've already printed keep
 ```
 npm test
 ```
-This starts a fresh copy of the system on a temporary database and runs **116 end-to-end checks** through the real API. It covers every required capability, including the math:
+This starts a fresh copy of the system on a temporary database and runs **134 end-to-end checks** through the real API. It covers every required capability, including the math:
 - WAC
 - ROP = d·L + z·σ·√L
 - EOQ = √(2DS/H)
@@ -163,5 +167,5 @@ This starts a fresh copy of the system on a temporary database and runs **116 en
 ```
 server/      db.js (schema) · services.js (transactions) · analytics.js (policy, MRP, finance, scorecards) · seed.js (simulation) · server.js (API)
 public/      index.html · css/app.css · js/ (core, store, staff/*) · vendor/ · fonts/
-tests/run-tests.js   116 end-to-end checks
+tests/run-tests.js   134 end-to-end checks
 ```

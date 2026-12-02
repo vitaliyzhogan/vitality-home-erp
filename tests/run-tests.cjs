@@ -57,7 +57,19 @@ async function main() {
 
 async function run() {
   const M = new Client(), A = new Client(), C = new Client();
-  await M.login('manager@vitalityhome.com', 'vitality');
+  section('Accounts');
+  const demo = await new Client().get('/api/auth/demo-accounts');
+  ok(demo.needs_manager && !demo.staff.some(s => s.role === 'manager') && demo.staff.some(s => s.email === 'associate@vitalityhome.com') && demo.customers.length > 0, 'no demo manager logins — only the demo associate and customer buttons');
+  ok(await new Client().login('manager@vitalityhome.com', 'vitality').then(() => false, () => true), 'old demo manager account cannot sign in');
+  await expectError(() => new Client().post('/api/auth/setup', { name: 'Test Manager', email: 'test.manager@example.com', password: 'short' }), 'first-run setup requires a strong password', /8 characters/);
+  const su = await M.post('/api/auth/setup', { name: 'Test Manager', email: 'test.manager@example.com', password: 'manager-pass-1' });
+  ok(su.user.role === 'manager', 'first manager account is created on first run');
+  await M.login('test.manager@example.com', 'manager-pass-1');
+  await expectError(() => new Client().post('/api/auth/setup', { name: 'Intruder', email: 'x@example.com', password: 'password123' }), 'setup is locked once a manager exists', /already exists/);
+  ok(!(await new Client().get('/api/auth/demo-accounts')).needs_manager, 'sign-in page stops offering setup');
+  await M.post('/api/users', { name: 'Second Manager', email: 'second.manager@example.com', password: 'manager-pass-2', role: 'manager' });
+  ok((await new Client().login('second.manager@example.com', 'manager-pass-2')).user.role === 'manager', 'a manager can add another real manager account');
+  ok(!(await M.get('/api/users')).some(u => u.role === 'former'), 'former demo staff are hidden from the user list');
   await A.login('associate@vitalityhome.com', 'vitality');
   await C.login('emma.whitaker@example.com', 'welcome');
   const meta = await M.get('/api/meta');
@@ -150,7 +162,7 @@ async function run() {
   await expectError(() => C.put('/api/store/profile', { phone: 'call me' }), 'invalid phone number rejected', /phone/i);
   await expectError(() => C.put('/api/store/profile', { email: 'emma.new@example.com' }), 'changing email requires the current password', /password/i);
   await expectError(() => C.put('/api/store/profile', { email: 'emma.new@example.com', password: 'nope' }), 'wrong password rejected', /incorrect/i);
-  await expectError(() => C.put('/api/store/profile', { email: 'manager@vitalityhome.com', password: 'welcome' }), 'email already used by another account rejected', /already/i);
+  await expectError(() => C.put('/api/store/profile', { email: 'associate@vitalityhome.com', password: 'welcome' }), 'email already used by another account rejected', /already/i);
   await C.put('/api/store/profile', { email: 'emma.new@example.com', password: 'welcome' });
   const C2 = new Client(); const l2 = await C2.login('emma.new@example.com', 'welcome');
   ok(l2.user.customer_id === (await C.get('/api/auth/me')).user.customer_id && (await C2.get('/api/store/profile')).email === 'emma.new@example.com', 'customer changes email and signs in with the new one');
@@ -327,7 +339,7 @@ async function run() {
   await M.post('/api/orders', { channel: 'POS', fulfill: true, location_id: WHS, lines: [{ item_id: bySku('VH-BOK-904').id, qty: 1 }] });
   await new Promise(r => setTimeout(r, 400));
   req.destroy();
-  if (!process.env.VH_TEST_SERVER) ok(events.join('').includes('"type":"change"') && events.join('').includes('Morgan Ellis'), 'a sale by one user is pushed live to other signed-in users');
+  if (!process.env.VH_TEST_SERVER) ok(events.join('').includes('"type":"change"') && events.join('').includes('Test Manager'), 'a sale by one user is pushed live to other signed-in users');
   const v1 = (await M.get('/api/finance/valuation')).total;
   ok(v1 < v0, 'inventory valuation updates immediately after a sale');
 
@@ -339,5 +351,19 @@ async function run() {
   const npo = await M.post('/api/pos', { supplier_id: sup.id, location_id: WHS, lines: [{ item_id: ni.id, qty: 4, unit_cost: 168 }], send: true });
   ok(npo.status === 'Order Sent' && npo.lines[0].qty_ordered === 4, 'new item can be ordered and the PO sent in one step');
   ok((await fetch(`${BASE}/api/clipper/meta`)).status === 404, 'web clipper endpoints are gone');
+  const op = await M.post('/api/items', { name: 'Wren Linen Throw', category: 'Textiles', cost: 40, opening_qty: 6, opening_location_id: SHW });
+  ok(await onHand(op.id, SHW) === 6 && (await M.get(`/api/items/${op.id}`)).txns.some(t => t.reason_code === 'OPEN' && t.qty === 6), 'new product can start with opening stock, posted to the ledger');
+  const vOpen = await M.get('/api/finance/valuation');
+  ok(near(vOpen.total, vOpen.ledger_total, 1), 'opening stock keeps valuation reconciled to the ledger');
+  const ren = await A.put(`/api/items/${op.id}`, { sku: 'vh-txt-wren 01', barcode: '012345678905' });
+  ok(ren.sku === 'VH-TXT-WREN-01' && ren.barcode === '012345678905', 'staff can change an item\'s SKU and barcode', ren.sku);
+  ok((await A.get(`/api/items/lookup?code=VH-TXT-WREN-01`)).id === op.id && (await M.get(`/api/items/${op.id}`)).txns.length > 0, 'renamed SKU scans and keeps its history');
+  await expectError(() => A.put(`/api/items/${op.id}`, { sku: ni.sku }), 'duplicate SKU rejected', /already exists/);
+  await expectError(() => A.put(`/api/items/${op.id}`, { sku: 'bad sku!' }), 'invalid SKU rejected', /letters, numbers/);
+  await expectError(() => A.put(`/api/items/${op.id}`, { barcode: ni.barcode }), 'duplicate barcode rejected', /already used/);
+  const guest = new Client();
+  ok((await guest.get(`/api/store/lookup?code=${ren.barcode}`)).id === op.id, 'shoppers can scan a product barcode in the store (signed out too)');
+  ok((await C.get('/api/store/lookup?code=VH-TXT-WREN-01')).id === op.id, 'customers can scan or type a SKU in the store');
+  await expectError(() => guest.get('/api/store/lookup?code=999999999999'), 'unknown barcode gives a clear message', /No product/);
 }
 main().catch(e => { console.error(results.join('\n')); console.error(e); process.exit(1); });

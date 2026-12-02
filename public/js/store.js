@@ -1,4 +1,4 @@
-import { state, GET, POST, api, html, raw, money, money0, date, badge, toast, errToast, go, route, saveCart, $, $$, on, formData, isStaff, icon, render, today, addDays, modal, setScanHandler, openScanner } from './core.js';
+import { state, GET, POST, api, html, raw, money, money0, date, badge, toast, errToast, go, route, saveCart, $, $$, on, formData, isStaff, icon, render, today, addDays, modal, setScanHandler, storeLookup, openScanner } from './core.js';
 import { art, itemImage, heroScene, loginArt } from './art.js';
 import { dayPicker } from './datepick.js';
 import { nextBusinessDay, closedReason } from './calendar.js';
@@ -75,7 +75,7 @@ const Shop = {
     $('[data-stock]', view).addEventListener('change', e => set('stock', e.target.checked ? '1' : ''));
     $('[data-sort]', view).addEventListener('change', e => set('sort', e.target.value === 'featured' ? '' : e.target.value));
     $('[data-loc]', view).addEventListener('change', e => set('loc', e.target.value));
-    $('[data-scan]', view).addEventListener('click', () => openScanner({ title: 'Scan a showroom tag' }));
+    $('[data-scan]', view).addEventListener('click', () => openScanner({ title: 'Scan a showroom tag', onCode: storeLookup }));
   },
 };
 
@@ -308,23 +308,35 @@ const Account = {
 };
 
 // ---------- login / register ----------
-let regMode = false;
+let regMode = false, setupMode = false;
 const Login = {
   title: 'Sign in',
   async render() {
     const d = await GET('/api/auth/demo-accounts');
+    if (!d.needs_manager) setupMode = false;
+    if (setupMode) return html`<div class="login-wrap"><div class="login-art">${raw(loginArt())}</div><div class="login-form"><div class="box">
+      <div class="caps" style="color:var(--brass)">First-time setup</div><h1 style="font-size:42px">Create the manager account</h1>
+      <p class="small muted">This system has no manager yet. The first account created here becomes the manager; after that, managers add other staff under <b>Settings → Users</b>.</p>
+      <form data-setup><label class="field"><span>Full name</span><input name="name" required autocomplete="name"></label>
+        <label class="field"><span>Email</span><input name="email" type="email" required autocomplete="username"></label>
+        <label class="field"><span>Password (8+ characters)</span><input name="password" type="password" minlength="8" required autocomplete="new-password"></label>
+        <button class="btn lg block">Create manager account</button></form>
+      <p style="margin-top:14px" class="small"><a href="#" data-unsetup style="color:var(--wine)">Back to sign in</a></p></div></div></div>`;
     return html`<div class="login-wrap"><div class="login-art">${raw(loginArt())}</div><div class="login-form"><div class="box">
       <div class="caps" style="color:var(--brass)">${regMode ? 'New client' : 'Welcome'}</div><h1 style="font-size:46px">${regMode ? 'Create an account' : 'Sign in'}</h1>
       <form data-f>${regMode ? html`<label class="field"><span>Full name</span><input name="name" required></label><label class="field"><span>Phone</span><input name="phone"></label>` : ''}
         <label class="field"><span>Email</span><input name="email" type="email" required autocomplete="username"></label><label class="field"><span>Password</span><input name="password" type="password" required autocomplete="current-password"></label>
         <button class="btn lg block">${regMode ? 'Create account' : 'Sign in'}</button></form>
       <p style="margin-top:14px" class="small"><a href="#" data-mode style="color:var(--wine)">${regMode ? 'Have an account? Sign in' : 'New here? Create a customer account'}</a></p>
-      ${regMode ? '' : html`<hr><div class="caps muted">One-click demo accounts</div><div class="demo-accts">${d.staff.map(s => html`<button data-demo="${s.email}" data-pw="${d.passwords.staff}"><b>${s.name}</b><span>${s.role}</span></button>`)}
+      ${regMode ? '' : html`${d.needs_manager ? html`<div class="note" style="margin-top:16px">No manager account exists yet. <a href="#" data-setupmode style="color:var(--wine)"><b>Create the manager account →</b></a></div>` : ''}
+        ${d.staff.length || d.customers.length ? html`<hr><div class="caps muted">One-click demo accounts</div><div class="demo-accts">${d.staff.map(s => html`<button data-demo="${s.email}" data-pw="${d.passwords.staff}"><b>${s.name}</b><span>${s.role}</span></button>`)}
         ${d.customers.slice(0, 2).map(s => html`<button data-demo="${s.email}" data-pw="${d.passwords.customer}"><b>${s.name}</b><span>customer</span></button>`)}</div>
-        <p class="tiny muted" style="margin-top:10px">Staff password <span class="mono">${d.passwords.staff}</span> · customer password <span class="mono">${d.passwords.customer}</span></p>`}</div></div></div>`;
+        <p class="tiny muted" style="margin-top:10px">${d.staff.length ? html`Associate password <span class="mono">${d.passwords.staff}</span> · ` : ''}customer password <span class="mono">${d.passwords.customer}</span> · managers sign in with their own account</p>` : ''}`}</div></div></div>`;
   },
   after(view) {
     const f = $('[data-f]', view);
+    const sm = $('[data-setupmode]', view); if (sm) sm.addEventListener('click', e => { e.preventDefault(); setupMode = true; render(); });
+    const us = $('[data-unsetup]', view); if (us) us.addEventListener('click', e => { e.preventDefault(); setupMode = false; render(); });
     const done = async res => {
       state.user = res.user;
       const { reloadMeta, connectLive } = await import('./core.js');
@@ -333,6 +345,8 @@ const Login = {
       const after = sessionStorage.getItem('vh_after_login'); sessionStorage.removeItem('vh_after_login');
       go(after && !after.includes('login') ? after : res.user.role === 'manager' ? '#/staff' : res.user.role === 'associate' ? '#/staff/pos' : '#/account');
     };
+    const sf = $('[data-setup]', view);
+    if (sf) { sf.addEventListener('submit', async e => { e.preventDefault(); try { const r = await POST('/api/auth/setup', formData(sf)); setupMode = false; done(r); } catch (err) { errToast(err); } }); return; }
     f.addEventListener('submit', async e => { e.preventDefault(); try { done(await POST(regMode ? '/api/auth/register' : '/api/auth/login', formData(f))); } catch (err) { errToast(err); } });
     on(view, '[data-demo]', 'click', async (e, t) => { try { done(await POST('/api/auth/login', { email: t.dataset.demo, password: t.dataset.pw })); } catch (err) { errToast(err); } });
     $('[data-mode]', view).addEventListener('click', e => { e.preventDefault(); regMode = !regMode; render(); });

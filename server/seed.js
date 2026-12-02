@@ -135,9 +135,12 @@ const CUSTOMERS = [
   ['Parkside Builders — Model Homes', 'design@parksidebuilders.example.com', '(801) 555-0112', '5000 N Thanksgiving Way, Lehi, UT 84043', 'Trade'],
   ['Olivia Bennett', 'olivia.bennett@example.com', '(801) 555-0113', '18 Timpanogos Pkwy, American Fork, UT 84003', 'Retail'],
 ];
+// The simulated history was worked by these four people. Morgan and Jordan are kept as former staff (role
+// 'former', no password) so past transactions still show who did them — there are no demo manager logins.
+// Real managers are created on first run (sign-in page) or under Settings → Users.
 const STAFF = [
-  ['manager@vitalityhome.com', 'Morgan Ellis', 'manager'],
-  ['ops@vitalityhome.com', 'Jordan Pike', 'manager'],
+  ['manager@vitalityhome.com', 'Morgan Ellis', 'former'],
+  ['ops@vitalityhome.com', 'Jordan Pike', 'former'],
   ['associate@vitalityhome.com', 'Riley Chen', 'associate'],
   ['warehouse@vitalityhome.com', 'Sam Ortega', 'associate'],
 ];
@@ -147,6 +150,12 @@ const WEEKDAY_F = [0, 0.75, 0.8, 0.9, 1.0, 1.25, 1.6]; // Sun closed
 const WD_NORM = WEEKDAY_F.reduce((s, x) => s + x, 0) / 7;
 
 async function seed(opts = {}) {
+  // regenerating the demo keeps the real staff accounts people created (managers and associates)
+  let keepUsers = [];
+  try {
+    if (db.kind()) keepUsers = (await db.all("SELECT email, name, role, password_hash, created_at FROM users WHERE role IN ('manager','associate')"))
+      .filter(u => !STAFF.some(s => s[0] === u.email));
+  } catch (_) { keepUsers = []; }
   db.setBackend(await openSqlite({ fresh: true }));
   seedState = opts.seed || 20260527;
   const TODAY = U.today();
@@ -160,7 +169,9 @@ async function seed(opts = {}) {
     const supIds = await mapSeq(SUPPLIERS, async s => await db.insert('suppliers', { name: s[0], contact_name: s[1], email: s[2], phone: s[3], address: s[4], website: s[5], lead_time_days: s[6], payment_terms_days: s[7], terms_label: s[8], active: 1 }));
     const supProfile = Object.fromEntries(SUPPLIERS.map((s, i) => [supIds[i], s[9]]));
     const custIds = await mapSeq(CUSTOMERS, async c => await db.insert('customers', { name: c[0], email: c[1], phone: c[2], address: c[3], kind: c[4], created_at: START + ' 09:00:00' }));
-    const staffIds = await mapSeq(STAFF, async s => await db.insert('users', { email: s[0], name: s[1], role: s[2], password_hash: hashPassword('vitality'), created_at: NOW }));
+    const staffIds = await mapSeq(STAFF, async s => await db.insert('users', { email: s[0], name: s[1], role: s[2], password_hash: s[2] === 'former' ? null : hashPassword('vitality'), created_at: NOW }));
+    for (const u of keepUsers) await db.insert('users', u);
+    if (opts.manager) await db.insert('users', { email: opts.manager.email, name: opts.manager.name, role: 'manager', password_hash: hashPassword(opts.manager.password), created_at: NOW });
     await mapSeq(CUSTOMERS, async (c, i) => { if (c[1]) await db.insert('users', { email: c[1], name: c[0], role: 'customer', customer_id: custIds[i], password_hash: hashPassword('welcome'), created_at: NOW }); });
 
     // items
